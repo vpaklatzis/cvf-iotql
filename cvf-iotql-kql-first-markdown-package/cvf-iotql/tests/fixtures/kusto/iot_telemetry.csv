@@ -1,0 +1,4 @@
+2026-01-14T10:00:00Z,2026-01-14T10:00:02Z,device-a8f2c1,sterilizer,thermal_process_unit,site-01,line-01,temperature,79.5,degC,sterilizing,80.0,false,synthetic-1,lab-zone,good,1,scn-a8f2c1
+2026-01-14T10:01:00Z,2026-01-14T10:01:03Z,device-b7e4d2,sterilizer,thermal_process_unit,site-01,line-01,temperature,80.0,degC,sterilizing,80.0,false,synthetic-1,lab-zone,good,1,scn-a8f2c1
+2026-01-14T10:02:00Z,2026-01-14T10:02:04Z,device-a8f2c1,sterilizer,thermal_process_unit,site-01,line-01,temperature,45.0,degC,cooling,30.0,false,synthetic-1,lab-zone,good,2,scn-a8f2c1
+2026-01-14T10:03:00Z,2026-01-14T10:03:02Z,device-b7e4d2,sterilizer,thermal_process_unit,site-01,line-01,temperature,42.0,degC,cooling,30.0,false,synthetic-1,lab-zone,good,2,scn-a8f2c1

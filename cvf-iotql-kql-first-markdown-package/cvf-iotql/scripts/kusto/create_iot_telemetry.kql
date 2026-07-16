@@ -1,0 +1,20 @@
+.create-merge table IoTTelemetry (
+    EventTime: datetime,
+    IngestionTime: datetime,
+    DeviceId: string,
+    AssetType: string,
+    AssetRole: string,
+    SiteId: string,
+    ProductionLine: string,
+    Metric: string,
+    Value: real,
+    Unit: string,
+    OperatingMode: string,
+    ControlSetpoint: real,
+    MaintenanceWindowActive: bool,
+    FirmwareVersion: string,
+    NetworkZone: string,
+    DataQuality: string,
+    SequenceNumber: long,
+    ScenarioId: string
+)

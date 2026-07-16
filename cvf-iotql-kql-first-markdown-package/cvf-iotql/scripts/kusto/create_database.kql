@@ -1,0 +1,4 @@
+.create database {{database}} persist (
+    @"/kustodata/dbs/{{database}}/md",
+    @"/kustodata/dbs/{{database}}/data"
+)

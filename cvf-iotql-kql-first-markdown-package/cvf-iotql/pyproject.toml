@@ -35,7 +35,7 @@ select = ["B", "E4", "E7", "E9", "F", "I", "RUF", "UP"]
 
 [tool.mypy]
 python_version = "3.11"
-files = ["src", "tests/unit"]
+files = ["src", "tests/unit", "tests/kusto"]
 mypy_path = "src"
 pretty = true
 show_error_codes = true
@@ -46,3 +46,7 @@ warn_unreachable = true
 addopts = ["-ra", "--strict-config", "--strict-markers"]
 testpaths = ["tests/unit"]
 pythonpath = ["src"]
+markers = [
+    "integration: requires an external local integration dependency",
+    "kusto: requires the local correctness-only Kusto emulator",
+]

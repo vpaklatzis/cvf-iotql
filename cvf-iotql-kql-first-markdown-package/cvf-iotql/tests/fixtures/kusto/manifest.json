@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "source": "synthetic",
+  "table": "IoTTelemetry",
+  "host_path": "tests/fixtures/kusto/iot_telemetry.csv",
+  "container_path": "/kustodata/fixtures/iot_telemetry.csv",
+  "format": "csv",
+  "mapping_reference": "IoTTelemetryCsvMapping",
+  "expected_rows": 4,
+  "expected_devices": 2,
+  "sha256": "d12f600701eec02742f9f6f0f360831af289bd549dbbc58a0f5b8efd1d19f9a6",
+  "causal_window": {
+    "analysis_start": "2026-01-14T10:00:00Z",
+    "analysis_end": "2026-01-14T10:02:00Z",
+    "expected_rows": 3,
+    "expected_devices": 2
+  }
+}

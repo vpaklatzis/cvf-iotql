@@ -42,7 +42,70 @@ ACCEPT_EULA=Y
 
 Set this only after reviewing and accepting the Microsoft Software License Terms referenced by the official installation documentation.
 
-## 4. Minimal start command
+## 3.1 Repository harness
+
+The committed harness never records license acceptance. After reviewing the
+terms, accept them explicitly in the current shell:
+
+```bash
+export ACCEPT_KUSTO_EULA=Y
+```
+
+Available commands are:
+
+```bash
+make kusto-health      # read-only .show cluster check
+make kusto-up          # prerequisite check, start, and wait for health
+make kusto-initialize  # initialize the configured development database
+make smoke-kusto       # disposable exact-count correctness workflow
+make kusto-down        # stop the repository Compose service
+make test-integration  # marked native integration test
+```
+
+`make smoke-kusto` first connects to an already healthy endpoint when one is
+available. Otherwise it checks x86_64/amd64 architecture, SSE4.2 and AVX2,
+Docker, Compose, daemon access, and explicit EULA acceptance before startup. It
+then creates a random disposable database, initializes schema from
+`scripts/kusto/`, ingests the committed synthetic CSV, verifies exact total and
+causally bounded counts, and detaches the database. A container started by the
+target is stopped and its named volume is removed in cleanup.
+
+Configuration lives in `configs/backends/kusto.toml`. The endpoint validator
+accepts only loopback HTTP. `docker-compose.yml` publishes
+`127.0.0.1:8080`, mounts `tests/fixtures/kusto` and `data/generated` read-only,
+and does not mount `data/labels`.
+
+The Compose default is pinned to the x86_64 image digest validated on
+2026-07-16:
+
+```text
+mcr.microsoft.com/azuredataexplorer/kustainer-linux@sha256:38caa54fe4e322abd593545ad2f84fa4d1bd7964d7c59067da7be17c4e7a567c
+```
+
+Set `KUSTO_IMAGE` only to test an intentional image update, then rerun all unit
+and native integration checks and record the new digest in the issue ExecPlan.
+
+Unit tests use fake HTTP transports and process-independent lifecycle checks;
+`make test` neither starts Docker nor contacts Kusto. Native tests carry both
+the `integration` and `kusto` pytest markers.
+
+The harness applies an explicit socket and server timeout to every query.
+Causal execution supplies UTC `analysis_start` and `analysis_end` parameters
+and shadows `IoTTelemetry` with a view filtered through
+`EventTime <= analysis_end`. Full post-cutoff leakage auditing remains an
+evaluator responsibility in issue 008.
+
+Expected prerequisite failures are actionable: missing Docker, an unavailable
+daemon or Compose plugin, unsupported architecture/CPU flags, unavailable
+endpoint, and absent EULA acceptance are reported separately.
+
+If Docker reports that `docker-credential-desktop` or another configured
+credential helper is missing, repair `~/.docker/config.json` through the normal
+Docker tooling or select a valid temporary `DOCKER_CONFIG` for the public MCR
+pull. The harness deliberately does not rewrite user-level Docker credentials
+or credential-helper configuration.
+
+## 4. Minimal manual start command
 
 The official basic pattern is:
 

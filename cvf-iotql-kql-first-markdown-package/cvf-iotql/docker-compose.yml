@@ -1,0 +1,29 @@
+services:
+  kusto:
+    image: ${KUSTO_IMAGE:-mcr.microsoft.com/azuredataexplorer/kustainer-linux@sha256:38caa54fe4e322abd593545ad2f84fa4d1bd7964d7c59067da7be17c4e7a567c}
+    container_name: ${KUSTO_CONTAINER_NAME:-cvf-iotql-kusto}
+    environment:
+      ACCEPT_EULA: ${ACCEPT_KUSTO_EULA:-N}
+    mem_limit: 4g
+    ports:
+      - "127.0.0.1:${KUSTO_PORT:-8080}:8080"
+    volumes:
+      - kusto-data:/kustodata
+      - ./tests/fixtures/kusto:/kustodata/fixtures:ro
+      - ./data/generated:/kustodata/generated:ro
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          curl --fail --silent --show-error -X POST
+          -H 'Content-Type: application/json'
+          --data '{"csl":".show cluster"}'
+          http://127.0.0.1:8080/v1/rest/mgmt >/dev/null
+      interval: 5s
+      timeout: 3s
+      retries: 60
+      start_period: 30s
+    restart: "no"
+
+volumes:
+  kusto-data:
