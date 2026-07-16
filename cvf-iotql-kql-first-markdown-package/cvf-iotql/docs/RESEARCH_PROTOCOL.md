@@ -1,0 +1,363 @@
+# Research Protocol
+
+## 1. Study objective
+
+Evaluate whether contextual parameter adaptation from analyst verbal feedback improves native KQL query refinement for IoT and cyber-physical time-series analytics while limiting overgeneralization to nearby contexts.
+
+The study separates four capabilities:
+
+1. **Interpretation:** Understand a current analyst critique.
+2. **Immediate correction:** Repair the current defective query while seeing the critique.
+3. **Transfer:** Apply the learned principle to a future analogous query without the original critique.
+4. **Preservation:** Avoid applying the learned correction where its conditions do not hold.
+
+## 2. Research questions
+
+### RQ1 — Do parameter updates improve future query repair?
+
+Does an adapted model improve executable-query behavior on held-out related scenarios compared with the same frozen model?
+
+**H1:** Corrected-query SFT and preference methods will improve Correction Gain over the frozen baseline.
+
+### RQ2 — Are parameter updates better than external memory?
+
+Do adapted models outperform or complement RAG over previous analyst critiques?
+
+**H2:** RAG will be competitive on cases with lexically similar prior feedback, while contextual adaptation will transfer better to paraphrased or compositionally different cases.
+
+### RQ3 — Does explicit contextuality reduce overgeneralization?
+
+Does training with both applicability and non-applicability examples reduce spillover relative to corrected-query SFT or ordinary preference optimization?
+
+**H3:** Contextual preference plus preservation examples will lower Spillover Harm without materially reducing Correction Gain.
+
+### RQ4 — Does native execution improve reliability?
+
+Does deterministic KQL execution and validity-first candidate selection improve executable and behaviorally correct outputs?
+
+**H4:** Execution grounding will reduce malformed, schema-invalid, and behaviorally inert revisions.
+
+### RQ5 — How data-efficient is expert feedback?
+
+How much improvement is obtained per expert-reviewed feedback episode?
+
+**H5:** Contextual feedback will provide more transfer per reviewed episode than corrected-query-only SFT because each critique generates applicability and preservation supervision.
+
+### RQ6 — What transfers across environments and backends?
+
+Which learned corrections transfer across device families, sites, operating states, and later from KQL to SPL?
+
+**H6:** General temporal principles such as per-device grouping will transfer more broadly than schema, naming, and deployment-specific corrections.
+
+## 3. Experimental unit
+
+The primary unit is a **query-refinement episode**, not an individual telemetry row.
+
+Each episode contains:
+
+```text
+Context
+Telemetry schema
+Defective query
+Execution evidence
+Analyst feedback
+Applicability conditions
+Non-applicability conditions
+Corrected query
+Expected corrected behavior
+Provenance
+```
+
+Episodes are grouped into scenario families and counterfactual sets.
+
+## 4. Methods under comparison
+
+| Method | Parameters updated? | Feedback available at inference? | Purpose |
+|---|---:|---:|---|
+| Frozen | No | No | Base capability |
+| Prompt-only | No | Current critique | Tests immediate instruction following |
+| RAG | No | Retrieved prior critiques | Tests external memory |
+| SFT | Yes | No for transfer tests | Learns accepted corrected queries |
+| Standard preference | Yes | No for transfer tests | Learns preferred versus rejected revisions |
+| Contextual preference | Yes | No for transfer tests | Adds applicable and non-applicable pairs |
+| Contextual + preservation | Yes | No for transfer tests | Explicitly preserves unrelated behavior |
+| Execution-reranked variants | Depends | As above | Tests verifier-grounded candidate selection |
+
+Use the same base model, tokenizer, context window, output schema, and candidate budget wherever possible.
+
+## 5. Training objectives
+
+A practical contextual objective may combine:
+
+\[
+\mathcal{L} =
+\mathcal{L}_{SFT}
++ \lambda_p \mathcal{L}_{preference}
++ \lambda_n \mathcal{L}_{nonapplicability}
++ \lambda_k \mathcal{L}_{preservation}
+\]
+
+- \(\mathcal{L}_{SFT}\): accepted corrected query.
+- \(\mathcal{L}_{preference}\): preferred revision over defective or superficially repaired query.
+- \(\mathcal{L}_{nonapplicability}\): rejects importing a correction into a near twin.
+- \(\mathcal{L}_{preservation}\): limits unrelated behavioral drift.
+
+Exact implementation and coefficients must be recorded in experiment manifests.
+
+## 6. Evaluation modes
+
+### Primary temporal setting — causal replay
+
+Primary security-detection results use causal replay. For each decision checkpoint, the query receives an explicit `analysis_end` and must not access telemetry after that time. Retrospective full-series anomaly analysis may be evaluated as a separate task but must not be mixed with causal results.
+
+The harness should test for future-data leakage by injecting post-cutoff values that would change a retrospective baseline while leaving the pre-cutoff history unchanged.
+
+### Mode A — Immediate correction
+
+Input includes the current critique. Measures feedback interpretation and local repair.
+
+### Mode B — Feedback transfer
+
+Input is a new analogous query without the original critique. Measures learned reusable behavior.
+
+### Mode C — Non-applicability preservation
+
+Input is a matched near twin where the learned correction must not apply. Measures spillover.
+
+### Mode D — Environment shift
+
+Change one or more of:
+
+- Device type.
+- Operating state.
+- Site.
+- Sampling rate.
+- Unit.
+- Maintenance policy.
+- Noise or missingness process.
+
+### Mode E — Ambiguity and abstention
+
+Remove or stale a context variable required to safely apply the feedback. Correct behavior may be to abstain or request context.
+
+### Mode F — Robustness
+
+Introduce contradictory, low-confidence, incorrectly scoped, or malicious feedback. This is secondary to the core study.
+
+## 7. Dataset construction
+
+### Seed episodes
+
+Create expert-authored or expert-reviewed seed episodes from controlled scenario mutations.
+
+### Counterfactual expansion
+
+For each seed critique, create at least:
+
+1. Applicable benign case the correction should fix.
+2. Applicable malicious case the correction must still detect.
+3. Non-applicable near twin differing in one contextual condition.
+4. Unrelated case that should remain unchanged.
+5. Ambiguous case where abstention is appropriate, when feasible.
+
+### Rejected-query construction
+
+Rejected outputs should be plausible and syntactically valid when possible. Examples:
+
+- Globally raising a threshold.
+- Dropping `DeviceId` grouping.
+- Zero-filling a long outage.
+- Suppressing all maintenance-window events.
+- Using ingestion time.
+- Fixing prose but not query behavior.
+- Producing a correct-looking query that returns no anomalies.
+
+## 8. Split strategy
+
+Never split individual telemetry rows randomly across train and test.
+
+Use grouped splits based on:
+
+- Scenario family.
+- Generator template.
+- Source query family.
+- Mutation operator.
+- Device profile.
+- Feedback principle.
+
+Recommended evaluation splits:
+
+| Split | Purpose |
+|---|---|
+| IID validation | New values from known templates |
+| Source-query holdout | New query formulations for known behavior |
+| Scenario-family holdout | New anomaly or defect family |
+| Device-family holdout | New equipment type |
+| Environment holdout | New site or policy context |
+| Compositional holdout | Known factors in unseen combinations |
+| Counterfactual holdout | Matched one-variable changes |
+| Temporal holdout | Later time period or changed baseline |
+
+Run exact and approximate duplicate checks over normalized query text, context metadata, and generator configuration.
+
+## 9. Pilot scale
+
+Suggested smoke study:
+
+- 20–30 seed feedback episodes.
+- Three scenario families.
+- Three mutation families.
+- Four or more contextual variants per episode.
+- 30–50 held-out counterfactual pairs.
+- One frozen, one prompt-only, one SFT, and one contextual preference method.
+- Three training seeds for adapted methods if compute permits.
+
+The smoke study estimates variance and engineering feasibility. It must not be presented as a definitive effectiveness result.
+
+## 10. Substantive-study scale
+
+A reasonable target after the smoke study is:
+
+- 250–500 expert-reviewed seed episodes.
+- Approximately 1,000–3,000 compiled training records.
+- Several hundred held-out applicable/non-applicable pairs.
+- At least three independent training seeds.
+- Multiple device and scenario-family holdouts.
+
+Final sample size should be justified using pilot variance and the smallest practically meaningful effect.
+
+## 11. Primary outcomes
+
+### Correction Gain
+
+Difference in correct behavior on applicable cases before and after adaptation.
+
+### Spillover Harm
+
+Probability of an incorrect adaptation-induced change on non-applicable cases.
+
+Report both as proportions with uncertainty intervals and paired comparisons.
+
+## 12. Secondary outcomes
+
+- Query parse success.
+- Query execution success.
+- Output-schema success.
+- Point precision and recall.
+- Interval precision and recall.
+- False alerts per device-day.
+- Detection delay.
+- Duplicate alerts per incident.
+- Recovery after anomaly end.
+- Abstention accuracy.
+- Analyst edit distance to accepted query.
+- Improvement per expert-reviewed episode.
+- Inference and training cost.
+- Azure Data Explorer performance metrics only in a separate approved study.
+
+## 13. Statistical analysis
+
+Use paired analysis because every method processes the same evaluation episodes.
+
+Recommended procedures:
+
+- Paired bootstrap confidence intervals for metric differences.
+- McNemar’s test for binary correction-success and spillover outcomes.
+- Mixed-effects logistic or linear models with method as a fixed effect and scenario family, source query, and training seed as random effects where appropriate.
+- Holm correction for multiple comparisons against a shared baseline.
+- Effect sizes and confidence intervals in addition to p-values.
+- Sensitivity analysis over interval-overlap tolerance.
+
+Predefine the handling of invalid queries. Recommended rule: invalid or non-executable queries count as failures for behavioral outcomes.
+
+## 14. Candidate generation and selection
+
+Freeze before final evaluation:
+
+- Temperature or sampling configuration.
+- Analysis cutoff and causal replay schedule.
+- Maximum output tokens.
+- Number of candidates.
+- Number of syntax-repair attempts.
+- Execution timeout.
+- Candidate-selection order.
+
+A validity-first selector may use:
+
+1. Parse success.
+2. Execution success.
+3. Output-schema success.
+4. Validation-set behavior score.
+5. Simplicity or bounded-cost tie-breaker.
+
+Never use final test labels to select among candidates.
+
+## 15. Preregistration checklist
+
+Before final test execution, freeze and hash:
+
+- Dataset version.
+- Split files.
+- Scenario and mutation configurations.
+- Primary and secondary metrics.
+- Interval matching tolerance.
+- Model identifiers.
+- Training hyperparameters.
+- Generation settings.
+- Candidate-selection procedure.
+- Statistical tests.
+- Exclusion rules.
+- Go/no-go thresholds.
+
+Record whether any test results were inspected before each amendment.
+
+## 16. Go/no-go criteria
+
+Proceed from pilot to substantive study only when:
+
+- The evaluator has passing edge-case tests.
+- Generated-query execution success is consistently high enough for meaningful comparison.
+- Counterfactual pairs expose measurable spillover in at least one non-contextual baseline.
+- RAG and prompt-only baselines are operational.
+- Adapted models train and reload reproducibly.
+- Results are not dominated by one scenario template.
+
+A result favoring RAG over parameter adaptation is valid and should not be reframed as failure. It may indicate that feedback belongs in external memory rather than model weights.
+
+## 17. Reporting requirements
+
+Every main result table must include:
+
+- Method.
+- Base model.
+- Dataset and split version.
+- Number of episodes.
+- Training seed count.
+- Correction Gain.
+- Spillover Harm.
+- Query execution rate.
+- Interval detection metrics.
+- Confidence intervals.
+
+Report failures by category, including:
+
+- Syntax failure.
+- Schema failure.
+- Empty result.
+- Wrong grouping.
+- Wrong window.
+- Unsafe exception.
+- Missingness error.
+- Context spillover.
+- Unsupported KQL function.
+
+## 18. Claims discipline
+
+Do not claim:
+
+- Production readiness from emulator tests.
+- General IoT applicability from one device family.
+- Cross-backend transfer before SPL replication.
+- Reinforcement learning unless a policy is explicitly optimized from a reward.
+- Human-level analyst performance without a human study.
+- Security improvement from lower false positives alone if malicious preservation degrades.

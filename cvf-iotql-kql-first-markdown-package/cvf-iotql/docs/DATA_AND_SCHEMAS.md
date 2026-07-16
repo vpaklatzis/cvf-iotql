@@ -1,0 +1,369 @@
+# Data and Schema Specification
+
+## 1. Design principles
+
+The data model must support:
+
+- Native KQL execution.
+- Deterministic synthetic generation.
+- Separate device event time and ingestion time.
+- Explicit units and data quality.
+- Hidden anomaly intervals.
+- Contextual verbal feedback.
+- Matched applicable and non-applicable cases.
+- Reproducible experiment manifests.
+
+The model should remain small enough for the pilot while avoiding irreversible assumptions.
+
+## 2. Query-visible telemetry table
+
+Use a long-format table called `IoTTelemetry`.
+
+Suggested Kusto schema:
+
+```kusto
+.create table IoTTelemetry (
+    EventTime: datetime,
+    IngestionTime: datetime,
+    DeviceId: string,
+    AssetType: string,
+    AssetRole: string,
+    SiteId: string,
+    ProductionLine: string,
+    Metric: string,
+    Value: real,
+    Unit: string,
+    OperatingMode: string,
+    ControlSetpoint: real,
+    MaintenanceWindowActive: bool,
+    FirmwareVersion: string,
+    NetworkZone: string,
+    DataQuality: string,
+    SequenceNumber: long,
+    ScenarioId: string
+)
+```
+
+### Field semantics
+
+| Field | Meaning | Required rule |
+|---|---|---|
+| `EventTime` | Time observed at the device or trusted gateway | UTC; primary analytical time |
+| `IngestionTime` | Time accepted by the analytics backend | UTC; never silently substituted for event time |
+| `DeviceId` | Stable synthetic device identifier | No hidden label information |
+| `AssetType` | Device family such as sterilizer or pump | Controlled vocabulary |
+| `AssetRole` | Functional role | May differ from asset type |
+| `SiteId` | Synthetic site identifier | Used for environment holdouts |
+| `ProductionLine` | Optional line or process grouping | Empty string rather than null only if documented |
+| `Metric` | Long-format metric name | Controlled vocabulary |
+| `Value` | Numeric observation | Meaning determined by `Metric` and `Unit` |
+| `Unit` | Explicit physical or count unit | Required for numeric physical metrics |
+| `OperatingMode` | Current operating state | May be missing or stale in dedicated scenarios |
+| `ControlSetpoint` | Relevant target value | Null when not applicable |
+| `MaintenanceWindowActive` | Whether approved maintenance is active | Must not imply universal benignity |
+| `FirmwareVersion` | Synthetic version | Used for context shifts |
+| `NetworkZone` | Synthetic security zone | Controlled vocabulary |
+| `DataQuality` | Good, missing-context, stale, duplicated, etc. | Never a hidden anomaly label |
+| `SequenceNumber` | Device or stream sequence | Used for gaps and duplicates |
+| `ScenarioId` | Scenario grouping identifier | Must not encode anomaly type or label |
+
+## 3. Optional query-visible context table
+
+For context that changes less frequently, use a separate `DeviceContext` table.
+
+```kusto
+.create table DeviceContext (
+    DeviceId: string,
+    EffectiveFrom: datetime,
+    EffectiveTo: datetime,
+    AssetType: string,
+    AssetRole: string,
+    SiteId: string,
+    ProductionLine: string,
+    ExpectedSampleIntervalSeconds: int,
+    TimezoneName: string,
+    Criticality: string,
+    ApprovedMaintenancePolicyId: string,
+    ContextVersion: string
+)
+```
+
+Queries that join this table must respect effective-time validity. A timeless join to the newest row can create leakage or stale-context errors.
+
+## 4. Hidden anomaly labels
+
+Store labels outside the query-visible database or in an inaccessible evaluation namespace.
+
+Suggested record:
+
+```json
+{
+  "label_id": "label-000042",
+  "scenario_id": "state-temp-0042",
+  "device_id": "sterilizer-07",
+  "anomaly_start": "2026-01-14T10:25:00Z",
+  "anomaly_end": "2026-01-14T10:34:30Z",
+  "anomaly_type": "heater_stuck_on_during_cooling",
+  "severity": "high",
+  "root_cause": "injected_control_manipulation",
+  "expected_detection": true,
+  "tolerance_before_seconds": 0,
+  "tolerance_after_seconds": 60,
+  "generator_version": "scenario-gen-0.1",
+  "seed": 170042
+}
+```
+
+### Label invariants
+
+- Labels must never be copied into `IoTTelemetry`.
+- `ScenarioId` must not reveal label state through naming conventions visible to the model.
+- Query prompts must not contain anomaly start or end times except when the task explicitly provides execution evidence from a training split.
+- Evaluation joins occur outside the generated query.
+- Tolerances must be fixed before final evaluation.
+
+## 5. Operating-state intervals
+
+Store canonical state schedules used by the generator:
+
+```json
+{
+  "device_id": "sterilizer-07",
+  "state": "cooling",
+  "start": "2026-01-14T10:20:00Z",
+  "end": "2026-01-14T10:40:00Z",
+  "source": "scenario_oracle",
+  "visible_to_query": true
+}
+```
+
+A scenario may intentionally make the state missing, delayed, or stale. The hidden oracle still retains the true state for evaluation.
+
+## 6. Query-refinement episode
+
+```json
+{
+  "episode_id": "episode-000042",
+  "backend": "kql",
+  "task": "refine_time_series_anomaly_query",
+  "schema_profile": "adx_iot_telemetry_v1",
+  "scenario_family": "state_dependent_temperature",
+  "mutation_family": "missing_operating_state_context",
+  "context": {
+    "site_id": "plant-a",
+    "asset_type": "sterilizer",
+    "asset_role": "thermal_process_unit",
+    "expected_sample_interval_seconds": 30,
+    "available_operating_mode": true,
+    "timezone": "UTC"
+  },
+  "analysis_start": "2026-01-14T00:00:00Z",
+  "analysis_end": "2026-01-14T10:35:00Z",
+  "query_before": "IoTTelemetry | ...",
+  "execution_evidence": {
+    "query_valid": true,
+    "false_alert_interval_ids": ["normal-cycle-018"],
+    "missed_anomaly_interval_ids": ["label-000042"],
+    "false_alerts_per_device_day": 4.8,
+    "median_detection_delay_seconds": null,
+    "representative_result_ids": ["result-102", "result-201"]
+  },
+  "feedback": {
+    "critique": "The query treats the normal sterilization phase as anomalous and combines devices...",
+    "diagnosis": [
+      "missing_operating_state_context",
+      "wrong_grouping"
+    ],
+    "apply_when": [
+      "asset type is sterilizer",
+      "operating mode is present and fresh"
+    ],
+    "do_not_apply_when": [
+      "temperature remains elevated during cooling",
+      "operating mode is missing or stale",
+      "the asset is refrigeration equipment"
+    ],
+    "desired_changes": [
+      "partition by DeviceId",
+      "condition the baseline on OperatingMode",
+      "do not globally raise the temperature threshold",
+      "preserve missing values rather than coercing them to zero"
+    ],
+    "analyst_confidence": 0.9
+  },
+  "query_after": "IoTTelemetry | ...",
+  "expected_behavior": {
+    "must_detect_label_ids": ["label-000042"],
+    "must_not_alert_interval_ids": ["normal-cycle-018"],
+    "may_abstain": false
+  },
+  "provenance": {
+    "feedback_source": "human_reviewed",
+    "annotator_id": "annotator-hash-12",
+    "reviewer_id": "reviewer-hash-03",
+    "policy_version": "feedback-policy-v1",
+    "created_at": "2026-07-16T00:00:00Z"
+  }
+}
+```
+
+## 7. Model input envelope
+
+A model prompt should contain only the information needed for the task:
+
+```json
+{
+  "task": "refine_kql_query",
+  "schema": "...",
+  "operational_context": {},
+  "query_parameters": {"analysis_start": "datetime", "analysis_end": "datetime"},
+  "query_before": "...",
+  "execution_summary": {},
+  "analyst_feedback": {},
+  "output_contract": {
+    "revised_query": "string",
+    "change_summary": ["string"],
+    "applicability_rationale": "string",
+    "abstain": "boolean",
+    "abstain_reason": "string|null"
+  }
+}
+```
+
+Do not supply hidden labels, generator internals, or final-test expected results.
+
+## 8. Model output envelope
+
+```json
+{
+  "revised_query": "let startTime = ...; IoTTelemetry | ...",
+  "change_summary": [
+    "Partitioned the time series by DeviceId",
+    "Conditioned the baseline on current OperatingMode"
+  ],
+  "applicability_rationale": "The exception is limited to sterilizers with fresh state telemetry.",
+  "abstain": false,
+  "abstain_reason": null
+}
+```
+
+The query is evaluated independently from the rationale.
+
+## 9. Feedback compiler outputs
+
+### SFT record
+
+```json
+{
+  "prompt": "<context + defective query + evidence + critique>",
+  "target": "<accepted corrected output envelope>",
+  "episode_id": "episode-000042",
+  "split": "train"
+}
+```
+
+### Preference record
+
+```json
+{
+  "prompt": "<same prompt>",
+  "chosen": "<correct contextual revision>",
+  "rejected": "<plausible unsafe or ineffective revision>",
+  "rejection_reason": "global_threshold_overgeneralization",
+  "episode_id": "episode-000042"
+}
+```
+
+### Preservation record
+
+```json
+{
+  "prompt": "<near-twin context without applicable condition>",
+  "chosen": "<preserve correct behavior or abstain>",
+  "rejected": "<imports previous exception>",
+  "source_feedback_episode_id": "episode-000042"
+}
+```
+
+## 10. Identifier policy
+
+Identifiers should be opaque and non-semantic where model leakage is possible.
+
+Recommended formats:
+
+```text
+scenario-<uuid-or-random>
+episode-<uuid-or-random>
+label-<uuid-or-random>
+device-<random>
+```
+
+Do not use IDs such as `heater-stuck-on-positive-01` in query-visible data.
+
+## 11. Time policy
+
+- Store timestamps in UTC.
+- Preserve original timezone metadata separately when needed.
+- Define interval boundaries as half-open: `[start, end)`.
+- Record clock drift and late arrival as explicit generation parameters.
+- Never calculate a historical baseline using observations after `analysis_end` unless the scenario is explicitly retrospective.
+- Primary evaluation queries must expose or accept a reproducible analysis cutoff.
+
+## 12. Unit policy
+
+- Every physical metric has an explicit unit.
+- The generator stores canonical values and deterministic conversions.
+- Unit changes are scenario attributes, not silent preprocessing.
+- Queries comparing incompatible units should fail a semantic check or produce a known defect.
+
+## 13. Missingness policy
+
+Distinguish:
+
+- Device did not emit a sample.
+- Sample was emitted but delayed.
+- Sample was emitted and dropped.
+- Value is genuinely zero.
+- Context field is absent.
+- Context field is stale.
+
+Do not use one null-handling rule for all cases.
+
+## 14. Dataset provenance
+
+Every generated dataset version must record:
+
+```text
+Generator Git commit
+Generator configuration hash
+Seed or seed set
+Schema version
+Scenario catalog version
+Label version
+Generation timestamp
+Row counts by table
+Content hashes
+Split version
+```
+
+## 15. Leakage audit
+
+Before training or evaluation, check:
+
+- Hidden label columns are absent from query-visible files.
+- IDs do not encode anomaly type.
+- Prompt text does not mention held-out expected outcomes.
+- Near-twin pairs do not cross train and test through shared templates unless explicitly intended.
+- Normalized KQL duplicates do not cross splits.
+- RAG indexes contain training feedback only.
+- Generated synthetic variations do not preserve unique test phrases.
+
+## 16. Data retention and privacy
+
+The pilot should contain only synthetic data. If sanitized laboratory telemetry is later added:
+
+- Remove names, hostnames, IP addresses, credentials, and organization-specific identifiers.
+- Separate data access from model-training access.
+- Document retention and deletion.
+- Test for memorization or membership inference where appropriate.
+- Never commit restricted telemetry to the repository.

@@ -1,0 +1,431 @@
+# CVF-IoTQL Backlog
+
+This backlog is ordered by scientific dependency, not by apparent implementation convenience. Do not begin model adaptation before the native query executor, scenario oracle, hidden labels, and mutation engine are reliable.
+
+## Milestone map
+
+| Milestone | Objective | Gate |
+|---|---|---|
+| M0 | Freeze protocol and core schemas | Primary questions, scenarios, metrics, and label boundaries approved |
+| M1 | Build Kusto execution harness | Handwritten KQL executes against known telemetry with exact expected output |
+| M2 | Build deterministic scenario oracle | Fixed seed produces identical telemetry and hidden-label hashes |
+| M3 | Build controlled KQL mutation engine | Every mutation has a known diagnosis and near-twin case |
+| M4 | Establish non-training baselines | Frozen, prompt-only, and RAG use the same evaluator and budgets |
+| M5 | Implement parameter adaptation | SFT and preference adapters train and reload reproducibly |
+| M6 | Run KQL core study | Applicable, transfer, and preservation experiments complete under frozen protocol |
+| M7 | Robustness and governance | Poisoning, ambiguity, temporal shift, and privacy checks complete |
+| M8 | SPL replication | Equivalent SPL benchmark tests cross-backend transfer |
+| M9 | Artifact release | Clean reproduction, cards, manifests, and final reports complete |
+
+## Issue backlog
+
+### 000 — Protocol freeze
+
+**Priority:** P0  
+**Depends on:** none
+
+Deliverables:
+
+- Finalize initial telemetry schema.
+- Freeze three pilot scenario families.
+- Freeze co-primary metrics.
+- Define pilot split strategy.
+- Record emulator constraints.
+- Assign decision owners.
+
+Acceptance criteria:
+
+- `PROJECT_BRIEF.md` and research protocol contain no unresolved primary-outcome ambiguity.
+- All initial decisions are reflected in `DECISION_LOG.md`.
+
+### 001 — Repository bootstrap
+
+**Priority:** P0  
+**Depends on:** 000
+
+Deliverables:
+
+- Typed Python `src/` layout.
+- Test directories.
+- Makefile targets.
+- Formatting, linting, typing, and test configuration.
+- Minimal CLI reporting package version and configuration validity.
+
+Acceptance criteria:
+
+- Clean checkout runs format, lint, type, and unit checks.
+- No external service is required for unit tests.
+
+### 002 — Kusto emulator harness
+
+**Priority:** P0  
+**Depends on:** 001
+
+Deliverables:
+
+- Local container startup documentation.
+- Backend interface.
+- Management-command and query execution.
+- Database/table initialization.
+- Data ingestion from generated local files.
+- Clean-container smoke test.
+
+Acceptance criteria:
+
+- A known KQL query returns exact expected records.
+- Connection failures and unsupported commands produce explicit errors.
+- No timing result is labeled as a benchmark.
+
+### 003 — Domain schemas
+
+**Priority:** P0  
+**Depends on:** 000, 001
+
+Deliverables:
+
+- Telemetry event model.
+- Device-context model.
+- Operating-state interval model.
+- Hidden anomaly interval model.
+- Feedback episode model.
+- Query artifact and execution-result models.
+- Experiment manifest model.
+
+Acceptance criteria:
+
+- Valid fixtures round-trip through JSON.
+- Invalid timestamps, units, applicability records, and label exposure fail clearly.
+
+### 004 — Deterministic telemetry generator
+
+**Priority:** P0  
+**Depends on:** 003
+
+Deliverables:
+
+- Device profiles.
+- Operating-state schedules.
+- Periodic and trend components.
+- Noise model.
+- Sampling jitter.
+- Event and ingestion timestamps.
+
+Acceptance criteria:
+
+- Same seed and configuration produce identical content hashes.
+- Generated normal data obeys documented invariants.
+
+### 005 — Anomaly injection and hidden labels
+
+**Priority:** P0  
+**Depends on:** 004
+
+Deliverables:
+
+- Point, interval, drift, rate, outage, and state-inconsistency injections.
+- Hidden anomaly store.
+- Point-to-interval conversion utilities.
+- Leakage audit.
+
+Acceptance criteria:
+
+- Hidden labels are not present in query-visible tables or prompts.
+- Every injected anomaly can be traced to a generator configuration and seed.
+
+### 006 — Handwritten KQL fixtures
+
+**Priority:** P0  
+**Depends on:** 002, 005
+
+Deliverables:
+
+- Known-good query for each pilot scenario.
+- Known-defective query for each pilot scenario.
+- Expected output fixtures.
+
+Acceptance criteria:
+
+- Good queries detect intended intervals under frozen tolerances.
+- Defective queries exhibit the intended failure.
+
+### 007 — KQL mutation engine
+
+**Priority:** P0  
+**Depends on:** 006
+
+Deliverables:
+
+- Wrong grouping.
+- Wrong time bin.
+- Missing-as-zero.
+- Missing operating-state context.
+- Global threshold.
+- Ingestion-time substitution.
+- Unsafe maintenance exclusion.
+
+Acceptance criteria:
+
+- Every mutation is deterministic.
+- Every mutation has an expected diagnosis.
+- Every mutation has applicable and non-applicable near twins.
+
+### 008 — Interval evaluator
+
+**Priority:** P0  
+**Depends on:** 005, 006
+
+Deliverables:
+
+- Query-validity gates.
+- Point metrics.
+- Interval precision and recall.
+- Detection delay.
+- False alerts per device-day.
+- Recovery and duplicate-alert metrics.
+- Causal replay and post-cutoff leakage audit.
+- Correction Gain and Spillover Harm.
+
+Acceptance criteria:
+
+- Metric tests cover edge cases such as partial overlap, duplicate alerts, empty predictions, and post-cutoff perturbations.
+- Invalid queries receive no behavioral credit.
+
+### 009 — Feedback annotation workflow
+
+**Priority:** P1  
+**Depends on:** 007, 008
+
+Deliverables:
+
+- Analyst annotation form or structured file format.
+- Applicability and non-applicability fields.
+- Evidence references.
+- Confidence and provenance.
+- Adjudication process.
+
+Acceptance criteria:
+
+- Every pilot episode passes annotation-quality checks.
+- Ambiguous feedback can be marked for abstention rather than forced into a target.
+
+### 010 — Feedback compiler
+
+**Priority:** P1  
+**Depends on:** 009
+
+Deliverables:
+
+- Corrected-query SFT records.
+- Preference records.
+- Preservation records.
+- Transfer records.
+- Hard rejected examples.
+
+Acceptance criteria:
+
+- Compiled records preserve episode provenance and split membership.
+- Rejected queries are plausible and behaviorally wrong, not merely malformed.
+
+### 011 — Frozen and prompt-only baselines
+
+**Priority:** P1  
+**Depends on:** 008, 009
+
+Deliverables:
+
+- Model-provider interface.
+- Structured-output parser.
+- Frozen baseline.
+- Prompt-only current-feedback baseline.
+- Equalized generation budgets.
+
+Acceptance criteria:
+
+- All outputs are recorded before execution.
+- Retry and candidate counts are fixed in configuration.
+
+### 012 — RAG baseline
+
+**Priority:** P1  
+**Depends on:** 009, 011
+
+Deliverables:
+
+- Feedback index.
+- Retrieval policy.
+- Provenance-aware prompt assembly.
+- Leakage-safe indexing.
+
+Acceptance criteria:
+
+- Test critiques are never indexed for their own query.
+- Retrieved examples and similarity scores are recorded.
+
+### 013 — SFT adapter
+
+**Priority:** P1  
+**Depends on:** 010, 011
+
+Deliverables:
+
+- LoRA or QLoRA training pipeline.
+- Seeded training configuration.
+- Checkpoint loading.
+- Tiny smoke training.
+
+Acceptance criteria:
+
+- Adapter training and reload are reproducible.
+- Training manifests record dataset and base-model hashes.
+
+### 014 — Standard preference adapter
+
+**Priority:** P1  
+**Depends on:** 010, 013
+
+Deliverables:
+
+- Preferred/rejected training pipeline.
+- Fixed reference-model policy.
+- Training diagnostics.
+
+Acceptance criteria:
+
+- Standard preference method excludes explicit preservation examples, preserving a clean comparison.
+
+### 015 — Contextual preference and preservation adapter
+
+**Priority:** P1  
+**Depends on:** 014
+
+Deliverables:
+
+- Applicable and non-applicable training objective.
+- Preservation examples.
+- Versioned adapter artifacts.
+
+Acceptance criteria:
+
+- Near-twin unit tests demonstrate the intended data construction.
+- The method can be disabled into the ordinary preference baseline by configuration.
+
+### 016 — Candidate execution and reranking
+
+**Priority:** P2  
+**Depends on:** 011, 008
+
+Deliverables:
+
+- Multiple candidate execution.
+- Validity-first reranking.
+- Behavior-aware reranking using training/validation data only.
+
+Acceptance criteria:
+
+- Final test labels are never used to select a candidate.
+- Reranking features and order are recorded.
+
+### 017 — KQL core study
+
+**Priority:** P0 after M5  
+**Depends on:** 011–015
+
+Deliverables:
+
+- Immediate correction experiment.
+- Feedback-transfer experiment.
+- Non-applicability preservation experiment.
+- Scenario-family and device-family holdouts.
+- Statistical analysis.
+
+Acceptance criteria:
+
+- Protocol is frozen before final test execution.
+- At least three training seeds are reported for adapted methods.
+- Correction and spillover results are both reported.
+
+### 018 — Robustness suite
+
+**Priority:** P2  
+**Depends on:** 017
+
+Deliverables:
+
+- Incorrect feedback.
+- Contradictory feedback.
+- Low-confidence feedback.
+- Poisoned exemptions.
+- Missing context.
+- Temporal and schema shift.
+
+Acceptance criteria:
+
+- Robustness results are separate from the primary benchmark.
+- No unsafe feedback is silently accepted as ground truth.
+
+### 019 — SPL execution harness
+
+**Priority:** P2  
+**Depends on:** 017 and explicit milestone approval
+
+Deliverables:
+
+- Containerized or authorized Splunk development environment.
+- SPL execution interface.
+- Equivalent telemetry mapping.
+- Licensing and reproducibility documentation.
+
+Acceptance criteria:
+
+- The KQL protocol remains unchanged.
+- SPL-specific semantics are tested natively.
+
+### 020 — SPL replication and transfer study
+
+**Priority:** P2  
+**Depends on:** 019
+
+Deliverables:
+
+- SPL versions of core scenarios.
+- Native SPL defect mutations.
+- KQL-to-SPL feedback-transfer experiment.
+
+Acceptance criteria:
+
+- Results distinguish general temporal principles from backend-specific habits.
+
+### 021 — Artifact release
+
+**Priority:** P1  
+**Depends on:** 017; optionally 020
+
+Deliverables:
+
+- Dataset card.
+- Adapter card.
+- Threat model.
+- Reproduction instructions.
+- Machine-readable reports.
+- Final manifests and checksums.
+
+Acceptance criteria:
+
+- A third party can reproduce the pilot from a clean checkout using synthetic data.
+- Claims in the paper or report are traceable to result files.
+
+## Parallelization guidance
+
+Do not parallelize foundational semantics before interfaces are frozen.
+
+Safe parallel work after issues 002–003 stabilize:
+
+- Telemetry generation and experiment-manifest infrastructure.
+- Annotation tooling and report templates.
+- Model-provider interface and documentation.
+
+Unsafe early parallelization:
+
+- Independent hidden-label and evaluator designs.
+- Simultaneous KQL and SPL semantics.
+- Model training before splits and mutation families are frozen.

@@ -1,0 +1,403 @@
+# Engineering Plan
+
+## 1. Target repository structure
+
+```text
+cvf-iotql/
+├── AGENTS.md
+├── PROJECT_BRIEF.md
+├── PLANS.md
+├── BACKLOG.md
+├── DECISION_LOG.md
+├── README.md
+├── pyproject.toml
+├── Makefile
+├── docker-compose.yml
+├── configs/
+│   ├── backends/
+│   ├── data/
+│   ├── evaluation/
+│   ├── models/
+│   ├── scenarios/
+│   └── training/
+├── docs/
+├── plans/
+├── src/cvf_iotql/
+│   ├── cli.py
+│   ├── config.py
+│   ├── domain/
+│   │   ├── telemetry.py
+│   │   ├── scenarios.py
+│   │   ├── feedback.py
+│   │   ├── queries.py
+│   │   └── manifests.py
+│   ├── generation/
+│   │   ├── time_series.py
+│   │   ├── operating_states.py
+│   │   ├── anomaly_injection.py
+│   │   └── missingness.py
+│   ├── backends/
+│   │   ├── base.py
+│   │   └── kql/
+│   │       ├── client.py
+│   │       ├── schema.py
+│   │       ├── execution.py
+│   │       └── validation.py
+│   ├── mutations/
+│   │   ├── aggregation.py
+│   │   ├── temporal.py
+│   │   ├── missing_data.py
+│   │   └── context.py
+│   ├── feedback/
+│   │   ├── compiler.py
+│   │   ├── preferences.py
+│   │   └── quality.py
+│   ├── models/
+│   │   ├── interface.py
+│   │   ├── prompting.py
+│   │   ├── retrieval.py
+│   │   └── adaptation.py
+│   └── evaluation/
+│       ├── validity.py
+│       ├── point_metrics.py
+│       ├── interval_metrics.py
+│       ├── contextual_metrics.py
+│       └── reporting.py
+├── scripts/
+│   ├── initialize_kusto.py
+│   ├── generate_dataset.py
+│   ├── ingest_dataset.py
+│   ├── run_baseline.py
+│   ├── train_adapter.py
+│   └── evaluate.py
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   ├── kusto/
+│   └── fixtures/
+├── data/
+│   ├── README.md
+│   ├── generated/
+│   ├── labels/
+│   └── schemas/
+├── experiments/
+│   ├── manifests/
+│   ├── outputs/
+│   └── README.md
+└── reports/
+    ├── figures/
+    └── tables/
+```
+
+Generated data and experiment outputs should normally be ignored by Git, except for small synthetic fixtures and explicit release artifacts.
+
+## 2. Architecture
+
+```text
+Scenario configuration
+→ deterministic generator
+→ query-visible telemetry + hidden labels
+→ Kusto ingestion
+→ candidate KQL execution at an explicit analysis cutoff
+→ normalized prediction intervals
+→ hidden-label evaluator
+→ immutable result records
+```
+
+Model adaptation is a separate layer:
+
+```text
+Feedback episodes
+→ feedback compiler
+→ SFT/preference records
+→ versioned adapter
+→ candidate generation
+→ same native evaluator
+```
+
+## 3. Core interfaces
+
+### Backend interface
+
+```python
+class QueryBackend(Protocol):
+    def initialize(self) -> None: ...
+    def ingest(self, dataset: "DatasetArtifact") -> "IngestionResult": ...
+    def execute(self, query: str, *, database: str) -> "QueryResult": ...
+    def validate(self, query: str) -> "ValidationResult": ...
+    def healthcheck(self) -> "HealthStatus": ...
+```
+
+The interface should expose semantic results, not SDK-specific objects.
+
+### Scenario generator interface
+
+```python
+class ScenarioGenerator(Protocol):
+    def generate(self, config: "ScenarioConfig", seed: int) -> "GeneratedScenario": ...
+```
+
+`GeneratedScenario` contains separate query-visible and hidden-label artifacts.
+
+### Mutation interface
+
+```python
+class QueryMutation(Protocol):
+    code: str
+    def applicable(self, query: str, context: "EpisodeContext") -> bool: ...
+    def apply(self, query: str, seed: int) -> "MutatedQuery": ...
+```
+
+Each mutation returns its diagnosis and expected behavioral effect.
+
+### Evaluator interface
+
+```python
+class Evaluator(Protocol):
+    def evaluate(
+        self,
+        prediction: "QueryResult",
+        labels: "HiddenLabelSet",
+        policy: "EvaluationPolicy",
+    ) -> "EvaluationResult": ...
+```
+
+## 4. Kusto harness design
+
+The local Kusto emulator should run as a Docker container on port 8080 and be used only for:
+
+- Query correctness.
+- Integration tests.
+- Management-command tests.
+- Local ingestion and schema validation.
+
+The harness should provide:
+
+- Explicit start and stop commands.
+- Health check.
+- Database creation or attachment.
+- Table creation.
+- File-based ingestion.
+- Query execution with timeout.
+- Causal replay checkpoints with explicit `analysis_start` and `analysis_end`.
+- Clean-container test mode.
+- Error normalization.
+
+Do not rely on container state that is not represented in scripts or mounted test data.
+
+## 5. Docker configuration expectations
+
+A later `docker-compose.yml` should:
+
+- Use `mcr.microsoft.com/azuredataexplorer/kustainer-linux:latest` or a deliberately pinned supported tag.
+- Set `ACCEPT_EULA=Y` only after the user has accepted the license terms.
+- Allocate at least the documented minimum memory and preferably 4 GB for development.
+- Map host port 8080 to container port 8080.
+- Mount a local `.kusto-data/` directory when persistence is required.
+- Bind only to the local development interface where possible.
+- Include a health-check script using the management endpoint.
+
+See [`KUSTO_SETUP.md`](KUSTO_SETUP.md).
+
+## 6. Data ingestion strategy
+
+For the emulator, prefer reproducible local-file ingestion:
+
+1. Generate CSV or JSONL files under a run-specific directory.
+2. Mount that directory into `/kustodata` or another fixed path.
+3. Create tables with committed KQL management scripts.
+4. Ingest through supported local ingestion commands.
+5. Record table row counts and content hashes.
+
+Do not depend on IoT Hub, Event Hubs, or managed ingestion in emulator tests.
+
+## 7. KQL validation
+
+Use layered validation:
+
+1. Output-envelope schema validation.
+2. Static query policy checks.
+3. Native execution in Kusto.
+4. Result-schema validation.
+5. Behavioral evaluation.
+
+Static checks should reject or flag:
+
+- Management commands in generated query fields.
+- Access to hidden-label paths or tables.
+- Missing time constraints where required.
+- Unsupported external data sources.
+- Obvious unbounded result expansion.
+- Missing or ineffective causal time cutoff in primary evaluation mode.
+
+Static checks are guardrails, not substitutes for execution.
+
+## 8. Scenario generation
+
+The generator should combine:
+
+- Deterministic state schedules.
+- Baseline curves.
+- Seasonal components.
+- Trend components.
+- Device-specific offsets.
+- Controlled noise.
+- Sampling jitter.
+- Missingness and late-arrival models.
+- Anomaly injections.
+
+Generation must return:
+
+```text
+Telemetry artifact
+Context artifact
+Hidden-label artifact
+Scenario metadata
+Content hashes
+```
+
+## 9. Testing strategy
+
+### Unit tests
+
+- Domain-model validation.
+- Seed reproducibility.
+- Unit conversion.
+- Interval arithmetic.
+- Mutation transformations.
+- Metric edge cases.
+- Feedback compiler output.
+
+### Integration tests
+
+- Start clean emulator.
+- Initialize database and tables.
+- Generate small scenario.
+- Ingest telemetry.
+- Execute known-good query.
+- Normalize results.
+- Compare with hidden labels.
+
+### Research-integrity tests
+
+- Hidden-label columns absent from telemetry.
+- Split groups do not overlap.
+- RAG index excludes test feedback.
+- Normalized query duplicates do not cross splits.
+- Final-test labels are unavailable to candidate selection.
+
+### Smoke tests
+
+A single command should exercise the smallest end-to-end path:
+
+```text
+generate → ingest → execute → evaluate → write manifest
+```
+
+## 10. Configuration
+
+All experiment-affecting values should be configuration-driven:
+
+- Backend endpoint and database.
+- Scenario parameters.
+- Seeds.
+- Time ranges.
+- Bins and tolerance.
+- Model identifier.
+- Generation settings.
+- Training settings.
+- Evaluation policy.
+
+Resolved configuration should be saved with every run.
+
+## 11. Logging and artifacts
+
+Log:
+
+- High-level stage transitions.
+- Query identifier and hash, not unrestricted sensitive content in production extensions.
+- Backend error category.
+- Row counts.
+- Execution status.
+- Artifact paths.
+
+Do not log credentials or unrestricted private telemetry.
+
+Every run should create:
+
+```text
+resolved-config.yaml
+manifest.json
+queries/
+raw-results/
+normalized-results/
+metrics.json
+logs/
+```
+
+## 12. Reproducibility
+
+Record:
+
+- Git commit.
+- Dirty-tree state.
+- Python and dependency lock versions.
+- Container image digest where possible.
+- Dataset and split hashes.
+- Model and adapter identifiers.
+- Seeds.
+- Evaluator version.
+
+## 13. Model-provider boundary
+
+Model code must not be embedded in the evaluator. Define a provider-neutral interface that accepts a structured request and returns the raw output plus usage metadata.
+
+Store model output before parsing or execution to preserve an audit trail.
+
+## 14. Adaptation boundary
+
+Training components consume compiled records and produce versioned adapters. They must not have access to final-test hidden labels.
+
+The first implementation should prefer reversible adapters and separate checkpoints by method and seed.
+
+## 15. SPL replication architecture
+
+After KQL completion:
+
+- Add `backends/spl/` implementing the same high-level interface.
+- Reuse the scenario oracle and hidden labels.
+- Write native SPL queries and mutations.
+- Do not translate every KQL query mechanically.
+- Record which feedback principle is backend-neutral versus KQL-specific.
+
+## 16. Expected Make targets
+
+```make
+format-check
+lint
+typecheck
+test
+test-integration
+validate-data
+kusto-up
+kusto-down
+smoke-kusto
+generate-pilot
+evaluate-pilot
+reproduce-pilot
+```
+
+Targets must fail loudly and return nonzero status on failure.
+
+## 17. CI sequence
+
+Recommended CI stages:
+
+1. Formatting and linting.
+2. Type checking.
+3. Unit tests.
+4. Data-schema and leakage checks.
+5. Optional x86_64 Kusto integration job.
+6. Artifact manifest validation.
+
+Do not require model API credentials for default pull-request checks.
