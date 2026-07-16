@@ -199,6 +199,11 @@ Acceptance criteria:
 - Metric tests cover edge cases such as partial overlap, duplicate alerts, empty predictions, and post-cutoff perturbations.
 - Invalid queries receive no behavioral credit.
 
+Implementation record: `plans/008-interval-evaluator.md`. The frozen policy,
+typed point/interval records, causal perturbation audit, native pilot proof,
+and paired Correction Gain/Spillover Harm calculations are implemented without
+model code or a composite-only result.
+
 ### 009 — Feedback annotation workflow
 
 **Priority:** P1  

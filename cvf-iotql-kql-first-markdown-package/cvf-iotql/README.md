@@ -2,7 +2,7 @@
 
 **Version:** 0.1
 **Prepared:** 2026-07-17
-**Status:** Issues 006 and 007 implemented with QD-08 explicitly deferred; experiments not started
+**Status:** Issues 006–008 implemented with QD-08 explicitly deferred; experiments not started
 
 CVF-IoTQL studies whether a language model can learn from **contextualized analyst verbal feedback** to improve executable KQL queries for IoT and cyber-physical time-series analytics without overgeneralizing thresholds, windows, interpolation choices, exclusions, or device-specific assumptions.
 
@@ -76,6 +76,20 @@ mutation composition, and general KQL parsing are unsupported. QD-08 unsafe
 maintenance exclusion is deferred under D-017 to issue 022 because no current
 pilot scenario can validate its malicious preservation behavior.
 
+The issue-008 evaluator loads the frozen `pilot-evaluation-v1` policy from
+`configs/evaluation/pilot.toml`. It treats intervals as half-open, requires
+scenario and device identity, and uses deterministic one-to-one matching at
+IoU `0.5` or the private label's onset tolerance. Point metrics use an explicit
+opportunity grid; false alerts per device-day use explicit observation
+windows. Undefined denominators are serialized as JSON `null`.
+
+Evaluation records preserve validity, point or interval metrics, contextual
+failure categories, policy/query hashes, and causal-audit evidence as separate
+machine-readable fields. Invalid or non-executable attempts receive no
+behavior metrics. Paired episode records compute Correction Gain, Spillover
+Harm, and preservation rate overall and by feedback principle; no composite
+score is emitted.
+
 The optional Kusto harness is local-only and reserved for native query
 correctness. After reviewing the Microsoft emulator license, explicitly accept
 it for the current shell and run the disposable smoke workflow:
@@ -95,8 +109,10 @@ The marked integration suite also generates isolated pilot artifacts, ingests
 their unedited 18-column CSV through the same hash-verified harness, and checks
 canonical good/defective interval queries against private behavior cases.
 It also checks all six canonical/mutated interval pairs and their preserved
-non-applicable twins. These are correctness checks, not performance benchmarks
-or experimental results.
+non-applicable twins. The evaluator integration adds a strictly post-cutoff
+visible perturbation and requires the retrospective control to change while
+the bounded causal result remains unchanged. These are correctness checks, not
+performance benchmarks or experimental results.
 
 ## Package contents
 
@@ -114,13 +130,15 @@ or experimental results.
 | `plans/005-pilot-anomaly-injection.md` | Living implementation record for the issue-005 pilot scope |
 | `plans/006-handwritten-kql-fixtures.md` | Living implementation record for canonical native-KQL fixtures |
 | `plans/007-kql-mutation-engine.md` | Living implementation record for issue 007 |
+| `plans/008-interval-evaluator.md` | Living implementation record for issue 008 |
 | `pyproject.toml` | Python packaging and development-tool configuration |
 | `Makefile` | Development checks and local Kusto lifecycle entry points |
 | `docker-compose.yml` | Loopback-only correctness-test emulator service |
 | `configs/default.toml` | Local, KQL-first, synthetic-only bootstrap configuration |
 | `configs/backends/kusto.toml` | Strict local emulator configuration |
 | `configs/scenarios/pilot.toml` | Versioned deterministic pilot parameters and root seed |
-| `src/cvf_iotql/` | Typed package, domain models, generator, Kusto harness, canonical KQL fixtures, mutations, and CLI |
+| `configs/evaluation/pilot.toml` | Frozen causal, point-bin, and interval-matching policy |
+| `src/cvf_iotql/` | Typed package, domain models, generator, Kusto harness, canonical KQL fixtures, mutations, evaluator, and CLI |
 | `tests/unit/` | Unit tests independent of Docker and Kusto |
 | `tests/kusto/` | Explicitly marked native emulator integration test |
 | `scripts/kusto/` | Committed database, table, and mapping management scripts |
@@ -208,10 +226,9 @@ Do not generate training data before the query executor and hidden-label evaluat
 The repository now contains development tooling, typed domain and generator
 models, a deterministic three-family synthetic scenario oracle, physically
 separate hidden labels, local configuration validation, and a correctness-only
-Kusto emulator harness, plus canonical issue-006 KQL fixtures. It still does
-not contain:
+Kusto emulator harness, canonical issue-006 KQL fixtures, controlled mutations,
+and a validity-first point/interval evaluator. It still does not contain:
 
-- Interval evaluation metrics or experiment result records.
 - RAG, SFT, DPO, model-provider, adapter, or training code.
 - Azure Data Explorer credentials or cloud integration.
 - Model checkpoints.

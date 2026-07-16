@@ -318,6 +318,60 @@ oracles. M3 cannot claim QD-08 coverage until issue 022 passes its own native
 normal and malicious-preservation checks. This is a scope deferral, not a claim
 that unsafe maintenance exclusion is unimportant.
 
+## D-018 — Freeze the pilot interval-matching and empty-set policy
+
+**Status:** Accepted  
+**Date:** 2026-07-17
+
+**Context:** `docs/EVALUATION_PLAN.md` requires one frozen primary interval
+rule, configurable overlap tolerance, device/context identity, duplicate-alert
+handling, and explicit empty-set behavior, but intentionally does not select
+their pilot values. Issue 008 must fix these semantics before evaluator metric
+outputs or final-test results are inspected.
+
+**Decision:** The `pilot-evaluation-v1` policy requires matching scenario and
+device identity, then accepts an edge when half-open temporal IoU is at least
+`0.5` or prediction onset falls within the private label's frozen before/after
+tolerance. Use deterministic maximum-cardinality one-to-one assignment;
+prefer larger IoU, smaller absolute onset delta, then stable IDs. Surplus
+eligible predictions are false positives and separately reported duplicate
+alerts. Undefined rates from zero denominators are JSON `null`, not perfect
+scores. Point false-positive rate uses an explicit opportunity grid, and false
+alerts per device-day use explicit half-open observation windows.
+
+Correction Gain includes all paired applicable episodes, including invalid
+adapted attempts as unsuccessful. Spillover Harm and preservation rate use
+reference-correct non-applicable pairs as their eligible denominator because a
+previously incorrect reference cannot establish adaptation-induced spillover.
+
+**Rationale:** One-to-one assignment prevents one prediction from detecting
+multiple incidents and prevents duplicate predictions from receiving repeated
+credit. Explicit dimensions prevent cross-device or cross-scenario temporal
+coincidence from matching. Null empty-set rates preserve mathematical meaning,
+while separate validity and behavior flags prevent empty or invalid outputs
+from gaining silent credit.
+
+**Alternatives considered:**
+
+- Many-to-many overlap credit — rejected because duplicate alerts and one broad
+  interval could inflate both precision and recall.
+- Treat empty/empty as precision and recall `1.0` — rejected because it
+  fabricates anomaly-detection credit where neither denominator exists.
+- Infer point true negatives or device exposure from returned alerts — rejected
+  because predictions and labels alone do not define the negative opportunity
+  set or observation time.
+- Include reference-incorrect non-applicable pairs in the spillover denominator
+  — rejected because they cannot satisfy the definition of a previously
+  correct case becoming incorrect after adaptation.
+
+**Consequences:** The policy ID, version, full settings hash, evaluator version,
+and individual match evidence must appear in machine records. Alternative IoU
+thresholds are sensitivity analyses under separately identified policies and
+cannot replace the primary pilot record. This completes an open protocol detail
+rather than amending a co-primary metric; no Issue 008 metric or final-test
+result had been inspected when this decision was accepted. Changing this rule
+after inspection requires the applicable protocol-amendment process.
+
 ## ADR template
 
 ```markdown

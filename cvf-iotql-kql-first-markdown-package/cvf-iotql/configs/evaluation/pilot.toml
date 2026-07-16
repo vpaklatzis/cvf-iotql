@@ -1,0 +1,10 @@
+schema_version = 1
+policy_id = "pilot-evaluation-v1"
+policy_version = 1
+evaluator_version = "eval-0.1"
+temporal_mode = "causal"
+matching_rule = "same-dimensions-iou-or-label-onset-v1"
+minimum_interval_iou = 0.5
+point_bin_width_seconds = 60
+execution_timeout_seconds = 30.0
+require_post_cutoff_perturbation = true
