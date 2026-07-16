@@ -259,6 +259,62 @@ Unit tests
 
 Mutation tests must assert behavior, not only text changes.
 
+### Canonical issue-006 native query fixtures
+
+The first executable oracle is pinned to the deterministic
+`pilot-synthetic-v1` dataset and emits `DeviceId`, `AnomalyStart`,
+`AnomalyEnd`, `Score`, and `Reason`. Exact native rows and private behavior
+associations live in
+`tests/fixtures/evaluation/issue-006-pilot-v1.json`; that path is not mounted
+into Kusto. Label IDs never occur in the KQL resources or `IoTTelemetry`.
+
+| Pilot family | Canonical known-good fixture | Canonical known-defective fixture | Frozen defective behavior |
+|---|---|---|---|
+| State-dependent temperature | `kql-state-temperature-cooling-good-v1`; `kql-state-temperature-threshold-good-v1` | `kql-state-temperature-missing-state-defective-v1` | detects the cooling anomaly but also overlaps the named normal sterilizing interval |
+| Device anomaly hidden by fleet aggregation | `kql-device-rate-good-v1` | `kql-device-rate-fleet-defective-v1` | returns no anomaly interval and misses the affected-device hidden label |
+| Missing telemetry versus true zero | `kql-missing-flow-good-v1` | `kql-missing-flow-zero-defective-v1` | returns no outage interval after absent observations are coerced to zero |
+
+These are small, analyst-authored correctness fixtures. Their thresholds,
+one-minute sampling assumptions, and output rows are frozen only for the pilot
+configuration. They are not model results, general evaluator metrics, or
+production recommendations.
+
+<!-- BEGIN IMPLEMENTED MUTATION CATALOG -->
+### Implemented controlled mutation catalog
+
+| Code | Diagnosis | Canonical source fixture | Normalized source SHA-256 | Source preconditions | Intended failure |
+|---|---|---|---|---|---|
+| `QD-01` | `wrong_grouping` | `kql-device-rate-good-v1` | `3e12d73ea9d092337688367e70471b0db7b2a117d8dcf794572552cd35a67ec2` | query computes a device-partitioned average publication rate; DeviceId occurs in the supported summarize grouping | the compromised publisher is diluted into a fleet mean and the bounded device-level burst is missed |
+| `QD-02` | `wrong_time_bin` | `kql-device-rate-good-v1` | `3e12d73ea9d092337688367e70471b0db7b2a117d8dcf794572552cd35a67ec2` | query uses one-minute bins for a bounded publication-rate burst; the source groups on EventTime | the short device-level publication burst is averaged into a coarse window and no longer crosses the source threshold |
+| `QD-05` | `missing_as_zero` | `kql-missing-flow-good-v1` | `eeac7d007a3ef11253b3b97fcf580339c085780be559b07107735d7f26c0788e` | query left-joins expected sequence positions to observed flow rows; absent observations remain null before the gap predicate | zero coercion erases null outage slots so the communication gap query returns no missing observations |
+| `QD-07` | `missing_operating_state_context` | `kql-state-temperature-cooling-good-v1` | `d0fa05837e180e90648c05396181c8daba96c489576d1127656f7b4497cae0a3` | query is scoped to Celsius sterilizer temperature; query requires visible cooling state before applying the threshold | normal high temperature during heating and sterilizing is returned as suspicious alongside elevated cooling temperature |
+| `QD-09` | `global_threshold` | `kql-state-temperature-threshold-good-v1` | `08570e644a717e6bc6ddd3ceca6108128b1fcb4fac0eb18bd1baf9a28b7c6f7c` | query computes an upper temperature bound from OperatingMode; temperature unit and asset family are controlled by the source fixture | one global upper bound flags normal heating and sterilizing values that the source handles with state-conditioned thresholds |
+| `QD-10` | `wrong_timestamp` | `kql-device-rate-good-v1` | `3e12d73ea9d092337688367e70471b0db7b2a117d8dcf794572552cd35a67ec2` | query analyzes device observations by EventTime; EventTime and IngestionTime remain distinct schema fields | late arrival shifts the malicious publication burst into later bins and misstates when device behavior occurred |
+
+### Feedback principle case matrix
+
+| Code | Canonical source fixture | Applicable case | Non-applicable near twin | Malicious preservation case |
+|---|---|---|---|---|
+| `QD-01` | `kql-device-rate-good-v1` | One publisher deviates inside a stable fleet | Fleet capacity reporting is explicitly requested | Compromised publisher must remain individually visible |
+| `QD-02` | `kql-device-rate-good-v1` | Short device burst requires one-minute resolution | Hourly batch total is the requested product | Short malicious burst must not be averaged away |
+| `QD-05` | `kql-missing-flow-good-v1` | Expected flow samples are absent while process is running | No event means zero occurrences for a counter | Explicit zero during expected running remains suspicious |
+| `QD-07` | `kql-state-temperature-cooling-good-v1` | Sterilizer has fresh visible cycle state | Operating state is missing or stale | Elevated temperature persists during cooling |
+| `QD-09` | `kql-state-temperature-threshold-good-v1` | Sterilizer temperature bounds vary by cycle state | Homogeneous one-state sensor has one approved bound | Contextual normal bounds must not suppress hot cooling |
+| `QD-10` | `kql-device-rate-good-v1` | Device-rate detection uses observation time | Pipeline arrival-latency analysis uses ingestion time | Delayed malicious events retain their device occurrence bins |
+<!-- END IMPLEMENTED MUTATION CATALOG -->
+
+The six implemented operators accept only the listed canonical fixture ID and
+normalized source hash. A source with an unsupported ID or any normalized KQL
+change fails closed even if its literal anchor is still present. Arbitrary KQL
+rewriting, mutation composition, and a general KQL parser are intentionally
+unsupported in issue 007.
+
+QD-08 unsafe maintenance exclusion is not implemented. Decision D-017 defers
+it to backlog issue 022 because the three pilot families contain no
+maintenance-positive normal interval or safety-critical malicious preservation
+interval. An inert source transformation is not accepted as behavioral
+evidence.
+
 ## 10. Scenario identifier policy
 
 Use opaque IDs in query-visible data. Human-readable family names remain in metadata outside prompts when leakage is possible.

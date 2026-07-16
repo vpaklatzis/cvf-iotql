@@ -1,8 +1,8 @@
 # CVF-IoTQL: KQL-First Project Package
 
-**Version:** 0.1  
-**Prepared:** 2026-07-16  
-**Status:** Research-planning package; implementation not yet started
+**Version:** 0.1
+**Prepared:** 2026-07-17
+**Status:** Issues 006 and 007 implemented with QD-08 explicitly deferred; experiments not started
 
 CVF-IoTQL studies whether a language model can learn from **contextualized analyst verbal feedback** to improve executable KQL queries for IoT and cyber-physical time-series analytics without overgeneralizing thresholds, windows, interpolation choices, exclusions, or device-specific assumptions.
 
@@ -17,8 +17,86 @@ Read the files in this order:
 3. [`PLANS.md`](PLANS.md) — required format for long-running execution plans.
 4. [`docs/RESEARCH_PROTOCOL.md`](docs/RESEARCH_PROTOCOL.md) — research questions, baselines, splits, and analysis.
 5. [`docs/ENGINEERING_PLAN.md`](docs/ENGINEERING_PLAN.md) — target architecture and implementation sequence.
-6. [`BACKLOG.md`](BACKLOG.md) — milestone and issue backlog.
-7. [`docs/CODEX_PROMPTS.md`](docs/CODEX_PROMPTS.md) — copy-ready prompts for the Codex agent.
+6. [`docs/GEMMA4_MODEL_STRATEGY.md`](docs/GEMMA4_MODEL_STRATEGY.md) — primary model family, RTX 5090 training plan, and Codex gates for issues 011–017.
+7. [`BACKLOG.md`](BACKLOG.md) — milestone and issue backlog.
+8. [`docs/CODEX_PROMPTS.md`](docs/CODEX_PROMPTS.md) — copy-ready prompts for the Codex agent.
+
+## Local development
+
+CVF-IoTQL requires Python 3.11 or newer. Runtime code has no third-party Python
+dependencies. Default formatting, linting, typing, and unit tests do not require
+Docker, Kusto, credentials, or another external service.
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install -e '.[dev]'
+make PYTHON=.venv/bin/python format-check
+make PYTHON=.venv/bin/python lint
+make PYTHON=.venv/bin/python typecheck
+make PYTHON=.venv/bin/python test
+```
+
+The minimal CLI reports its version and validates the committed synthetic-only
+local configuration:
+
+```bash
+.venv/bin/cvf_iotql --version
+.venv/bin/cvf_iotql validate-config configs/default.toml
+```
+
+Generate or validate the deterministic synthetic pilot without Docker or an
+external service:
+
+```bash
+make PYTHON=.venv/bin/python validate-data
+make PYTHON=.venv/bin/python generate-pilot
+```
+
+The generator reads `configs/scenarios/pilot.toml`, creates all three pilot
+families, and reports actual row counts and SHA-256 hashes. Query-visible
+telemetry, device context, state schedules, and a directly ingestible Kusto
+manifest are written under `data/generated/<dataset-id>/`. Hidden anomaly
+labels and the resolved anomaly configuration are written separately under
+`data/labels/<dataset-id>/`. Both trees are ignored by Git by default.
+
+The canonical issue-006 catalog under `cvf_iotql.query_fixtures` contains
+versioned, hash-pinned good and defective native-KQL resources for all three
+pilot families. The good queries emit normalized anomaly intervals. Exact
+native outputs and hidden-label associations are committed separately under
+`tests/fixtures/evaluation/`; that directory is not mounted into Kusto.
+
+The revised mutation catalog preserves six deterministic operators and binds
+each one to an exact canonical fixture ID and normalized source hash. Native
+tests compare their interval outputs with private generated anomaly labels and
+named normal cases; non-applicable near twins fail closed and preserve their
+source output.
+
+The revised boundary is intentionally narrow: arbitrary or modified KQL,
+mutation composition, and general KQL parsing are unsupported. QD-08 unsafe
+maintenance exclusion is deferred under D-017 to issue 022 because no current
+pilot scenario can validate its malicious preservation behavior.
+
+The optional Kusto harness is local-only and reserved for native query
+correctness. After reviewing the Microsoft emulator license, explicitly accept
+it for the current shell and run the disposable smoke workflow:
+
+```bash
+export ACCEPT_KUSTO_EULA=Y
+make PYTHON=.venv/bin/python smoke-kusto
+make PYTHON=.venv/bin/python test-integration
+```
+
+The target binds the emulator to `127.0.0.1`, initializes only query-visible
+`IoTTelemetry`, ingests the committed synthetic fixture, verifies exact counts
+and a causal cutoff, and removes any container and volume it started. It never
+mounts `data/labels/` and does not report emulator timings.
+
+The marked integration suite also generates isolated pilot artifacts, ingests
+their unedited 18-column CSV through the same hash-verified harness, and checks
+canonical good/defective interval queries against private behavior cases.
+It also checks all six canonical/mutated interval pairs and their preserved
+non-applicable twins. These are correctness checks, not performance benchmarks
+or experimental results.
 
 ## Package contents
 
@@ -30,16 +108,33 @@ Read the files in this order:
 | `PLANS.md` | ExecPlan standard and template |
 | `BACKLOG.md` | Milestones, issues, dependencies, and acceptance gates |
 | `DECISION_LOG.md` | Initial architecture decisions and ADR template |
+| `plans/001-repository-bootstrap.md` | Living implementation record for issue 001 |
+| `plans/002-kusto-harness.md` | Living implementation record for issue 002 |
+| `plans/004-deterministic-telemetry-generator.md` | Living implementation record for issue 004 |
+| `plans/005-pilot-anomaly-injection.md` | Living implementation record for the issue-005 pilot scope |
+| `plans/006-handwritten-kql-fixtures.md` | Living implementation record for canonical native-KQL fixtures |
+| `plans/007-kql-mutation-engine.md` | Living implementation record for issue 007 |
+| `pyproject.toml` | Python packaging and development-tool configuration |
+| `Makefile` | Development checks and local Kusto lifecycle entry points |
+| `docker-compose.yml` | Loopback-only correctness-test emulator service |
+| `configs/default.toml` | Local, KQL-first, synthetic-only bootstrap configuration |
+| `configs/backends/kusto.toml` | Strict local emulator configuration |
+| `configs/scenarios/pilot.toml` | Versioned deterministic pilot parameters and root seed |
+| `src/cvf_iotql/` | Typed package, domain models, generator, Kusto harness, canonical KQL fixtures, mutations, and CLI |
+| `tests/unit/` | Unit tests independent of Docker and Kusto |
+| `tests/kusto/` | Explicitly marked native emulator integration test |
+| `scripts/kusto/` | Committed database, table, and mapping management scripts |
 | `docs/RESEARCH_PROTOCOL.md` | Experimental design and statistical analysis |
 | `docs/DATA_AND_SCHEMAS.md` | Telemetry, labels, feedback episodes, and leakage controls |
 | `docs/SCENARIO_CATALOG.md` | Initial IoT scenario families and KQL defect mutations |
 | `docs/EVALUATION_PLAN.md` | Query validity, interval metrics, spillover, and reporting |
 | `docs/ENGINEERING_PLAN.md` | Repository structure, interfaces, testing, and delivery order |
 | `docs/KUSTO_SETUP.md` | Local Kusto emulator setup and limitations |
+| `docs/GEMMA4_MODEL_STRATEGY.md` | Gemma 4 model selection, local QLoRA/DPO profiles, training gates, and Codex handoff |
 | `docs/ANNOTATION_GUIDE.md` | How analysts should write contextual verbal feedback |
 | `docs/CODEX_PROMPTS.md` | Starter, implementation, and review prompts |
 | `docs/EXPERIMENT_MANIFEST_TEMPLATE.md` | Reproducible experiment-record template |
-| `docs/REFERENCES.md` | Official Microsoft and OpenAI documentation |
+| `docs/REFERENCES.md` | Official Microsoft, Google, Hugging Face, and OpenAI documentation |
 
 ## Project thesis
 
@@ -81,22 +176,10 @@ The first benchmark uses:
 - Native KQL queries rather than a backend-neutral intermediate language.
 - No production deployment, live actuation, or automatic containment.
 
-## Immediate repository setup
+## Research gates before later implementation
 
-Create a new repository and copy this package into it:
-
-```bash
-mkdir cvf-iotql
-cd cvf-iotql
-git init
-# Copy the contents of this package here.
-git add .
-git commit -m "docs: establish KQL-first research protocol"
-```
-
-Then launch Codex in the repository and give it the first prompt from [`docs/CODEX_PROMPTS.md`](docs/CODEX_PROMPTS.md).
-
-Before code is written, freeze these decisions:
+Issue 001 adds infrastructure only. Before scenario, evaluator, or model work,
+freeze these decisions through issue 000:
 
 - The initial KQL schema.
 - The first three scenario families.
@@ -120,14 +203,17 @@ Research protocol
 
 Do not generate training data before the query executor and hidden-label evaluator are trustworthy.
 
-## What this package does not contain
+## What this bootstrap does not contain
 
-This package contains Markdown planning documents only. It does not contain:
+The repository now contains development tooling, typed domain and generator
+models, a deterministic three-family synthetic scenario oracle, physically
+separate hidden labels, local configuration validation, and a correctness-only
+Kusto emulator harness, plus canonical issue-006 KQL fixtures. It still does
+not contain:
 
-- Python source code.
-- Docker Compose configuration.
-- Synthetic telemetry.
-- KQL fixtures.
+- Interval evaluation metrics or experiment result records.
+- RAG, SFT, DPO, model-provider, adapter, or training code.
+- Azure Data Explorer credentials or cloud integration.
 - Model checkpoints.
 - API credentials.
 - Completed experimental results.

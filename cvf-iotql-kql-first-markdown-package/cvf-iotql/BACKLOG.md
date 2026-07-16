@@ -148,6 +148,10 @@ Acceptance criteria:
 - Good queries detect intended intervals under frozen tolerances.
 - Defective queries exhibit the intended failure.
 
+Implementation record: `plans/006-handwritten-kql-fixtures.md`. Canonical
+query sources and exact native expectations are versioned and hash-pinned; the
+expected-output fixture remains outside the query-visible Kusto mount.
+
 ### 007 — KQL mutation engine
 
 **Priority:** P0  
@@ -161,13 +165,18 @@ Deliverables:
 - Missing operating-state context.
 - Global threshold.
 - Ingestion-time substitution.
-- Unsafe maintenance exclusion.
+- Unsafe maintenance exclusion — explicitly deferred to issue 022 by D-017
+  because no maintenance-positive oracle exists in the three pilot families.
 
 Acceptance criteria:
 
 - Every mutation is deterministic.
 - Every mutation has an expected diagnosis.
 - Every mutation has applicable and non-applicable near twins.
+
+Scope note: issue 007 can close with the six pilot-supported operators only.
+QD-08 remains an unmet broader M3 item until issue 022 is completed; source-only
+or behaviorally inert implementation is not acceptable evidence.
 
 ### 008 — Interval evaluator
 
@@ -413,6 +422,28 @@ Acceptance criteria:
 
 - A third party can reproduce the pilot from a clean checkout using synthetic data.
 - Claims in the paper or report are traceable to result files.
+
+### 022 — Maintenance-window oracle and QD-08
+
+**Priority:** P1
+**Depends on:** 005, 006, 007
+
+Deliverables:
+
+- Deterministic maintenance-positive query-visible telemetry.
+- Hidden approved-maintenance normal interval.
+- Hidden safety-critical malicious preservation interval during maintenance.
+- Canonical known-good and known-defective native KQL with exact outputs.
+- QD-08 unsafe maintenance-exclusion mutation bound to the canonical fixture.
+- Applicable and non-applicable near twins plus native hidden-interval tests.
+
+Acceptance criteria:
+
+- A scoped maintenance query avoids the approved normal interval and still
+  detects the safety-critical malicious interval.
+- QD-08 demonstrably suppresses the malicious preservation interval.
+- Labels remain outside query-visible Kusto and arbitrary KQL remains
+  unsupported.
 
 ## Parallelization guidance
 

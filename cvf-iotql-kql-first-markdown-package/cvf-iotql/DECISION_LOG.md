@@ -4,7 +4,7 @@ Use this file for architecture and research decisions that affect multiple issue
 
 ## D-001 — Use KQL as the first native backend
 
-**Status:** Accepted  
+**Status:** Accepted
 **Date:** 2026-07-16
 
 **Decision:** Implement and evaluate native KQL first. Add SPL only after the KQL core study is stable.
@@ -133,6 +133,190 @@ Use this file for architecture and research decisions that affect multiple issue
 **Rationale:** Full-series decomposition can allow future observations to influence an earlier anomaly decision, inflating security-detection performance.
 
 **Consequences:** The harness must support replay checkpoints or equivalent cutoff-safe execution, and the evaluator must audit query time bounds.
+
+## D-013 — Use a restricted local REST adapter for the emulator
+
+**Status:** Accepted
+**Date:** 2026-07-16
+
+**Context:** Issue 002 needs deterministic native KQL correctness checks while
+keeping unit tests independent of Docker, cloud services, authentication, and
+SDK-specific result objects.
+
+**Decision:** Define an SDK-neutral backend protocol and implement the local
+Kusto emulator adapter over its documented v1 HTTP endpoints using the Python
+standard library. Restrict configuration to loopback HTTP, send candidate
+queries read-only with external/remote/sandbox access disabled, and expose
+management behavior only through fixed initialization and ingestion methods.
+
+**Rationale:** The v1 table response is small and stable enough to parse
+directly. Dependency-injected transport permits complete unit coverage of
+timeouts and error normalization without running the emulator. Fixed
+management methods prevent generated KQL from reaching destructive commands.
+
+**Alternatives considered:**
+
+- Kusto Python SDK — officially supported and a future option, but adds runtime
+  dependencies and SDK objects before the harness needs its broader features.
+- Shelling out to `curl` — compact but harder to type, inject, normalize, and
+  test across platforms.
+- A generic management-command API — rejected because it unnecessarily expands
+  destructive capability.
+
+**Consequences:** The adapter must maintain its v1 response parser and inspect
+`QueryStatus` partial failures. Revisit this choice if emulator behavior or
+required result framing exceeds the tested contract. This decision does not
+authorize cloud endpoints or performance benchmarking.
+
+## D-014 — Derive deterministic scenario records from addressable hash streams
+
+**Status:** Accepted
+**Date:** 2026-07-17
+
+**Context:** Issues 004 and 005 require the same seed and semantic
+configuration to reproduce telemetry and hidden-label content hashes. A shared
+pseudo-random sequence would make every later draw sensitive to iteration
+order and refactors.
+
+**Decision:** Derive bounded noise, timestamp jitter, and opaque identifiers
+from SHA-256 over the root seed plus named record coordinates. Hash canonical
+serialized artifact bytes. Store query-visible artifacts under
+`data/generated/` and anomaly labels plus the resolved configuration under the
+disjoint, unmounted `data/labels/` root.
+
+**Rationale:** Addressable streams make each generated value independent of
+loop ordering and require no new runtime dependency. Hashing exact bytes makes
+the evidence independently verifiable. Keeping the anomaly configuration with
+the labels prevents public manifests from exposing private boundaries.
+
+**Alternatives considered:**
+
+- One `random.Random` stream — deterministic for a fixed call sequence but
+  fragile to harmless generation reordering.
+- Store labels beside telemetry with access-control flags — rejected because
+  repository policy requires physical as well as logical separation.
+- Encode scenario family in visible IDs for debugging — rejected because it
+  leaks oracle metadata into query-visible data.
+
+**Consequences:** Generator changes that alter coordinates or serialization
+are content-version changes and must update the generator/dataset version.
+Generation timestamps and Git status are provenance fields outside the
+deterministic telemetry and label content hashes.
+
+## D-015 — Restrict controlled mutations to allowlisted literal KQL anchors
+
+**Status:** Accepted
+**Date:** 2026-07-17
+
+**Context:** Issue 007 needs deterministic behavioral defects in native KQL,
+but the repository has no KQL parser. The initial implementation preceded
+issue 006; after issue 006 was completed, the same restriction was strengthened
+to require each operator's named canonical fixture and normalized source hash.
+Broad regular-expression rewriting could silently mutate the wrong clause or
+produce a valid-looking query with unintended behavior.
+
+**Decision:** Each mutation declares allowlisted source artifact IDs, exact
+required KQL fragments, semantic source requirements, and one or more exact
+replacement variants. Both source and output pass the existing KQL policy
+validator. A SHA-256 selection over mutation code, source hash, and seed chooses
+the variant, and source/output hashes are returned in provenance.
+
+**Rationale:** Literal anchors make the mutation set small, auditable, and
+fail-closed while preserving native backend semantics. Native Kusto behavior
+tests provide evidence beyond query-text snapshots without introducing a
+partial parser or backend-neutral representation.
+
+**Alternatives considered:**
+
+- Broad regex transformations — rejected because similar clauses and comments
+  can make the target ambiguous.
+- A partial KQL parser — deferred because it would substantially expand issue
+  007 and still require native execution for semantic confidence.
+- Unrestricted string replacement — rejected because source identity,
+  structure, and policy could not be established.
+
+**Consequences:** Arbitrary or modified KQL is intentionally inapplicable. New
+canonical source templates must explicitly register a fixture version, source
+hash, anchors, and native hidden-behavior tests before they can be mutated.
+Mutation composition remains unsupported. Mutation seeds and fixture IDs can
+later be used as grouped split dimensions.
+
+## D-016 — Pin canonical KQL and expected behavior as separate versioned fixtures
+
+**Status:** Accepted
+**Date:** 2026-07-17
+
+**Context:** Issue 006 needs an independently inspectable native-query oracle
+before controlled mutations can be treated as research fixtures. Embedded
+diagnostic query constants and row-count assertions do not establish anomaly
+interval behavior or protect source identity from unnoticed edits.
+
+**Decision:** Store canonical native KQL in package resources, identify each
+fixture by a named versioned ID, and pin a conservative normalized SHA-256 in a
+machine-readable catalog. Store exact native output rows and hidden behavior
+associations in a separate evaluation-only JSON fixture that is not mounted
+into Kusto. Validate label IDs and intervals against the deterministic private
+generator oracle before native execution.
+
+**Rationale:** Source files make KQL directly reviewable, normalized hashes
+make source drift explicit without requiring a parser, and exact native rows
+separate engine behavior from later evaluator metrics. A physically separate
+expected-output fixture can associate predictions with private labels while
+keeping those labels absent from query text and the query-visible database.
+
+**Alternatives considered:**
+
+- Python string constants only — rejected because the canonical KQL and its
+  versioned hash would be less independently inspectable.
+- Put expected labels in the Kusto database — rejected because it violates the
+  hidden-label boundary.
+- Implement the general interval evaluator in issue 006 — deferred to issue
+  008 to avoid freezing research metrics through a fixture implementation.
+- Add a KQL parser for canonicalization — rejected as unnecessary for a small
+  fail-closed fixture catalog.
+
+**Consequences:** Editing canonical KQL requires an explicit fixture version or
+catalog hash update plus native expectation review. The issue-006 overlap check
+proves only declared binary fixture classifications; it is not the reusable
+metric implementation planned for issue 008.
+
+## D-017 — Defer QD-08 until a maintenance-positive oracle exists
+
+**Status:** Accepted
+**Date:** 2026-07-17
+
+**Context:** The issue-007 backlog lists QD-08 unsafe maintenance exclusion,
+but all three pilot families currently generate
+`MaintenanceWindowActive == false`. There is no approved-maintenance normal
+interval and no safety-critical malicious interval during maintenance. A
+mutation that adds a broad maintenance exclusion could execute yet have no
+positive behavioral test.
+
+**Decision:** Defer QD-08 to backlog issue 022, which must first add a
+deterministic maintenance-window scenario, hidden normal and malicious
+preservation intervals, canonical good/defective KQL, and native expected
+outputs. Do not mark QD-08 implemented from source text or empty-result
+behavior alone.
+
+**Rationale:** The repository requires every exclusion to have a malicious
+preservation case and every mutation to be behaviorally demonstrated. Adding
+an operator before its oracle would create an unverified unsafe suppression
+pattern and weaken the issue-007 acceptance gate.
+
+**Alternatives considered:**
+
+- Mutate a pilot query despite every maintenance flag being false — rejected
+  because the change would be behaviorally inert.
+- Add maintenance rows ad hoc inside the mutation test — rejected because the
+  generator and hidden-label oracle would not own those semantics.
+- Expand one of the three frozen pilot families — rejected because maintenance
+  contextualization is already cataloged as an extended family and should be
+  versioned separately.
+
+**Consequences:** Revised issue 007 covers the six operators with valid pilot
+oracles. M3 cannot claim QD-08 coverage until issue 022 passes its own native
+normal and malicious-preservation checks. This is a scope deferral, not a claim
+that unsafe maintenance exclusion is unimportant.
 
 ## ADR template
 
