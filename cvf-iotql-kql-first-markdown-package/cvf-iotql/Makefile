@@ -1,7 +1,10 @@
 PYTHON ?= python3
 KUSTO_CONFIG ?= configs/backends/kusto.toml
+GENERATOR_CONFIG ?= configs/scenarios/pilot.toml
+GENERATED_ROOT ?= data/generated
+HIDDEN_LABEL_ROOT ?= data/labels
 
-.PHONY: format format-check lint typecheck test test-integration kusto-health kusto-up kusto-down kusto-initialize smoke-kusto
+.PHONY: format format-check lint typecheck test test-integration validate-data generate-pilot kusto-health kusto-up kusto-down kusto-initialize smoke-kusto
 
 format:
 	$(PYTHON) -m ruff format src tests
@@ -20,6 +23,12 @@ test:
 
 test-integration:
 	$(PYTHON) -m pytest -m integration tests/kusto
+
+validate-data:
+	$(PYTHON) -m cvf_iotql validate-data --config $(GENERATOR_CONFIG)
+
+generate-pilot:
+	$(PYTHON) -m cvf_iotql generate-pilot --config $(GENERATOR_CONFIG) --generated-root $(GENERATED_ROOT) --hidden-label-root $(HIDDEN_LABEL_ROOT)
 
 kusto-health:
 	$(PYTHON) -m cvf_iotql kusto health --config $(KUSTO_CONFIG)

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+import tempfile
 import time
 from collections.abc import Sequence
 from pathlib import Path
@@ -27,6 +28,19 @@ from cvf_iotql.backends.kql.smoke import (
     wait_until_healthy,
 )
 from cvf_iotql.config import DEFAULT_CONFIG_PATH, ConfigurationError, load_config
+from cvf_iotql.generation import (
+    DEFAULT_GENERATED_ROOT,
+    DEFAULT_GENERATOR_CONFIG,
+    DEFAULT_HIDDEN_LABEL_ROOT,
+    GenerationError,
+    audit_kusto_schema,
+    audit_pilot,
+    build_artifact_hashes,
+    collect_repository_provenance,
+    generate_pilot,
+    load_generator_config,
+    write_pilot_artifacts,
+)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -53,6 +67,30 @@ def build_parser() -> argparse.ArgumentParser:
         default=DEFAULT_CONFIG_PATH,
         help=f"configuration path (default: {DEFAULT_CONFIG_PATH})",
     )
+
+    generate = commands.add_parser(
+        "generate-pilot",
+        help="generate deterministic synthetic pilot telemetry and private labels",
+    )
+    _add_generator_config_argument(generate)
+    generate.add_argument(
+        "--generated-root",
+        type=Path,
+        default=DEFAULT_GENERATED_ROOT,
+        help=f"query-visible output root (default: {DEFAULT_GENERATED_ROOT})",
+    )
+    generate.add_argument(
+        "--hidden-label-root",
+        type=Path,
+        default=DEFAULT_HIDDEN_LABEL_ROOT,
+        help=f"private label output root (default: {DEFAULT_HIDDEN_LABEL_ROOT})",
+    )
+
+    validate_data = commands.add_parser(
+        "validate-data",
+        help="verify deterministic hashes, schemas, and hidden-label separation",
+    )
+    _add_generator_config_argument(validate_data)
 
     kusto = commands.add_parser(
         "kusto",
@@ -103,6 +141,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         return 0
 
+    if command == "generate-pilot":
+        return _run_generate_pilot(arguments)
+
+    if command == "validate-data":
+        return _run_validate_data(arguments)
+
     if command == "kusto":
         return _run_kusto_command(arguments)
 
@@ -116,6 +160,97 @@ def _add_kusto_config_argument(parser: argparse.ArgumentParser) -> None:
         default=DEFAULT_KUSTO_CONFIG,
         help=f"Kusto configuration path (default: {DEFAULT_KUSTO_CONFIG})",
     )
+
+
+def _add_generator_config_argument(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--config",
+        type=Path,
+        default=DEFAULT_GENERATOR_CONFIG,
+        help=(
+            f"pilot generator configuration path (default: {DEFAULT_GENERATOR_CONFIG})"
+        ),
+    )
+
+
+def _run_generate_pilot(arguments: argparse.Namespace) -> int:
+    config_path = cast(Path, arguments.config)
+    generated_root = cast(Path, arguments.generated_root)
+    hidden_label_root = cast(Path, arguments.hidden_label_root)
+    try:
+        config = load_generator_config(config_path)
+        pilot = generate_pilot(config)
+        artifacts = write_pilot_artifacts(
+            pilot,
+            provenance=collect_repository_provenance(),
+            generated_root=generated_root,
+            hidden_label_root=hidden_label_root,
+        )
+    except (OSError, ValueError) as error:
+        print(f"Pilot generation failed: {error}", file=sys.stderr)
+        return 1
+
+    print(
+        f"Generated synthetic pilot {artifacts.dataset_id}: "
+        f"telemetry_rows={artifacts.telemetry_rows}, "
+        f"devices={artifacts.device_count}, "
+        f"hidden_labels={artifacts.hidden_label_count}"
+    )
+    print(
+        f"Query-visible artifacts: {artifacts.query_visible_directory} "
+        f"(telemetry_sha256={artifacts.hashes.telemetry})"
+    )
+    print(
+        f"Private label artifacts: {artifacts.hidden_label_directory} "
+        f"(labels_sha256={artifacts.hashes.hidden_labels})"
+    )
+    return 0
+
+
+def _run_validate_data(arguments: argparse.Namespace) -> int:
+    config_path = cast(Path, arguments.config)
+    try:
+        config = load_generator_config(config_path)
+        first = generate_pilot(config)
+        second = generate_pilot(config)
+        audit_pilot(first)
+        audit_pilot(second)
+        first_hashes = build_artifact_hashes(first)
+        second_hashes = build_artifact_hashes(second)
+        if first_hashes != second_hashes:
+            raise GenerationError(
+                "same seed and configuration produced different content hashes"
+            )
+        if first_hashes.resolved_config != first.config_sha256:
+            raise GenerationError(
+                "resolved configuration bytes do not match config_sha256"
+            )
+        with tempfile.TemporaryDirectory(prefix="cvf-iotql-data-audit-") as root:
+            temporary_root = Path(root)
+            write_pilot_artifacts(
+                first,
+                provenance=collect_repository_provenance(),
+                generated_root=temporary_root / "generated",
+                hidden_label_root=temporary_root / "labels",
+            )
+        audit_kusto_schema(
+            (
+                Path("scripts/kusto/create_iot_telemetry.kql"),
+                Path("scripts/kusto/create_iot_telemetry_mapping.kql"),
+            )
+        )
+    except (OSError, ValueError) as error:
+        print(f"Data validation failed: {error}", file=sys.stderr)
+        return 1
+
+    print(
+        "Synthetic pilot data valid: "
+        f"telemetry_rows={len(first.telemetry)}, "
+        f"hidden_labels={len(first.hidden_labels)}, "
+        f"telemetry_sha256={first_hashes.telemetry}, "
+        f"labels_sha256={first_hashes.hidden_labels}"
+    )
+    return 0
 
 
 def _run_kusto_command(arguments: argparse.Namespace) -> int:

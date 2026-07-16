@@ -1,0 +1,52 @@
+schema_version = 1
+seed = 170042
+dataset_version = "pilot-synthetic-v1"
+generator_version = "scenario-gen-0.1"
+telemetry_schema_version = "adx-iot-telemetry-v1"
+scenario_catalog_version = "pilot-catalog-v1"
+label_version = "hidden-label-v1"
+split_version = "unassigned-v1"
+start_time = "2026-01-14T10:00:00Z"
+
+[timing]
+sample_interval_seconds = 60
+event_jitter_seconds = 3
+ingestion_delay_seconds = 2
+ingestion_jitter_seconds = 5
+
+[temperature]
+device_count = 2
+anomalous_device_index = 1
+first_idle_minutes = 4
+heating_minutes = 6
+sterilizing_minutes = 6
+cooling_minutes = 8
+final_idle_minutes = 6
+idle_temperature_c = 24.0
+sterilizing_temperature_c = 121.0
+cooling_target_temperature_c = 30.0
+anomaly_start_offset_minutes = 19
+anomaly_duration_minutes = 4
+anomaly_temperature_c = 112.0
+noise_amplitude_c = 0.3
+
+[rate]
+device_count = 12
+anomalous_device_index = 0
+duration_minutes = 24
+baseline_messages_per_minute = 10.0
+device_offset_amplitude = 0.3
+noise_amplitude = 0.2
+anomaly_start_offset_minutes = 8
+anomaly_duration_minutes = 6
+anomaly_multiplier = 3.0
+fleet_mean_visibility_ceiling = 15.0
+
+[missingness]
+duration_minutes = 24
+shutdown_start_offset_minutes = 5
+shutdown_duration_minutes = 4
+outage_start_offset_minutes = 13
+outage_duration_minutes = 4
+normal_flow_lpm = 24.0
+noise_amplitude_lpm = 0.4
