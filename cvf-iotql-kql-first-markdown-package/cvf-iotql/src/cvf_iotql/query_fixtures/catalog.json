@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "fixtures": [
+    {
+      "fixture_id": "kql-state-temperature-cooling-good-v1",
+      "fixture_version": 1,
+      "scenario_family": "state_dependent_temperature",
+      "role": "known_good",
+      "diagnosis": null,
+      "filename": "state-temperature-cooling-good-v1.kql",
+      "normalized_source_sha256": "d0fa05837e180e90648c05396181c8daba96c489576d1127656f7b4497cae0a3"
+    },
+    {
+      "fixture_id": "kql-state-temperature-threshold-good-v1",
+      "fixture_version": 1,
+      "scenario_family": "state_dependent_temperature",
+      "role": "known_good",
+      "diagnosis": null,
+      "filename": "state-temperature-threshold-good-v1.kql",
+      "normalized_source_sha256": "08570e644a717e6bc6ddd3ceca6108128b1fcb4fac0eb18bd1baf9a28b7c6f7c"
+    },
+    {
+      "fixture_id": "kql-state-temperature-missing-state-defective-v1",
+      "fixture_version": 1,
+      "scenario_family": "state_dependent_temperature",
+      "role": "known_defective",
+      "diagnosis": "missing_operating_state_context",
+      "filename": "state-temperature-missing-state-defective-v1.kql",
+      "normalized_source_sha256": "4081c1d925fe8cb11df0366efc5aee8a6c6a65befb64b7427aba91a1e67a5cbf"
+    },
+    {
+      "fixture_id": "kql-device-rate-good-v1",
+      "fixture_version": 1,
+      "scenario_family": "device_rate_fleet_aggregation",
+      "role": "known_good",
+      "diagnosis": null,
+      "filename": "device-rate-good-v1.kql",
+      "normalized_source_sha256": "3e12d73ea9d092337688367e70471b0db7b2a117d8dcf794572552cd35a67ec2"
+    },
+    {
+      "fixture_id": "kql-device-rate-fleet-defective-v1",
+      "fixture_version": 1,
+      "scenario_family": "device_rate_fleet_aggregation",
+      "role": "known_defective",
+      "diagnosis": "wrong_grouping",
+      "filename": "device-rate-fleet-defective-v1.kql",
+      "normalized_source_sha256": "2c7bbc5e2d53814c2b5288442dc7468175eec98fccce55223d7a8713243337f0"
+    },
+    {
+      "fixture_id": "kql-missing-flow-good-v1",
+      "fixture_version": 1,
+      "scenario_family": "missing_telemetry_vs_zero",
+      "role": "known_good",
+      "diagnosis": null,
+      "filename": "missing-flow-good-v1.kql",
+      "normalized_source_sha256": "eeac7d007a3ef11253b3b97fcf580339c085780be559b07107735d7f26c0788e"
+    },
+    {
+      "fixture_id": "kql-missing-flow-zero-defective-v1",
+      "fixture_version": 1,
+      "scenario_family": "missing_telemetry_vs_zero",
+      "role": "known_defective",
+      "diagnosis": "missing_as_zero",
+      "filename": "missing-flow-zero-defective-v1.kql",
+      "normalized_source_sha256": "bf35bb64362c5f8c400166c3c115ba66d1c93ff30c93cb4c67a1aeb64f43ffac"
+    }
+  ]
+}

@@ -24,7 +24,11 @@ cvf_iotql = "cvf_iotql.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-cvf_iotql = ["py.typed"]
+cvf_iotql = [
+    "py.typed",
+    "query_fixtures/catalog.json",
+    "query_fixtures/kql/*.kql",
+]
 
 [tool.ruff]
 line-length = 88

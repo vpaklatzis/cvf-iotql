@@ -1,0 +1,12 @@
+IoTTelemetry
+| where Metric == "temperature_c" and Unit == "degC"
+| where AssetType == "sterilizer"
+| where OperatingMode == "cooling" and Value > 110.0
+| summarize
+    AnomalyStart = bin(min(EventTime), 1m),
+    AnomalyEnd = bin(max(EventTime), 1m) + 1m,
+    Score = max(Value)
+    by DeviceId
+| extend Reason = "cooling_temperature_above_frozen_bound"
+| project DeviceId, AnomalyStart, AnomalyEnd, Score, Reason
+| order by DeviceId asc, AnomalyStart asc

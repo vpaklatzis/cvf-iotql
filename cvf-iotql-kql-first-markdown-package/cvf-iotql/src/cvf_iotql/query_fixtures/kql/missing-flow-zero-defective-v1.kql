@@ -1,0 +1,25 @@
+let FlowDevice = toscalar(
+    IoTTelemetry
+    | where Metric == "flow_lpm" and Unit == "L/min"
+    | summarize take_any(DeviceId)
+);
+range SequenceNumber from 1 to 24 step 1
+| join kind=leftouter (
+    IoTTelemetry
+    | where Metric == "flow_lpm" and Unit == "L/min"
+    | project SequenceNumber, ObservedValue = Value
+) on SequenceNumber
+| extend SeriesValue = coalesce(ObservedValue, 0.0)
+| where isnull(SeriesValue)
+| summarize
+    FirstMissing = min(SequenceNumber),
+    LastMissing = max(SequenceNumber)
+| where isnotnull(FirstMissing)
+| extend
+    DeviceId = FlowDevice,
+    AnomalyStart = datetime_add("minute", tolong(FirstMissing) - 1, analysis_start),
+    AnomalyEnd = datetime_add("minute", tolong(LastMissing), analysis_start),
+    Score = todouble(LastMissing - FirstMissing + 1),
+    Reason = "expected_flow_samples_absent"
+| project DeviceId, AnomalyStart, AnomalyEnd, Score, Reason
+| order by DeviceId asc, AnomalyStart asc

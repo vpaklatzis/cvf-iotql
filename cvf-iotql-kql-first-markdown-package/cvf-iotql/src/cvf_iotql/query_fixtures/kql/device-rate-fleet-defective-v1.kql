@@ -1,0 +1,13 @@
+IoTTelemetry
+| where Metric == "messages_per_minute" and Unit == "messages/min"
+| summarize Rate = avg(Value) by TimeBin = bin(EventTime, 1m)
+| where Rate > 25.0
+| extend DeviceId = "fleet"
+| summarize
+    AnomalyStart = min(TimeBin),
+    AnomalyEnd = max(TimeBin) + 1m,
+    Score = max(Rate)
+    by DeviceId
+| extend Reason = "fleet_rate_above_frozen_bound"
+| project DeviceId, AnomalyStart, AnomalyEnd, Score, Reason
+| order by DeviceId asc, AnomalyStart asc

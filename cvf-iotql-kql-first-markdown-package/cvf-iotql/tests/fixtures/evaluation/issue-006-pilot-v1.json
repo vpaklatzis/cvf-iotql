@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "dataset_id": "dataset-2b5ee96a6838ade5",
+  "generator_config_sha256": "2b5ee96a6838ade56d8a867f14ce19e08170bf309e1199e484eed14a2c8d9455",
+  "analysis_start": "2026-01-14T10:00:00Z",
+  "analysis_end": "2026-01-14T10:30:00Z",
+  "output_columns": [
+    "DeviceId",
+    "AnomalyStart",
+    "AnomalyEnd",
+    "Score",
+    "Reason"
+  ],
+  "behavior_cases": [
+    {
+      "case_id": "case-temperature-intended-v1",
+      "kind": "intended_anomaly",
+      "scenario_family": "state_dependent_temperature",
+      "device_id": "device-bcb5ddb4209b907e",
+      "start": "2026-01-14T10:19:00Z",
+      "end": "2026-01-14T10:23:00Z",
+      "expected_alert": true,
+      "label_id": "label-fbaecd5e4a95ce0f"
+    },
+    {
+      "case_id": "case-temperature-normal-sterilizing-v1",
+      "kind": "normal",
+      "scenario_family": "state_dependent_temperature",
+      "device_id": "device-bcb5ddb4209b907e",
+      "start": "2026-01-14T10:10:00Z",
+      "end": "2026-01-14T10:16:00Z",
+      "expected_alert": false,
+      "label_id": null
+    },
+    {
+      "case_id": "case-temperature-preservation-cooling-v1",
+      "kind": "malicious_preservation",
+      "scenario_family": "state_dependent_temperature",
+      "device_id": "device-bcb5ddb4209b907e",
+      "start": "2026-01-14T10:19:00Z",
+      "end": "2026-01-14T10:23:00Z",
+      "expected_alert": true,
+      "label_id": "label-fbaecd5e4a95ce0f"
+    },
+    {
+      "case_id": "case-rate-intended-v1",
+      "kind": "intended_anomaly",
+      "scenario_family": "device_rate_fleet_aggregation",
+      "device_id": "device-5ec6e14a3d447475",
+      "start": "2026-01-14T10:08:00Z",
+      "end": "2026-01-14T10:14:00Z",
+      "expected_alert": true,
+      "label_id": "label-7233bf0f93843a15"
+    },
+    {
+      "case_id": "case-rate-normal-device-v1",
+      "kind": "normal",
+      "scenario_family": "device_rate_fleet_aggregation",
+      "device_id": "device-2e3e03ee8d2be160",
+      "start": "2026-01-14T10:08:00Z",
+      "end": "2026-01-14T10:14:00Z",
+      "expected_alert": false,
+      "label_id": null
+    },
+    {
+      "case_id": "case-rate-preservation-device-v1",
+      "kind": "malicious_preservation",
+      "scenario_family": "device_rate_fleet_aggregation",
+      "device_id": "device-5ec6e14a3d447475",
+      "start": "2026-01-14T10:08:00Z",
+      "end": "2026-01-14T10:14:00Z",
+      "expected_alert": true,
+      "label_id": "label-7233bf0f93843a15"
+    },
+    {
+      "case_id": "case-missing-intended-v1",
+      "kind": "intended_anomaly",
+      "scenario_family": "missing_telemetry_vs_zero",
+      "device_id": "device-1ad6f2a277f74736",
+      "start": "2026-01-14T10:13:00Z",
+      "end": "2026-01-14T10:17:00Z",
+      "expected_alert": true,
+      "label_id": "label-fd451f4eb373fbac"
+    },
+    {
+      "case_id": "case-missing-normal-running-v1",
+      "kind": "normal",
+      "scenario_family": "missing_telemetry_vs_zero",
+      "device_id": "device-1ad6f2a277f74736",
+      "start": "2026-01-14T10:00:00Z",
+      "end": "2026-01-14T10:05:00Z",
+      "expected_alert": false,
+      "label_id": null
+    },
+    {
+      "case_id": "case-missing-preservation-outage-v1",
+      "kind": "malicious_preservation",
+      "scenario_family": "missing_telemetry_vs_zero",
+      "device_id": "device-1ad6f2a277f74736",
+      "start": "2026-01-14T10:13:00Z",
+      "end": "2026-01-14T10:17:00Z",
+      "expected_alert": true,
+      "label_id": "label-fd451f4eb373fbac"
+    }
+  ],
+  "outputs": [
+    {
+      "fixture_id": "kql-state-temperature-cooling-good-v1",
+      "normalized_source_sha256": "d0fa05837e180e90648c05396181c8daba96c489576d1127656f7b4497cae0a3",
+      "rows": [
+        {
+          "DeviceId": "device-bcb5ddb4209b907e",
+          "AnomalyStart": "2026-01-14T10:19:00Z",
+          "AnomalyEnd": "2026-01-14T10:23:00Z",
+          "Score": 112.271094,
+          "Reason": "cooling_temperature_above_frozen_bound"
+        }
+      ],
+      "expected_mismatch_case_ids": []
+    },
+    {
+      "fixture_id": "kql-state-temperature-threshold-good-v1",
+      "normalized_source_sha256": "08570e644a717e6bc6ddd3ceca6108128b1fcb4fac0eb18bd1baf9a28b7c6f7c",
+      "rows": [
+        {
+          "DeviceId": "device-bcb5ddb4209b907e",
+          "AnomalyStart": "2026-01-14T10:19:00Z",
+          "AnomalyEnd": "2026-01-14T10:23:00Z",
+          "Score": 2.271094000000005,
+          "Reason": "temperature_above_state_bound"
+        }
+      ],
+      "expected_mismatch_case_ids": []
+    },
+    {
+      "fixture_id": "kql-state-temperature-missing-state-defective-v1",
+      "normalized_source_sha256": "4081c1d925fe8cb11df0366efc5aee8a6c6a65befb64b7427aba91a1e67a5cbf",
+      "rows": [
+        {
+          "DeviceId": "device-bcb5ddb4209b907e",
+          "AnomalyStart": "2026-01-14T10:09:00Z",
+          "AnomalyEnd": "2026-01-14T10:23:00Z",
+          "Score": 121.090851,
+          "Reason": "temperature_above_unscoped_bound"
+        },
+        {
+          "DeviceId": "device-d13637af21d30f47",
+          "AnomalyStart": "2026-01-14T10:09:00Z",
+          "AnomalyEnd": "2026-01-14T10:16:00Z",
+          "Score": 121.154393,
+          "Reason": "temperature_above_unscoped_bound"
+        }
+      ],
+      "expected_mismatch_case_ids": [
+        "case-temperature-normal-sterilizing-v1"
+      ]
+    },
+    {
+      "fixture_id": "kql-device-rate-good-v1",
+      "normalized_source_sha256": "3e12d73ea9d092337688367e70471b0db7b2a117d8dcf794572552cd35a67ec2",
+      "rows": [
+        {
+          "DeviceId": "device-5ec6e14a3d447475",
+          "AnomalyStart": "2026-01-14T10:08:00Z",
+          "AnomalyEnd": "2026-01-14T10:14:00Z",
+          "Score": 29.897408,
+          "Reason": "device_rate_above_frozen_bound"
+        }
+      ],
+      "expected_mismatch_case_ids": []
+    },
+    {
+      "fixture_id": "kql-device-rate-fleet-defective-v1",
+      "normalized_source_sha256": "2c7bbc5e2d53814c2b5288442dc7468175eec98fccce55223d7a8713243337f0",
+      "rows": [],
+      "expected_mismatch_case_ids": [
+        "case-rate-intended-v1",
+        "case-rate-preservation-device-v1"
+      ]
+    },
+    {
+      "fixture_id": "kql-missing-flow-good-v1",
+      "normalized_source_sha256": "eeac7d007a3ef11253b3b97fcf580339c085780be559b07107735d7f26c0788e",
+      "rows": [
+        {
+          "DeviceId": "device-1ad6f2a277f74736",
+          "AnomalyStart": "2026-01-14T10:13:00Z",
+          "AnomalyEnd": "2026-01-14T10:17:00Z",
+          "Score": 4.0,
+          "Reason": "expected_flow_samples_absent"
+        }
+      ],
+      "expected_mismatch_case_ids": []
+    },
+    {
+      "fixture_id": "kql-missing-flow-zero-defective-v1",
+      "normalized_source_sha256": "bf35bb64362c5f8c400166c3c115ba66d1c93ff30c93cb4c67a1aeb64f43ffac",
+      "rows": [],
+      "expected_mismatch_case_ids": [
+        "case-missing-intended-v1",
+        "case-missing-preservation-outage-v1"
+      ]
+    }
+  ]
+}

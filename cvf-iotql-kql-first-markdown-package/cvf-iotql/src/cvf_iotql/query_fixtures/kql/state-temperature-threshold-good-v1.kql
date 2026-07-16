@@ -1,0 +1,18 @@
+IoTTelemetry
+| where Metric == "temperature_c" and Unit == "degC"
+| where AssetType == "sterilizer"
+| extend ExpectedUpper = case(
+    OperatingMode == "heating", 125.0,
+    OperatingMode == "sterilizing", 125.0,
+    OperatingMode == "cooling", 110.0,
+    40.0
+)
+| where Value > ExpectedUpper
+| summarize
+    AnomalyStart = bin(min(EventTime), 1m),
+    AnomalyEnd = bin(max(EventTime), 1m) + 1m,
+    Score = max(Value - ExpectedUpper)
+    by DeviceId
+| extend Reason = "temperature_above_state_bound"
+| project DeviceId, AnomalyStart, AnomalyEnd, Score, Reason
+| order by DeviceId asc, AnomalyStart asc
