@@ -1,0 +1,29 @@
+# Python environments and caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Packaging output
+build/
+dist/
+*.egg-info/
+
+# Local tooling and Kusto state
+.coverage
+htmlcov/
+.kusto-data/
+
+# Generated research artifacts. Small reviewed fixtures may be force-added.
+data/generated/*
+!data/generated/.gitkeep
+data/labels/*
+!data/labels/.gitkeep
+experiments/outputs/*
+!experiments/outputs/.gitkeep
+reports/figures/*
+!reports/figures/.gitkeep
+reports/tables/*
+!reports/tables/.gitkeep

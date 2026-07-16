@@ -1,8 +1,12 @@
-# Package Manifest
+# Original Planning-Package Manifest
 
 **Package:** CVF-IoTQL KQL-First Markdown Package  
 **Version:** 0.1  
 **Generated:** 2026-07-16
+
+This is the immutable handoff manifest for the Markdown-only planning package
+that preceded issue 001. It is not a live inventory of the bootstrapped
+repository; Git and the issue ExecPlan record subsequent files and changes.
 
 | File | Bytes | SHA-256 |
 |---|---:|---|
