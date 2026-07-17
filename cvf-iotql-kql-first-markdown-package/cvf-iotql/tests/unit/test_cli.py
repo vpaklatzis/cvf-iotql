@@ -1,5 +1,6 @@
 """Unit tests for the bootstrap command-line interface."""
 
+import json
 from pathlib import Path
 
 import pytest
@@ -85,6 +86,67 @@ def test_validate_data_checks_reproducibility_without_kusto(
     assert "telemetry_sha256=" in captured.out
     assert "labels_sha256=" in captured.out
     assert captured.err == ""
+
+
+def test_validate_feedback_accepts_machine_valid_drafts(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    exit_code = main(["validate-feedback"])
+
+    captured = capsys.readouterr()
+    assert exit_code == 0
+    assert "Feedback catalog pilot-feedback-drafts-v1 evaluated" in captured.out
+    assert "episodes=7" in captured.out
+    assert "machine_passed=7" in captured.out
+    assert "release_ready=0" in captured.out
+    assert captured.err == ""
+
+
+def test_validate_feedback_release_mode_exposes_human_review_gap(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    exit_code = main(["validate-feedback", "--require-release-ready"])
+
+    captured = capsys.readouterr()
+    assert exit_code == 1
+    assert "machine_passed=7" in captured.out
+    assert "release_ready=0" in captured.out
+    assert "human release gates remain open" in captured.err
+    assert "human_authorship_required=7" in captured.err
+    assert "independent_reviews_missing=7" in captured.err
+
+
+def test_validate_feedback_rejects_missing_catalog(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    exit_code = main(["validate-feedback", "--catalog", str(tmp_path / "missing.json")])
+
+    captured = capsys.readouterr()
+    assert exit_code == 1
+    assert captured.out == ""
+    assert "feedback catalog does not exist" in captured.err
+
+
+def test_validate_feedback_explains_machine_invalid_catalog(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    decoded = json.loads(
+        Path("data/annotations/pilot-feedback-drafts-v1.json").read_text(
+            encoding="utf-8"
+        )
+    )
+    decoded["episodes"][0]["critique"] = "Consult label-private."
+    catalog = tmp_path / "private.json"
+    catalog.write_text(json.dumps(decoded), encoding="utf-8")
+
+    exit_code = main(["validate-feedback", "--catalog", str(catalog)])
+
+    captured = capsys.readouterr()
+    assert exit_code == 1
+    assert "machine_passed=6" in captured.out
+    assert "private_content=1" in captured.err
 
 
 def test_generate_pilot_rejects_overlapping_roots(

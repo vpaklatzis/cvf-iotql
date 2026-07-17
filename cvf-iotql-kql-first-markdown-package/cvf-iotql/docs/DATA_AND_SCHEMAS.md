@@ -207,6 +207,22 @@ A scenario may intentionally make the state missing, delayed, or stale. The hidd
 }
 ```
 
+The JSON above is a logical research episode spanning both public annotation
+input and private evaluator state; it is not the Issue 009 on-disk annotation
+schema. In particular, `execution_evidence` and `expected_behavior` may contain
+private interval IDs and must never be copied wholesale into model-visible
+feedback.
+
+Issue 009 materializes only the public annotation slice in
+`data/annotations/pilot-feedback-drafts-v1.json`. Its evidence references are
+limited to allowlisted mutation codes, canonical query fixture IDs, and public
+context-case IDs. Query text is represented by versioned fixture IDs and
+normalized hashes. Hidden interval IDs, anomaly boundaries, expected native
+rows, raw device IDs, and final-test outcomes remain in the private evaluator
+artifacts under `tests/fixtures/evaluation/` or generated `data/labels/` tree.
+The typed schema supports either a corrected-query reference or an abstention
+target with missing context, never both.
+
 ## 7. Model input envelope
 
 A model prompt should contain only the information needed for the task:

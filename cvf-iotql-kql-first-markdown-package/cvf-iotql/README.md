@@ -2,7 +2,7 @@
 
 **Version:** 0.1
 **Prepared:** 2026-07-17
-**Status:** Issues 006–008 implemented with QD-08 explicitly deferred; experiments not started
+**Status:** Issues 006–008 implemented; Issue 009 machine workflow implemented with human review pending; experiments not started
 
 CVF-IoTQL studies whether a language model can learn from **contextualized analyst verbal feedback** to improve executable KQL queries for IoT and cyber-physical time-series analytics without overgeneralizing thresholds, windows, interpolation choices, exclusions, or device-specific assumptions.
 
@@ -51,6 +51,20 @@ external service:
 make PYTHON=.venv/bin/python validate-data
 make PYTHON=.venv/bin/python generate-pilot
 ```
+
+Validate the committed Issue 009 feedback drafts without Docker or an external
+service:
+
+```bash
+make PYTHON=.venv/bin/python validate-feedback
+```
+
+The default command validates schema, deterministic mutation/query provenance,
+scope, public evidence, abstention semantics, and private-content exclusions.
+The separate `validate-feedback --require-release-ready` profile also requires
+human authorship, accepted confidence/status, and independent human review. It
+is expected to remain nonzero for the committed `llm_draft` records until real
+analyst review is recorded; machine validation is not training approval.
 
 The generator reads `configs/scenarios/pilot.toml`, creates all three pilot
 families, and reports actual row counts and SHA-256 hashes. Query-visible
@@ -131,6 +145,7 @@ performance benchmarks or experimental results.
 | `plans/006-handwritten-kql-fixtures.md` | Living implementation record for canonical native-KQL fixtures |
 | `plans/007-kql-mutation-engine.md` | Living implementation record for issue 007 |
 | `plans/008-interval-evaluator.md` | Living implementation record for issue 008 |
+| `plans/009-feedback-annotation.md` | Living implementation record for issue 009 and its open human-review gate |
 | `pyproject.toml` | Python packaging and development-tool configuration |
 | `Makefile` | Development checks and local Kusto lifecycle entry points |
 | `docker-compose.yml` | Loopback-only correctness-test emulator service |
@@ -138,6 +153,8 @@ performance benchmarks or experimental results.
 | `configs/backends/kusto.toml` | Strict local emulator configuration |
 | `configs/scenarios/pilot.toml` | Versioned deterministic pilot parameters and root seed |
 | `configs/evaluation/pilot.toml` | Frozen causal, point-bin, and interval-matching policy |
+| `configs/feedback/pilot.toml` | Frozen annotation and human release policy |
+| `data/annotations/pilot-feedback-drafts-v1.json` | Versioned machine-valid feedback and abstention drafts; not human-approved |
 | `src/cvf_iotql/` | Typed package, domain models, generator, Kusto harness, canonical KQL fixtures, mutations, evaluator, and CLI |
 | `tests/unit/` | Unit tests independent of Docker and Kusto |
 | `tests/kusto/` | Explicitly marked native emulator integration test |
@@ -227,12 +244,14 @@ The repository now contains development tooling, typed domain and generator
 models, a deterministic three-family synthetic scenario oracle, physically
 separate hidden labels, local configuration validation, and a correctness-only
 Kusto emulator harness, canonical issue-006 KQL fixtures, controlled mutations,
-and a validity-first point/interval evaluator. It still does not contain:
+validity-first point/interval evaluator, and a strict feedback annotation
+workflow. It still does not contain:
 
 - RAG, SFT, DPO, model-provider, adapter, or training code.
 - Azure Data Explorer credentials or cloud integration.
 - Model checkpoints.
 - API credentials.
+- Human-approved or training-eligible pilot feedback episodes.
 - Completed experimental results.
 
 Those artifacts should be created through the milestones in [`BACKLOG.md`](BACKLOG.md).

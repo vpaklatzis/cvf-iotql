@@ -3,8 +3,10 @@ KUSTO_CONFIG ?= configs/backends/kusto.toml
 GENERATOR_CONFIG ?= configs/scenarios/pilot.toml
 GENERATED_ROOT ?= data/generated
 HIDDEN_LABEL_ROOT ?= data/labels
+FEEDBACK_POLICY ?= configs/feedback/pilot.toml
+FEEDBACK_CATALOG ?= data/annotations/pilot-feedback-drafts-v1.json
 
-.PHONY: format format-check lint typecheck test test-integration validate-data generate-pilot kusto-health kusto-up kusto-down kusto-initialize smoke-kusto
+.PHONY: format format-check lint typecheck test test-integration validate-data validate-feedback generate-pilot kusto-health kusto-up kusto-down kusto-initialize smoke-kusto
 
 format:
 	$(PYTHON) -m ruff format src tests
@@ -26,6 +28,9 @@ test-integration:
 
 validate-data:
 	$(PYTHON) -m cvf_iotql validate-data --config $(GENERATOR_CONFIG)
+
+validate-feedback:
+	$(PYTHON) -m cvf_iotql validate-feedback --policy $(FEEDBACK_POLICY) --catalog $(FEEDBACK_CATALOG)
 
 generate-pilot:
 	$(PYTHON) -m cvf_iotql generate-pilot --config $(GENERATOR_CONFIG) --generated-root $(GENERATED_ROOT) --hidden-label-root $(HIDDEN_LABEL_ROOT)

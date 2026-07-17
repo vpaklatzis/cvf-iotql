@@ -8,7 +8,6 @@ import pytest
 
 from cvf_iotql.domain import (
     ExperimentManifest,
-    FeedbackEpisode,
     HiddenAnomalyInterval,
     OperatingStateInterval,
     QueryExecutionResult,
@@ -39,27 +38,6 @@ def make_telemetry_event(*, event_time: datetime = START) -> TelemetryEvent:
         data_quality="good",
         sequence_number=1,
         scenario_id="scn-a8f2c1",
-    )
-
-
-def make_feedback_episode(
-    *, do_not_apply_when: tuple[str, ...] = ("temperature is high during cooling",)
-) -> FeedbackEpisode:
-    return FeedbackEpisode(
-        episode_id="episode-001",
-        diagnosis=("missing_operating_state_context",),
-        critique="Condition expected temperature on fresh operating state.",
-        apply_when=("asset type is sterilizer",),
-        do_not_apply_when=do_not_apply_when,
-        desired_changes=("partition by device",),
-        evidence_references=("result-001",),
-        analyst_confidence=0.9,
-        provenance="human_reviewed",
-        created_at=START,
-        query_before="IoTTelemetry | summarize avg(Value)",
-        query_after="IoTTelemetry | summarize avg(Value) by DeviceId",
-        annotator_id="annotator-hash-01",
-        reviewer_id="reviewer-hash-01",
     )
 
 
@@ -105,13 +83,6 @@ def test_operating_state_interval_uses_non_empty_half_open_boundaries() -> None:
             source="scenario_oracle",
             visible_to_query=True,
         )
-
-
-def test_feedback_requires_non_applicability_scope() -> None:
-    with pytest.raises(
-        ValueError, match="do_not_apply_when must contain at least one item"
-    ):
-        make_feedback_episode(do_not_apply_when=())
 
 
 def test_query_execution_result_preserves_validity_gate_order() -> None:

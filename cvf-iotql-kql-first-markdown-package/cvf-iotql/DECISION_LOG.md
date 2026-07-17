@@ -114,14 +114,18 @@ Use this file for architecture and research decisions that affect multiple issue
 
 ## D-011 — Human-author applicability fields in the pilot
 
-**Status:** Proposed  
-**Date:** 2026-07-16
+**Status:** Accepted
+**Date:** 2026-07-17
 
 **Decision:** Require analysts to author `apply_when` and `do_not_apply_when` rather than extracting them automatically with another LLM.
 
 **Rationale:** This isolates the learning method from an additional extraction-error source.
 
-**Open question:** A later study may evaluate automated feedback structuring.
+**Consequences:** Machine-valid LLM drafts must remain explicitly labelled and
+cannot become release- or training-eligible. A human analyst must author or
+replace applicability and non-applicability scope, and the exact episode must
+then pass the frozen independent-review/adjudication policy. A later,
+separately approved study may evaluate automated feedback structuring.
 
 ## D-012 — Use causal replay for primary detection results
 

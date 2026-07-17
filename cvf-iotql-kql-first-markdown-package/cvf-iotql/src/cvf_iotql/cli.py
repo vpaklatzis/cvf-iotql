@@ -6,6 +6,7 @@ import argparse
 import sys
 import tempfile
 import time
+from collections import Counter
 from collections.abc import Sequence
 from pathlib import Path
 from typing import cast
@@ -28,6 +29,17 @@ from cvf_iotql.backends.kql.smoke import (
     wait_until_healthy,
 )
 from cvf_iotql.config import DEFAULT_CONFIG_PATH, ConfigurationError, load_config
+from cvf_iotql.feedback import (
+    DEFAULT_FEEDBACK_CATALOG,
+    DEFAULT_FEEDBACK_POLICY,
+    CatalogQualityReport,
+    FeedbackCatalogError,
+    FeedbackPolicyError,
+    QualityGate,
+    evaluate_feedback_catalog,
+    load_feedback_catalog,
+    load_feedback_policy,
+)
 from cvf_iotql.generation import (
     DEFAULT_GENERATED_ROOT,
     DEFAULT_GENERATOR_CONFIG,
@@ -92,6 +104,28 @@ def build_parser() -> argparse.ArgumentParser:
     )
     _add_generator_config_argument(validate_data)
 
+    validate_feedback = commands.add_parser(
+        "validate-feedback",
+        help="validate contextual feedback drafts and human release eligibility",
+    )
+    validate_feedback.add_argument(
+        "--catalog",
+        type=Path,
+        default=DEFAULT_FEEDBACK_CATALOG,
+        help=f"feedback catalog path (default: {DEFAULT_FEEDBACK_CATALOG})",
+    )
+    validate_feedback.add_argument(
+        "--policy",
+        type=Path,
+        default=DEFAULT_FEEDBACK_POLICY,
+        help=f"feedback policy path (default: {DEFAULT_FEEDBACK_POLICY})",
+    )
+    validate_feedback.add_argument(
+        "--require-release-ready",
+        action="store_true",
+        help="also require human authorship, confidence, review, and adjudication gates",
+    )
+
     kusto = commands.add_parser(
         "kusto",
         help="manage the local correctness-only Kusto emulator harness",
@@ -146,6 +180,9 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if command == "validate-data":
         return _run_validate_data(arguments)
+
+    if command == "validate-feedback":
+        return _run_validate_feedback(arguments)
 
     if command == "kusto":
         return _run_kusto_command(arguments)
@@ -251,6 +288,57 @@ def _run_validate_data(arguments: argparse.Namespace) -> int:
         f"labels_sha256={first_hashes.hidden_labels}"
     )
     return 0
+
+
+def _run_validate_feedback(arguments: argparse.Namespace) -> int:
+    catalog_path = cast(Path, arguments.catalog)
+    policy_path = cast(Path, arguments.policy)
+    require_release_ready = cast(bool, arguments.require_release_ready)
+    try:
+        policy = load_feedback_policy(policy_path)
+        catalog = load_feedback_catalog(catalog_path)
+        report = evaluate_feedback_catalog(catalog, policy)
+    except (FeedbackCatalogError, FeedbackPolicyError) as error:
+        print(f"Feedback validation failed: {error}", file=sys.stderr)
+        return 1
+
+    print(
+        f"Feedback catalog {report.catalog_id} evaluated: "
+        f"catalog_sha256={report.catalog_sha256}, "
+        f"policy_sha256={report.policy_sha256}, "
+        f"episodes={report.episode_count}, "
+        f"machine_passed={report.machine_pass_count}, "
+        f"release_ready={report.release_ready_count}"
+    )
+    if not report.all_machine_quality_passed:
+        _print_feedback_issues(report, gate=QualityGate.MACHINE)
+        return 1
+    if require_release_ready and not report.all_release_ready:
+        print(
+            "Feedback release validation failed: human release gates remain open.",
+            file=sys.stderr,
+        )
+        _print_feedback_issues(report, gate=QualityGate.RELEASE)
+        return 1
+    return 0
+
+
+def _print_feedback_issues(report: CatalogQualityReport, *, gate: QualityGate) -> None:
+    issues = (
+        issue
+        for issue in (
+            *report.catalog_issues,
+            *(
+                issue
+                for episode_report in report.episode_reports
+                for issue in episode_report.issues
+            ),
+        )
+        if issue.gate is gate
+    )
+    counts = Counter(issue.code.value for issue in issues)
+    rendered = ", ".join(f"{code}={count}" for code, count in sorted(counts.items()))
+    print(f"Feedback {gate.value} issues: {rendered}", file=sys.stderr)
 
 
 def _run_kusto_command(arguments: argparse.Namespace) -> int:

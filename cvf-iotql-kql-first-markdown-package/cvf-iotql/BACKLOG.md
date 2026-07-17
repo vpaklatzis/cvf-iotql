@@ -222,6 +222,16 @@ Acceptance criteria:
 - Every pilot episode passes annotation-quality checks.
 - Ambiguous feedback can be marked for abstention rather than forced into a target.
 
+Implementation record: `plans/009-feedback-annotation.md`. The strict policy,
+typed correction/abstention records, deterministic provenance checks, private
+content gate, independent reviews, adjudication, CLI, and seven pilot drafts
+are implemented. All seven drafts pass the machine-quality profile, including
+one explicit missing-state abstention. Issue 009 remains active because no
+human analyst has authored or approved these generated drafts; consequently
+zero episodes are release- or training-eligible under D-011. The smallest next
+step is for qualified humans to replace or approve the scope and record two
+independent reviews per exact episode hash, adjudicating disagreements.
+
 ### 010 — Feedback compiler
 
 **Priority:** P1  

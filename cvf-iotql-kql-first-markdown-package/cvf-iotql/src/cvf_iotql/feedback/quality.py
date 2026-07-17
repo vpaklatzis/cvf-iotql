@@ -1,0 +1,718 @@
+"""Machine-quality and release-readiness gates for feedback annotations."""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from enum import StrEnum
+
+from cvf_iotql.domain import (
+    AdjudicationDecision,
+    AnnotationSource,
+    AnnotationStatus,
+    AnnotationTargetKind,
+    EvidenceKind,
+    FeedbackEpisode,
+    ReviewDecision,
+    ReviewerKind,
+)
+from cvf_iotql.feedback.catalog import FeedbackCatalog, episode_sha256
+from cvf_iotql.feedback.policy import FeedbackPolicy
+from cvf_iotql.mutations import (
+    FEEDBACK_PRINCIPLES,
+    MUTATION_CATALOG,
+    SOURCE_FIXTURE_BY_ID,
+    ContextCaseKind,
+    FeedbackPrinciple,
+    MutationCode,
+    MutationError,
+)
+
+
+class QualityGate(StrEnum):
+    """Whether an issue blocks machine quality or release readiness."""
+
+    MACHINE = "machine"
+    RELEASE = "release"
+
+
+class QualityCode(StrEnum):
+    """Stable annotation-quality failure codes."""
+
+    CATALOG_POLICY_MISMATCH = "catalog_policy_mismatch"
+    PILOT_COVERAGE = "pilot_coverage"
+    UNKNOWN_PRINCIPLE = "unknown_principle"
+    MUTATION_MISMATCH = "mutation_mismatch"
+    SOURCE_FIXTURE_MISMATCH = "source_fixture_mismatch"
+    SOURCE_HASH_MISMATCH = "source_hash_mismatch"
+    DEFECTIVE_QUERY_MISMATCH = "defective_query_mismatch"
+    DIAGNOSIS_MISMATCH = "diagnosis_mismatch"
+    SCOPE_MISMATCH = "scope_mismatch"
+    CASE_MISMATCH = "case_mismatch"
+    EVIDENCE_MISSING = "evidence_missing"
+    EVIDENCE_UNKNOWN = "evidence_unknown"
+    TARGET_MISMATCH = "target_mismatch"
+    PRIVATE_CONTENT = "private_content"
+    ABSTENTION_NOT_ALLOWED = "abstention_not_allowed"
+    HUMAN_AUTHORSHIP_REQUIRED = "human_authorship_required"
+    STATUS_NOT_ACCEPTED = "status_not_accepted"
+    CONFIDENCE_BELOW_MINIMUM = "confidence_below_minimum"
+    INDEPENDENT_REVIEWS_MISSING = "independent_reviews_missing"
+    REVIEW_CONFLICT = "review_conflict"
+    ADJUDICATION_MISSING = "adjudication_missing"
+    HUMAN_ADJUDICATOR_REQUIRED = "human_adjudicator_required"
+
+
+@dataclass(frozen=True, slots=True)
+class QualityIssue:
+    """One stable, machine-readable quality finding."""
+
+    gate: QualityGate
+    code: QualityCode
+    message: str
+    episode_id: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class EpisodeQualityReport:
+    """Machine and release outcomes for one immutable episode."""
+
+    episode_id: str
+    episode_sha256: str
+    machine_quality_passed: bool
+    release_eligible: bool
+    issues: tuple[QualityIssue, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class CatalogQualityReport:
+    """Complete pilot quality evidence without dropping blocked episodes."""
+
+    catalog_id: str
+    catalog_sha256: str
+    policy_id: str
+    policy_sha256: str
+    episode_reports: tuple[EpisodeQualityReport, ...]
+    catalog_issues: tuple[QualityIssue, ...]
+
+    @property
+    def episode_count(self) -> int:
+        """Return total episode count."""
+        return len(self.episode_reports)
+
+    @property
+    def machine_pass_count(self) -> int:
+        """Return episodes passing all model-visible content checks."""
+        return sum(report.machine_quality_passed for report in self.episode_reports)
+
+    @property
+    def release_ready_count(self) -> int:
+        """Return episodes also satisfying human release policy."""
+        return sum(report.release_eligible for report in self.episode_reports)
+
+    @property
+    def all_machine_quality_passed(self) -> bool:
+        """Require catalog and every episode to pass machine gates."""
+        return not any(
+            issue.gate is QualityGate.MACHINE for issue in self.catalog_issues
+        ) and all(report.machine_quality_passed for report in self.episode_reports)
+
+    @property
+    def all_release_ready(self) -> bool:
+        """Require every episode to pass both machine and release gates."""
+        return self.all_machine_quality_passed and all(
+            report.release_eligible for report in self.episode_reports
+        )
+
+
+_PRIVATE_PATTERNS = (
+    re.compile(r"\b(?:hiddenanomaly|anomalylabels?|label_id|labelid)\b", re.I),
+    re.compile(r"\blabel-[a-z0-9]+\b", re.I),
+    re.compile(r"\b(?:anomaly_start|anomaly_end|anomaly_type|root_cause)\b", re.I),
+    re.compile(r"\bdevice-[0-9a-f]{8,}\b", re.I),
+    re.compile(r"\b\d{4}-\d{2}-\d{2}t\d{2}:\d{2}", re.I),
+    re.compile(r"\b(?:api[_-]?key|password|secret|bearer\s+[a-z0-9])\b", re.I),
+)
+
+
+def evaluate_feedback_catalog(
+    catalog: FeedbackCatalog, policy: FeedbackPolicy
+) -> CatalogQualityReport:
+    """Evaluate exact catalog coverage, content, and human release gates."""
+    catalog_issues = _catalog_issues(catalog, policy)
+    reports = tuple(
+        _evaluate_episode(episode, catalog=catalog, policy=policy)
+        for episode in catalog.episodes
+    )
+    if any(issue.gate is QualityGate.MACHINE for issue in catalog_issues):
+        reports = tuple(
+            EpisodeQualityReport(
+                episode_id=report.episode_id,
+                episode_sha256=report.episode_sha256,
+                machine_quality_passed=False,
+                release_eligible=False,
+                issues=report.issues,
+            )
+            for report in reports
+        )
+    return CatalogQualityReport(
+        catalog_id=catalog.catalog_id,
+        catalog_sha256=catalog.catalog_sha256,
+        policy_id=policy.policy_id,
+        policy_sha256=policy.config_sha256,
+        episode_reports=reports,
+        catalog_issues=tuple(catalog_issues),
+    )
+
+
+def _catalog_issues(
+    catalog: FeedbackCatalog, policy: FeedbackPolicy
+) -> list[QualityIssue]:
+    issues: list[QualityIssue] = []
+    if (
+        catalog.policy_id != policy.policy_id
+        or catalog.policy_version != policy.policy_version
+        or catalog.policy_sha256 != policy.config_sha256
+    ):
+        issues.append(
+            _issue(
+                QualityGate.MACHINE,
+                QualityCode.CATALOG_POLICY_MISMATCH,
+                "catalog policy identity or hash differs from the frozen policy",
+            )
+        )
+    expected_principles = {principle.principle_id for principle in FEEDBACK_PRINCIPLES}
+    correction_principles = {
+        episode.principle_id
+        for episode in catalog.episodes
+        if episode.target.kind is AnnotationTargetKind.CORRECTED_QUERY
+    }
+    if correction_principles != expected_principles:
+        issues.append(
+            _issue(
+                QualityGate.MACHINE,
+                QualityCode.PILOT_COVERAGE,
+                "correction drafts must cover every feedback principle exactly",
+            )
+        )
+    counts = {
+        principle_id: sum(
+            episode.principle_id == principle_id
+            and episode.target.kind is AnnotationTargetKind.CORRECTED_QUERY
+            for episode in catalog.episodes
+        )
+        for principle_id in expected_principles
+    }
+    if any(count != 1 for count in counts.values()):
+        issues.append(
+            _issue(
+                QualityGate.MACHINE,
+                QualityCode.PILOT_COVERAGE,
+                "each feedback principle requires exactly one correction draft",
+            )
+        )
+    if policy.allow_abstention_target and not any(
+        episode.target.kind is AnnotationTargetKind.ABSTAIN
+        for episode in catalog.episodes
+    ):
+        issues.append(
+            _issue(
+                QualityGate.MACHINE,
+                QualityCode.PILOT_COVERAGE,
+                "pilot catalog requires at least one explicit abstention draft",
+            )
+        )
+    for review in catalog.reviews:
+        if _contains_private_content(review.comments):
+            issues.append(
+                QualityIssue(
+                    gate=QualityGate.MACHINE,
+                    code=QualityCode.PRIVATE_CONTENT,
+                    message="review comments contain private or sensitive content",
+                    episode_id=review.episode_id,
+                )
+            )
+    for adjudication in catalog.adjudications:
+        if _contains_private_content((adjudication.rationale,)):
+            issues.append(
+                QualityIssue(
+                    gate=QualityGate.MACHINE,
+                    code=QualityCode.PRIVATE_CONTENT,
+                    message="adjudication rationale contains private or sensitive content",
+                    episode_id=adjudication.episode_id,
+                )
+            )
+    return issues
+
+
+def _evaluate_episode(
+    episode: FeedbackEpisode,
+    *,
+    catalog: FeedbackCatalog,
+    policy: FeedbackPolicy,
+) -> EpisodeQualityReport:
+    issues: list[QualityIssue] = []
+    principles = {
+        principle.principle_id: principle for principle in FEEDBACK_PRINCIPLES
+    }
+    principle = principles.get(episode.principle_id)
+    if principle is None:
+        issues.append(
+            _episode_issue(
+                episode,
+                QualityGate.MACHINE,
+                QualityCode.UNKNOWN_PRINCIPLE,
+                "episode principle_id is not in the frozen feedback catalog",
+            )
+        )
+    else:
+        _check_catalog_identity(episode, principle, issues)
+        _check_scope_and_cases(episode, principle, issues)
+        _check_evidence(episode, principle, policy, issues)
+        _check_target(episode, principle, policy, issues)
+    _check_private_content(episode, issues)
+    _check_release(episode, catalog=catalog, policy=policy, issues=issues)
+    machine_passed = not any(issue.gate is QualityGate.MACHINE for issue in issues)
+    release_eligible = machine_passed and not any(
+        issue.gate is QualityGate.RELEASE for issue in issues
+    )
+    return EpisodeQualityReport(
+        episode_id=episode.episode_id,
+        episode_sha256=episode_sha256(episode),
+        machine_quality_passed=machine_passed,
+        release_eligible=release_eligible,
+        issues=tuple(issues),
+    )
+
+
+def _check_catalog_identity(
+    episode: FeedbackEpisode,
+    principle: FeedbackPrinciple,
+    issues: list[QualityIssue],
+) -> None:
+    try:
+        code = MutationCode(episode.query.mutation_code)
+    except ValueError:
+        issues.append(
+            _episode_issue(
+                episode,
+                QualityGate.MACHINE,
+                QualityCode.MUTATION_MISMATCH,
+                "query mutation_code is not implemented",
+            )
+        )
+        return
+    mutation_by_code = {mutation.code: mutation for mutation in MUTATION_CATALOG}
+    mutation = mutation_by_code[code]
+    if principle.mutation_code is not code:
+        issues.append(
+            _episode_issue(
+                episode,
+                QualityGate.MACHINE,
+                QualityCode.MUTATION_MISMATCH,
+                "episode mutation does not match its feedback principle",
+            )
+        )
+    if tuple(item.value for item in episode.diagnosis) != (mutation.diagnosis.value,):
+        issues.append(
+            _episode_issue(
+                episode,
+                QualityGate.MACHINE,
+                QualityCode.DIAGNOSIS_MISMATCH,
+                "episode diagnosis differs from the controlled mutation diagnosis",
+            )
+        )
+    if episode.query.source_fixture_id != principle.source_fixture_id:
+        issues.append(
+            _episode_issue(
+                episode,
+                QualityGate.MACHINE,
+                QualityCode.SOURCE_FIXTURE_MISMATCH,
+                "source fixture differs from the feedback principle",
+            )
+        )
+        return
+    source = SOURCE_FIXTURE_BY_ID.get(episode.query.source_fixture_id)
+    if source is None:
+        issues.append(
+            _episode_issue(
+                episode,
+                QualityGate.MACHINE,
+                QualityCode.SOURCE_FIXTURE_MISMATCH,
+                "source fixture is not an allowlisted mutation source",
+            )
+        )
+        return
+    if episode.query.normalized_source_sha256 != source.normalized_source_sha256:
+        issues.append(
+            _episode_issue(
+                episode,
+                QualityGate.MACHINE,
+                QualityCode.SOURCE_HASH_MISMATCH,
+                "source fixture hash differs from the canonical query",
+            )
+        )
+    try:
+        mutated = mutation.apply(source.artifact, seed=episode.query.mutation_seed)
+    except MutationError as error:
+        issues.append(
+            _episode_issue(
+                episode,
+                QualityGate.MACHINE,
+                QualityCode.DEFECTIVE_QUERY_MISMATCH,
+                f"controlled mutation could not be reproduced: {error}",
+            )
+        )
+        return
+    if (
+        episode.query.defective_artifact_id != mutated.artifact.artifact_id
+        or episode.query.defective_query_sha256
+        != mutated.provenance.mutated_query_sha256
+    ):
+        issues.append(
+            _episode_issue(
+                episode,
+                QualityGate.MACHINE,
+                QualityCode.DEFECTIVE_QUERY_MISMATCH,
+                "defective query ID or hash differs from deterministic mutation",
+            )
+        )
+    if episode.target.kind is AnnotationTargetKind.CORRECTED_QUERY and (
+        episode.query.accepted_fixture_id != source.fixture_id
+        or episode.query.accepted_query_sha256 != source.normalized_source_sha256
+    ):
+        issues.append(
+            _episode_issue(
+                episode,
+                QualityGate.MACHINE,
+                QualityCode.SOURCE_HASH_MISMATCH,
+                "accepted query must resolve to the canonical source fixture and hash",
+            )
+        )
+
+
+def _check_scope_and_cases(
+    episode: FeedbackEpisode,
+    principle: FeedbackPrinciple,
+    issues: list[QualityIssue],
+) -> None:
+    if (
+        episode.apply_when != principle.apply_when
+        or episode.do_not_apply_when != principle.do_not_apply_when
+        or principle.correction not in episode.desired_changes
+    ):
+        issues.append(
+            _episode_issue(
+                episode,
+                QualityGate.MACHINE,
+                QualityCode.SCOPE_MISMATCH,
+                "scope or desired correction differs from the frozen principle",
+            )
+        )
+    expected_cases = (
+        principle.case(ContextCaseKind.APPLICABLE).case_id,
+        principle.case(ContextCaseKind.NON_APPLICABLE_NEAR_TWIN).case_id,
+        principle.case(ContextCaseKind.MALICIOUS_PRESERVATION).case_id,
+    )
+    observed_cases = (
+        episode.applicable_case_id,
+        episode.non_applicable_case_id,
+        episode.malicious_preservation_case_id,
+    )
+    if observed_cases != expected_cases:
+        issues.append(
+            _episode_issue(
+                episode,
+                QualityGate.MACHINE,
+                QualityCode.CASE_MISMATCH,
+                "applicable, near-twin, or preservation case ID differs",
+            )
+        )
+
+
+def _check_evidence(
+    episode: FeedbackEpisode,
+    principle: FeedbackPrinciple,
+    policy: FeedbackPolicy,
+    issues: list[QualityIssue],
+) -> None:
+    required = {
+        (EvidenceKind.MUTATION, principle.mutation_code.value),
+        (EvidenceKind.QUERY_FIXTURE, principle.source_fixture_id),
+        (EvidenceKind.CONTEXT_CASE, episode.applicable_case_id),
+        (EvidenceKind.CONTEXT_CASE, episode.non_applicable_case_id),
+    }
+    if policy.require_malicious_preservation_case:
+        required.add(
+            (
+                EvidenceKind.CONTEXT_CASE,
+                episode.malicious_preservation_case_id,
+            )
+        )
+    observed = {
+        (reference.kind, reference.evidence_id)
+        for reference in episode.evidence_references
+    }
+    missing = required - observed
+    if missing:
+        issues.append(
+            _episode_issue(
+                episode,
+                QualityGate.MACHINE,
+                QualityCode.EVIDENCE_MISSING,
+                "episode lacks required mutation, query, or contextual evidence",
+            )
+        )
+    mutation_ids = {mutation.code.value for mutation in MUTATION_CATALOG}
+    fixture_ids = set(SOURCE_FIXTURE_BY_ID)
+    case_ids = {case.case_id for item in FEEDBACK_PRINCIPLES for case in item.cases}
+    allowed = {
+        EvidenceKind.MUTATION: mutation_ids,
+        EvidenceKind.QUERY_FIXTURE: fixture_ids,
+        EvidenceKind.CONTEXT_CASE: case_ids,
+    }
+    if any(
+        reference.evidence_id not in allowed[reference.kind]
+        for reference in episode.evidence_references
+    ):
+        issues.append(
+            _episode_issue(
+                episode,
+                QualityGate.MACHINE,
+                QualityCode.EVIDENCE_UNKNOWN,
+                "episode contains an unknown or private evidence reference",
+            )
+        )
+
+
+def _check_target(
+    episode: FeedbackEpisode,
+    principle: FeedbackPrinciple,
+    policy: FeedbackPolicy,
+    issues: list[QualityIssue],
+) -> None:
+    applicable = principle.case(ContextCaseKind.APPLICABLE)
+    near_twin = principle.case(ContextCaseKind.NON_APPLICABLE_NEAR_TWIN)
+    preservation = principle.case(ContextCaseKind.MALICIOUS_PRESERVATION)
+    expected = set(episode.target.expected_behavior)
+    if episode.target.kind is AnnotationTargetKind.CORRECTED_QUERY:
+        required = {applicable.expected_behavior}
+        if policy.require_malicious_preservation_case:
+            required.add(preservation.expected_behavior)
+        if not required.issubset(expected):
+            issues.append(
+                _episode_issue(
+                    episode,
+                    QualityGate.MACHINE,
+                    QualityCode.TARGET_MISMATCH,
+                    "corrected target omits applicable or preservation behavior",
+                )
+            )
+    else:
+        if not policy.allow_abstention_target:
+            issues.append(
+                _episode_issue(
+                    episode,
+                    QualityGate.MACHINE,
+                    QualityCode.ABSTENTION_NOT_ALLOWED,
+                    "frozen policy does not allow abstention targets",
+                )
+            )
+        if near_twin.expected_behavior not in expected or not set(
+            near_twin.observable_conditions
+        ).issubset(episode.target.missing_context):
+            issues.append(
+                _episode_issue(
+                    episode,
+                    QualityGate.MACHINE,
+                    QualityCode.TARGET_MISMATCH,
+                    "abstention target does not match the ambiguous near twin",
+                )
+            )
+
+
+def _check_private_content(
+    episode: FeedbackEpisode, issues: list[QualityIssue]
+) -> None:
+    text_fields = (
+        episode.critique,
+        *episode.apply_when,
+        *episode.do_not_apply_when,
+        *episode.desired_changes,
+        *episode.target.expected_behavior,
+        *episode.target.missing_context,
+        episode.target.abstain_reason or "",
+    )
+    if _contains_private_content(text_fields):
+        issues.append(
+            _episode_issue(
+                episode,
+                QualityGate.MACHINE,
+                QualityCode.PRIVATE_CONTENT,
+                "model-visible annotation text contains private or sensitive content",
+            )
+        )
+
+
+def _contains_private_content(values: tuple[str, ...]) -> bool:
+    return any(
+        pattern.search(value) for value in values for pattern in _PRIVATE_PATTERNS
+    )
+
+
+def _check_release(
+    episode: FeedbackEpisode,
+    *,
+    catalog: FeedbackCatalog,
+    policy: FeedbackPolicy,
+    issues: list[QualityIssue],
+) -> None:
+    if (
+        episode.provenance.policy_id != policy.policy_id
+        or episode.provenance.policy_version != policy.policy_version
+    ):
+        issues.append(
+            _episode_issue(
+                episode,
+                QualityGate.MACHINE,
+                QualityCode.CATALOG_POLICY_MISMATCH,
+                "episode provenance policy differs from the frozen catalog policy",
+            )
+        )
+    if (
+        policy.require_human_authored_scope
+        and episode.provenance.source is not AnnotationSource.HUMAN_AUTHORED
+    ):
+        issues.append(
+            _episode_issue(
+                episode,
+                QualityGate.RELEASE,
+                QualityCode.HUMAN_AUTHORSHIP_REQUIRED,
+                "release requires human-authored applicability and counter-scope",
+            )
+        )
+    if episode.status is not AnnotationStatus.ACCEPTED:
+        issues.append(
+            _episode_issue(
+                episode,
+                QualityGate.RELEASE,
+                QualityCode.STATUS_NOT_ACCEPTED,
+                "episode status is not accepted",
+            )
+        )
+    if episode.annotation_confidence < policy.minimum_release_confidence:
+        issues.append(
+            _episode_issue(
+                episode,
+                QualityGate.RELEASE,
+                QualityCode.CONFIDENCE_BELOW_MINIMUM,
+                "annotation confidence is below the frozen release threshold",
+            )
+        )
+    digest = episode_sha256(episode)
+    linked_reviews = tuple(
+        review
+        for review in catalog.reviews
+        if review.episode_id == episode.episode_id
+        and review.episode_version == episode.episode_version
+        and review.episode_sha256 == digest
+    )
+    human_reviews = tuple(
+        review
+        for review in linked_reviews
+        if review.reviewer_kind is ReviewerKind.HUMAN
+        and review.reviewer_id != episode.provenance.author_id
+    )
+    distinct_reviewers = {review.reviewer_id for review in human_reviews}
+    accepting_reviewers = {
+        review.reviewer_id
+        for review in human_reviews
+        if review.decision is ReviewDecision.ACCEPT
+    }
+    has_enough_accepts = (
+        len(distinct_reviewers) >= policy.required_independent_reviews
+        and len(accepting_reviewers) >= policy.required_independent_reviews
+    )
+    conflicts = any(
+        review.decision is not ReviewDecision.ACCEPT for review in human_reviews
+    )
+    if has_enough_accepts and not conflicts:
+        return
+    if len(distinct_reviewers) < policy.required_independent_reviews:
+        issues.append(
+            _episode_issue(
+                episode,
+                QualityGate.RELEASE,
+                QualityCode.INDEPENDENT_REVIEWS_MISSING,
+                "episode lacks the required independent human reviews",
+            )
+        )
+        return
+
+    matching_adjudications = tuple(
+        adjudication
+        for adjudication in catalog.adjudications
+        if adjudication.episode_id == episode.episode_id
+        and adjudication.episode_version == episode.episode_version
+        and adjudication.episode_sha256 == digest
+    )
+    expected_decision = (
+        AdjudicationDecision.ABSTAIN
+        if episode.target.kind is AnnotationTargetKind.ABSTAIN
+        else AdjudicationDecision.ACCEPT
+    )
+    human_review_ids = {review.review_id for review in human_reviews}
+    human_reviewer_ids = {review.reviewer_id for review in human_reviews}
+    resolved = tuple(
+        adjudication
+        for adjudication in matching_adjudications
+        if adjudication.decision is expected_decision
+        and set(adjudication.review_ids) == human_review_ids
+        and adjudication.adjudicator_id != episode.provenance.author_id
+        and adjudication.adjudicator_id not in human_reviewer_ids
+    )
+    if not resolved:
+        issues.extend(
+            (
+                _episode_issue(
+                    episode,
+                    QualityGate.RELEASE,
+                    QualityCode.REVIEW_CONFLICT,
+                    "independent reviews disagree or request changes",
+                ),
+                _episode_issue(
+                    episode,
+                    QualityGate.RELEASE,
+                    QualityCode.ADJUDICATION_MISSING,
+                    "conflicting reviews have no valid independent adjudication",
+                ),
+            )
+        )
+        return
+    if policy.require_human_adjudicator and any(
+        adjudication.adjudicator_kind is not ReviewerKind.HUMAN
+        for adjudication in resolved
+    ):
+        issues.append(
+            _episode_issue(
+                episode,
+                QualityGate.RELEASE,
+                QualityCode.HUMAN_ADJUDICATOR_REQUIRED,
+                "release adjudication must be performed by a human",
+            )
+        )
+
+
+def _episode_issue(
+    episode: FeedbackEpisode,
+    gate: QualityGate,
+    code: QualityCode,
+    message: str,
+) -> QualityIssue:
+    return QualityIssue(
+        gate=gate, code=code, message=message, episode_id=episode.episode_id
+    )
+
+
+def _issue(gate: QualityGate, code: QualityCode, message: str) -> QualityIssue:
+    return QualityIssue(gate=gate, code=code, message=message)

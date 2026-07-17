@@ -22,6 +22,60 @@ Provenance
 Accepted corrected query or accepted behavior
 ```
 
+### Repository record format
+
+The pilot stores exact JSON records in
+`data/annotations/pilot-feedback-drafts-v1.json` under the frozen policy in
+`configs/feedback/pilot.toml`. Each episode is immutable and versioned. It
+records:
+
+- a controlled diagnosis and critique;
+- explicit `apply_when`, `do_not_apply_when`, and desired-change arrays;
+- public mutation, canonical-query, applicable-case, near-twin, and malicious
+  preservation references;
+- annotation confidence, lifecycle status, authorship source, author ID,
+  policy identity, and UTC creation time;
+- the canonical source fixture/hash, deterministic mutation seed and output
+  hash, and optional accepted-query fixture/hash; and
+- either corrected expected behavior or an explicit abstention target.
+
+The catalog and policy have canonical SHA-256 hashes. Reviews and adjudications
+bind to the exact episode version and content hash, so editing an episode makes
+old approvals stale.
+
+Two gates are deliberately separate:
+
+1. **Machine quality** checks schema, public evidence, deterministic mutation
+   provenance, scope/case consistency, target behavior, and private-content
+   exclusions.
+2. **Release eligibility** additionally requires human-authored scope,
+   confidence of at least `0.8`, accepted status, and two independent human
+   reviews or valid human adjudication of those reviews.
+
+The committed records are explicitly `llm_draft` artifacts at confidence
+`0.4` and status `needs_human_review`. Passing the machine gate does not make
+them analyst-authored, accepted, release-ready, or eligible for training.
+
+Validate the machine gate locally with:
+
+```bash
+make PYTHON=.venv/bin/python validate-feedback
+```
+
+The stricter command must remain nonzero until real human review is recorded:
+
+```bash
+.venv/bin/python -m cvf_iotql validate-feedback --require-release-ready
+```
+
+### Abstention target
+
+When context required for a safe correction is missing or stale, use target
+kind `abstain`. Set both accepted-query fields to `null`, identify the missing
+observable context, explain why a target cannot be selected safely, and record
+the expected abstention behavior. Never manufacture a corrected query by
+assuming the absent state.
+
 ## 3. Good feedback pattern
 
 Use this structure:
@@ -117,13 +171,16 @@ Reference evidence by stable IDs rather than copying large raw telemetry blocks 
 Examples:
 
 ```text
-false-positive interval normal-018
-missed anomaly label-042
-query execution result result-201
-context record context-17
+controlled mutation QD-07
+canonical query fixture kql-state-temperature-cooling-good-v1
+applicable context case case-state-applicable-v1
+non-applicable context case case-state-near-twin-v1
+preservation context case case-state-preservation-v1
 ```
 
-Evidence should support the diagnosis and desired change.
+Evidence should support the diagnosis and desired change. Private hidden-label
+IDs, anomaly boundaries, raw device IDs, and final-test outcomes belong only in
+the evaluator and must not appear in model-visible annotation records.
 
 ## 9. Confidence
 
@@ -166,12 +223,20 @@ Before accepting a corrected query:
 
 ## 12. Adjudication
 
-For a reviewed subset:
+For every release-eligible pilot episode:
 
-1. Two analysts annotate independently.
-2. Compare diagnosis, applicability, non-applicability, and desired behavior.
-3. Resolve disagreements with a third reviewer or documented consensus process.
-4. Preserve original annotations and adjudicated output.
+1. A human analyst authors or replaces the diagnosis, applicability,
+   non-applicability, desired behavior, and confidence fields.
+2. Two other human reviewers independently review the exact episode hash and
+   record agreement on diagnosis, applicability, non-applicability, and
+   expected behavior.
+3. Two accepting reviews satisfy the review gate when they are independent of
+   the author and each other.
+4. Any rejection, requested change, or escalation requires a third independent
+   human adjudicator. The adjudication must reference all human reviews and
+   accept the corrected target or affirm abstention.
+5. A material revision creates a new episode version and hash; reviews of the
+   old content do not transfer. Preserve the original reviews and adjudication.
 
 Measure agreement separately for categorical diagnosis and contextual conditions.
 
@@ -196,5 +261,7 @@ Before marking an episode complete:
 - [ ] Desired changes do not prescribe unsafe global suppression.
 - [ ] Evidence references exist.
 - [ ] Confidence and provenance are recorded.
+- [ ] Authorship is truthful; generated drafts are not labelled human-authored.
 - [ ] Corrected query passes execution and behavior checks.
 - [ ] No sensitive operational details are included.
+- [ ] Two independent human reviews or a valid human adjudication are recorded.

@@ -17,6 +17,7 @@ cvf-iotql/
 │   ├── backends/
 │   ├── data/
 │   ├── evaluation/
+│   ├── feedback/
 │   ├── models/
 │   ├── scenarios/
 │   └── training/
@@ -49,9 +50,11 @@ cvf-iotql/
 │   │   ├── missing_data.py
 │   │   └── context.py
 │   ├── feedback/
+│   │   ├── catalog.py
+│   │   ├── policy.py
+│   │   ├── quality.py
 │   │   ├── compiler.py
-│   │   ├── preferences.py
-│   │   └── quality.py
+│   │   └── preferences.py
 │   ├── models/
 │   │   ├── interface.py
 │   │   ├── prompting.py
@@ -77,6 +80,7 @@ cvf-iotql/
 │   └── fixtures/
 ├── data/
 │   ├── README.md
+│   ├── annotations/
 │   ├── generated/
 │   ├── labels/
 │   └── schemas/

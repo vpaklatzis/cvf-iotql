@@ -13,3 +13,11 @@ the generation timestamp in manifests is runtime provenance and is not part of
 those content hashes.
 
 Schema artifacts owned by later issues will live under `schemas/`.
+
+`annotations/` contains small, committed, versioned feedback records. The
+current pilot catalog contains six correction drafts and one explicit
+abstention draft. These records reference only public mutation, canonical-query,
+and contextual-case IDs; private label IDs and anomaly boundaries remain under
+the ignored `labels/` tree. The drafts are not human-approved or training
+eligible. Run `make PYTHON=.venv/bin/python validate-feedback` to check their
+machine-quality gate.

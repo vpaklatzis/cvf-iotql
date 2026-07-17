@@ -1,0 +1,9 @@
+schema_version = 1
+policy_id = "pilot-feedback-v1"
+policy_version = 1
+minimum_release_confidence = 0.8
+required_independent_reviews = 2
+require_human_authored_scope = true
+require_malicious_preservation_case = true
+allow_abstention_target = true
+require_human_adjudicator = true
