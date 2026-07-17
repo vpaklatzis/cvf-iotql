@@ -1,7 +1,7 @@
 # Issue 013 gate closure — primary 12B structured output and native behavior
 
 **Issue or milestone:** 013 gate-closure follow-up
-**Status:** Active
+**Status:** Complete
 **Owner:** Codex
 **Created:** 2026-07-17
 **Last updated:** 2026-07-17
@@ -317,8 +317,14 @@ Expected observable outcomes:
 - [x] 2026-07-17: Implemented the raw-first model-free native gate. The full
   unit suite passed with 389 collected tests, and all six marked Kusto
   integration tests passed, including the clean disposable native gate test.
-- [ ] Run exactly one post-amendment 12B candidate.
-- [ ] Freeze the adapter or record the exact blocker.
+- [x] 2026-07-17: Ran one deterministic ten-step 12B smoke, reloaded its exact
+  adapter once, and retained the sole raw candidate before strict parsing. The
+  candidate was valid unwrapped JSON; no retry, repair, parser change, or
+  second candidate was used.
+- [x] 2026-07-17: Ran the native gate once. The causal audit, interval target,
+  intended case, normal case, malicious-preservation case, and cleanup all
+  passed. D-028 and `configs/training/gemma4_12b_sft_frozen.toml` freeze the
+  exact engineering checkpoint and evidence hashes.
 
 ## Discoveries and surprises
 
@@ -344,4 +350,42 @@ Expected observable outcomes:
 
 ## Outcomes and retrospective
 
-Complete this section before changing the status from Active.
+The post-amendment training command completed ten configured optimizer steps
+once and produced adapter tree SHA-256
+`ea84e6088566ef9d523520ac11f6565447a436710395d8b34a6ff958b69ab099`.
+The adapter was reloaded once under the unchanged one-candidate, zero-retry,
+zero-repair budget. The raw output file SHA-256 is
+`bdd7e922376c978907a25a99fc141d2ac14c92955504d96b11322726963a29f6`;
+the strict parser accepted its bare JSON object, and static verification
+remained explicitly unexecuted until the separate native gate.
+
+The generated query had SHA-256
+`3e12d73ea9d092337688367e70471b0db7b2a117d8dcf794572552cd35a67ec2`.
+The one native gate run passed with:
+
+- query, execution, output-schema, causal-bound, and post-cutoff validity;
+- interval precision `1.0`, interval recall `1.0`, one matched label, no
+  duplicate alert, no false positive, and no missed label;
+- correct intended-anomaly detection;
+- correct non-alerting normal behavior;
+- correct malicious-preservation detection;
+- unchanged causal output after the post-cutoff perturbation and a changed
+  retrospective control;
+- no hidden-label model exposure, no final-test record use, and successful
+  removal of generated visible/private run directories.
+
+The machine-readable native evaluation SHA-256 is
+`9f107dde0c2202ac1b78bffb2f5f3702497235978970f53fbbee8001d715cbbe` and
+the gate-result SHA-256 is
+`a77ea56bd99bb5c4ecf57df1650d2bcbd4ca639794fc0c82ea578162532be3ef`.
+`gemma4-12b-sft-engineering-start-v1` freezes those identities with config
+SHA-256
+`6c48dc81afaef03e88ceb8090e50ae94dc106464dab945fee2db85d52a6e16f9`.
+The local evidence validator passed without contacting a model or Kusto.
+
+This result closes the Issue 013 engineering gates and provides one exact
+starting checkpoint for Issue 014. It does not establish effectiveness or
+generalization: training still used only three records from one scenario
+family, and the gate reused that train family. Generated adapters, raw model
+outputs, native gate records, Kusto state, and generated telemetry/labels stay
+ignored and uncommitted.

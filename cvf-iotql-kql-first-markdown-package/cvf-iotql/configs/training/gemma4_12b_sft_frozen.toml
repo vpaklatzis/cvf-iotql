@@ -1,0 +1,48 @@
+schema_version = 1
+checkpoint_id = "gemma4-12b-sft-engineering-start-v1"
+checkpoint_version = 1
+decision_id = "D-028"
+purpose = "issue-014-engineering-start-only"
+repository_commit = "dd5da8ed87fcea0a35630c7abccc8df49464cd6e"
+model_id = "google/gemma-4-12B-it"
+model_revision = "12ace6d648d72bd41519e140f1185f34d38c7e3d"
+model_config_sha256 = "260b61d5975da06f6bc261795331a448473fcd2954e943c60bf28e1c6e3e74ad"
+training_config_path = "configs/training/gemma4_12b_sft.toml"
+training_config_sha256 = "99e7da4b4315dcc87a8f89e061bb3c2b27b195decf989cda39b5a3d434a2e065"
+resolved_training_config_sha256 = "dba0913fd50981c614d8302220799bce7d7de449b9bbf5a7b5834b95ece3e009"
+training_seed = 13001
+source_records_sha256 = "e6c39ca8ecd3f2a5d05c1ec046efe3bfb35c4350e935fc9ef461d51056951b79"
+training_dataset_sha256 = "44e6807350098cf0c04104e5b0e64fca1cd483929e3a946cbc0e218fa50bd6f8"
+training_manifest_path = "experiments/outputs/training/issue-013-12b-sft-gate-v2/manifest.json"
+training_manifest_sha256 = "f8ab009ef63329bf0e3f046ccce052bc1c7a665e64539d345f049bfa2b84ac79"
+training_manifest_file_sha256 = "ab38fe43a7a2fa5c8ff85048be948ba2103201e6159f80a077229296b8f8d4a5"
+adapter_path = "experiments/outputs/training/issue-013-12b-sft-gate-v2/adapter"
+adapter_sha256 = "ea84e6088566ef9d523520ac11f6565447a436710395d8b34a6ff958b69ab099"
+raw_output_path = "experiments/outputs/verification/issue-013-12b-gate-v2-raw/raw-output.json"
+raw_output_sha256 = "bdd7e922376c978907a25a99fc141d2ac14c92955504d96b11322726963a29f6"
+raw_response_sha256 = "10eb6c7558bd938f233608397de79445c7075ebf14b10bc70e8ccf71b36f382f"
+verification_path = "experiments/outputs/verification/issue-013-12b-gate-v2-raw/verification.json"
+verification_sha256 = "5be3e5c06e44572b0b0e19053cfeba77c049a0cc596a66768d6daac6b49d2808"
+gate_config_path = "configs/evaluation/gemma4_12b_sft_gate.toml"
+gate_config_sha256 = "b6d32b541b63adb0e7b389a0cc2b4525d746728e108eec18209297ec1f50cbc6"
+gate_intent_path = "experiments/outputs/gates/issue-013-12b-gate-v2-native/gate-intent.json"
+gate_intent_sha256 = "aca269aa9138e00a1f252a27ecd6eb182163e092657b8cb1ba41c577aad81ff3"
+evaluation_path = "experiments/outputs/gates/issue-013-12b-gate-v2-native/evaluation.json"
+evaluation_sha256 = "9f107dde0c2202ac1b78bffb2f5f3702497235978970f53fbbee8001d715cbbe"
+gate_record_path = "experiments/outputs/gates/issue-013-12b-gate-v2-native/gate-record.json"
+gate_record_sha256 = "a77ea56bd99bb5c4ecf57df1650d2bcbd4ca639794fc0c82ea578162532be3ef"
+query_sha256 = "3e12d73ea9d092337688367e70471b0db7b2a117d8dcf794572552cd35a67ec2"
+output_conformance_policy_id = "strict-json-object-no-markdown-v2"
+candidate_count = 1
+provider_retry_count = 0
+syntax_repair_attempts = 0
+behavior_case_ids = [
+    "case-rate-intended-v1",
+    "case-rate-normal-device-v1",
+    "case-rate-preservation-device-v1",
+]
+smoke_only = true
+final_test_records_used = false
+hidden_labels_available_to_model = false
+research_result = false
+performance_benchmark = false

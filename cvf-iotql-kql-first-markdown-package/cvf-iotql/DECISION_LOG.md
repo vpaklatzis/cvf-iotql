@@ -865,6 +865,71 @@ causal perturbation audit fails, or the generated query fails intended,
 normal, or preservation behavior. Any further output-control change must state
 the inspected development evidence and whether final-test results were seen.
 
+## D-028 — Freeze the gate-qualified 12B SFT engineering checkpoint
+
+**Status:** Accepted
+**Date:** 2026-07-17
+
+**Context:** D-027 permitted one post-amendment 12B development candidate after
+freezing the shared strict-JSON instruction, attempt budget, train-family
+fixture, causal window, native oracle, and behavior cases. The deterministic
+ten-step smoke completed once at repository commit
+`dd5da8ed87fcea0a35630c7abccc8df49464cd6e`. The exact adapter was reloaded
+once. Its one candidate was an unwrapped strict JSON object, and no retry,
+syntax repair, parser relaxation, reranking, or second candidate was used. The
+candidate remained unexecuted until its raw output and static verification had
+been written. No final-test model output or metric was inspected.
+
+**Decision:** Freeze `gemma4-12b-sft-engineering-start-v1`, described by
+`configs/training/gemma4_12b_sft_frozen.toml` with semantic SHA-256
+`6c48dc81afaef03e88ceb8090e50ae94dc106464dab945fee2db85d52a6e16f9`, as
+the shared Issue 014 engineering starting checkpoint. Its material identities
+are:
+
+- adapter tree SHA-256
+  `ea84e6088566ef9d523520ac11f6565447a436710395d8b34a6ff958b69ab099`;
+- training-manifest semantic SHA-256
+  `f8ab009ef63329bf0e3f046ccce052bc1c7a665e64539d345f049bfa2b84ac79`;
+- raw-output file SHA-256
+  `bdd7e922376c978907a25a99fc141d2ac14c92955504d96b11322726963a29f6`;
+- static-verification file SHA-256
+  `5be3e5c06e44572b0b0e19053cfeba77c049a0cc596a66768d6daac6b49d2808`;
+- native-evaluation file SHA-256
+  `9f107dde0c2202ac1b78bffb2f5f3702497235978970f53fbbee8001d715cbbe`;
+- gate-result file SHA-256
+  `a77ea56bd99bb5c4ecf57df1650d2bcbd4ca639794fc0c82ea578162532be3ef`.
+
+The generated query SHA-256 was
+`3e12d73ea9d092337688367e70471b0db7b2a117d8dcf794572552cd35a67ec2`.
+Native evaluation gave behavioral credit, correction success, interval
+precision and recall of `1.0`, no duplicate or false alert, and correct
+classification of `case-rate-intended-v1`, `case-rate-normal-device-v1`, and
+`case-rate-preservation-device-v1`. The post-cutoff audit kept the causal
+result unchanged while changing the retrospective control. Hidden labels were
+not model-visible or ingested into Kusto, final-test records were unused, and
+the disposable data and database were cleaned.
+
+**Rationale:** This closes the mechanical reload, strict-output, causal-native,
+and preservation gates using only the precommitted train-family oracle. A
+committed strict reference makes downstream code fail closed on an absent or
+different local adapter instead of silently substituting another checkpoint.
+
+**Consequences:** Issue 014 implementation may use this exact checkpoint, and
+all controlled preference branches must start from this same adapter unless a
+new versioned decision replaces it. The ignored adapter and evidence files are
+not committed; `make PYTHON=.venv/bin/python validate-frozen-sft` verifies them
+when present and explains when they are unavailable. This checkpoint is a
+ten-step, three-record, one-family smoke artifact and is explicitly frozen for
+engineering use only. It is not evidence of generalization, comparative model
+quality, production readiness, or a performance benchmark.
+
+**Validation or revisit trigger:** Revisit if any bound local artifact is
+missing or hash-inconsistent, if Issue 014 cannot initialize every branch from
+the same adapter, or if a broader reviewed SFT dataset is adopted. Any
+replacement requires a new checkpoint ID, complete provenance, the same
+raw-first and native gates, and an explicit statement about inspected
+development and final-test evidence.
+
 ## ADR template
 
 ```markdown

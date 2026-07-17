@@ -83,8 +83,10 @@ from cvf_iotql.retrieval import (
 from cvf_iotql.training import (
     DEFAULT_12B_SFT_CONFIG,
     DEFAULT_E4B_SFT_CONFIG,
+    DEFAULT_FROZEN_SFT_CHECKPOINT,
     DEFAULT_SFT_GATE_CONFIG,
     AdapterVerificationStatus,
+    FrozenSFTCheckpointError,
     ManifestError,
     RunStatus,
     SFTConfigurationError,
@@ -93,12 +95,14 @@ from cvf_iotql.training import (
     SFTGateError,
     SFTGateStatus,
     build_sft_dataset,
+    load_frozen_sft_checkpoint,
     load_sft_gate_candidate,
     load_sft_gate_resources,
     load_sft_training_config,
     run_gemma4_preflight,
     run_managed_sft_gate,
     run_sft_smoke,
+    validate_frozen_sft_checkpoint_artifacts,
     verify_adapter,
 )
 
@@ -236,6 +240,21 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         default=DEFAULT_SFT_GATE_CONFIG,
         help=f"SFT gate configuration path (default: {DEFAULT_SFT_GATE_CONFIG})",
+    )
+    validate_frozen_sft = commands.add_parser(
+        "validate-frozen-sft",
+        help="validate the frozen 12B checkpoint metadata and optional local evidence",
+    )
+    validate_frozen_sft.add_argument(
+        "--config",
+        type=Path,
+        default=DEFAULT_FROZEN_SFT_CHECKPOINT,
+        help=(f"frozen SFT checkpoint path (default: {DEFAULT_FROZEN_SFT_CHECKPOINT})"),
+    )
+    validate_frozen_sft.add_argument(
+        "--metadata-only",
+        action="store_true",
+        help="validate committed metadata without requiring ignored local artifacts",
     )
 
     model = commands.add_parser(
@@ -400,6 +419,9 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if command == "validate-sft-gate":
         return _run_validate_sft_gate(arguments)
+
+    if command == "validate-frozen-sft":
+        return _run_validate_frozen_sft(arguments)
 
     if command == "model":
         return _run_model_command(arguments)
@@ -609,6 +631,28 @@ def _run_validate_sft_gate(arguments: argparse.Namespace) -> int:
         f"output_policy={config.output_conformance_policy_id}, "
         f"cases={len(config.behavior_case_ids)}, candidate_count=1, retries=0, "
         "repairs=0, model_contacted=false, kusto_contacted=false"
+    )
+    return 0
+
+
+def _run_validate_frozen_sft(arguments: argparse.Namespace) -> int:
+    config_path = cast(Path, arguments.config)
+    metadata_only = cast(bool, arguments.metadata_only)
+    try:
+        checkpoint = load_frozen_sft_checkpoint(config_path)
+        if not metadata_only:
+            validate_frozen_sft_checkpoint_artifacts(checkpoint)
+    except (FrozenSFTCheckpointError, ManifestError, ValueError) as error:
+        print(f"Frozen SFT checkpoint validation failed: {error}", file=sys.stderr)
+        return 1
+    evidence = "not_required" if metadata_only else "verified"
+    print(
+        f"Frozen SFT checkpoint {checkpoint.checkpoint_id} valid: "
+        f"config_sha256={checkpoint.config_sha256}, "
+        f"adapter_sha256={checkpoint.adapter_sha256}, "
+        f"gate_record_sha256={checkpoint.gate_record_sha256}, "
+        f"local_evidence={evidence}, model_contacted=false, kusto_contacted=false, "
+        "research_result=false"
     )
     return 0
 

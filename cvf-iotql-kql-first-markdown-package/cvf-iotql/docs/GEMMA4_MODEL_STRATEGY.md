@@ -890,6 +890,14 @@ Issue 013 may begin a full SFT experiment only when:
 - The Kusto evaluator scores the reloaded model’s fixed development outputs.
 - The final test set remains inaccessible to training and model selection.
 
+Issue 013 implementation note (2026-07-17): D-028 freezes
+`gemma4-12b-sft-engineering-start-v1` after one raw-first strict candidate and
+the precommitted train-family native gate passed. The machine-readable binding
+is `configs/training/gemma4_12b_sft_frozen.toml`. It labels the checkpoint as a
+ten-step, three-record, one-family engineering smoke artifact; this gate does
+not support an effectiveness, generalization, production, or performance
+claim.
+
 ## 25. Acceptance gates before full DPO
 
 Issue 014 may begin a full preference experiment only when:

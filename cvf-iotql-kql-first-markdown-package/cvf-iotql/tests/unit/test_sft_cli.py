@@ -48,6 +48,20 @@ def test_validate_sft_gate_contacts_neither_model_nor_kusto(
     assert captured.err == ""
 
 
+def test_validate_frozen_sft_metadata_requires_no_local_model_artifacts(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    exit_code = main(["validate-frozen-sft", "--metadata-only"])
+
+    captured = capsys.readouterr()
+    assert exit_code == 0
+    assert "gemma4-12b-sft-engineering-start-v1" in captured.out
+    assert "local_evidence=not_required" in captured.out
+    assert "model_contacted=false, kusto_contacted=false" in captured.out
+    assert "research_result=false" in captured.out
+    assert captured.err == ""
+
+
 def test_adapter_verification_parser_accepts_complete_native_context() -> None:
     arguments = build_parser().parse_args(
         [

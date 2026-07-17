@@ -12,10 +12,10 @@ gates.
 `feedback/compiler-pilot.toml` pins the reviewed compiler inputs and protected
 scenario-family split. `baselines/pilot.toml` freezes the Issue 011 paired
 frozen/prompt-only generation budget, response schema, no-repair policy, and
-single-candidate selection rule. It contains no provider endpoint, credential,
-or model checkpoint location.
+single-candidate selection rule. The files under `training/` pin the Issue 013
+Gemma SFT profiles. `training/gemma4_12b_sft_frozen.toml` records hashes and
+repository-relative ignored paths for the gate-qualified local engineering
+checkpoint; it contains no model weights, provider endpoint, or credential.
 
-The remaining subdirectories reserve configuration boundaries described in
-`docs/ENGINEERING_PLAN.md`. They intentionally contain no concrete model
-provider or training configuration yet; the owning backlog issues will define
-those schemas.
+Other configuration boundaries remain owned by their corresponding backlog
+issues as described in `docs/ENGINEERING_PLAN.md`.

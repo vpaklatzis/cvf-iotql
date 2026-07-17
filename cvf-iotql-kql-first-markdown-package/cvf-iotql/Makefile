@@ -12,6 +12,7 @@ RETRIEVAL_CONFIG ?= configs/baselines/rag-pilot.toml
 E4B_SFT_CONFIG ?= configs/training/gemma4_e4b_sft_smoke.toml
 GEMMA4_12B_SFT_CONFIG ?= configs/training/gemma4_12b_sft.toml
 SFT_GATE_CONFIG ?= configs/evaluation/gemma4_12b_sft_gate.toml
+FROZEN_SFT_CONFIG ?= configs/training/gemma4_12b_sft_frozen.toml
 SFT_MAX_STEPS ?= 1
 E4B_PREFLIGHT_RUN_ID ?= issue-013-e4b-preflight
 GEMMA4_12B_PREFLIGHT_RUN_ID ?= issue-013-12b-preflight
@@ -22,7 +23,7 @@ ADAPTER_VERIFY_NATIVE_ARGS ?=
 GATE_RAW_OUTPUT ?=
 SFT_GATE_RUN_ID ?= issue-013-12b-sft-development-gate
 
-.PHONY: format format-check lint typecheck test test-integration validate-data validate-feedback compile-feedback validate-baselines validate-sft-configs validate-sft-gate generate-pilot kusto-health kusto-up kusto-down kusto-initialize smoke-kusto preflight-gemma4-e4b preflight-gemma4-12b smoke-sft-gemma4-e4b smoke-sft-gemma4-12b verify-gemma4-adapter verify-gemma4-12b-adapter verify-sft-gate
+.PHONY: format format-check lint typecheck test test-integration validate-data validate-feedback compile-feedback validate-baselines validate-sft-configs validate-sft-gate validate-frozen-sft generate-pilot kusto-health kusto-up kusto-down kusto-initialize smoke-kusto preflight-gemma4-e4b preflight-gemma4-12b smoke-sft-gemma4-e4b smoke-sft-gemma4-12b verify-gemma4-adapter verify-gemma4-12b-adapter verify-sft-gate
 
 format:
 	$(PYTHON) -m ruff format src tests scripts
@@ -59,6 +60,9 @@ validate-sft-configs:
 
 validate-sft-gate:
 	$(PYTHON) -m cvf_iotql validate-sft-gate --config $(SFT_GATE_CONFIG)
+
+validate-frozen-sft:
+	$(PYTHON) -m cvf_iotql validate-frozen-sft --config $(FROZEN_SFT_CONFIG)
 
 preflight-gemma4-e4b:
 	$(PYTHON) -m cvf_iotql model preflight --config $(E4B_SFT_CONFIG) --run-id $(E4B_PREFLIGHT_RUN_ID)

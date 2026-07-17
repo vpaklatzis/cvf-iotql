@@ -385,13 +385,16 @@ only: the train partition has three records from one scenario family, no full
 SFT or preference training was run, and no model-quality improvement or
 performance benchmark is claimed.
 
-Gate-closure follow-up: `plans/013-sft-gate-closure.md` and D-027 freeze one
-post-observation, method-equal strict-JSON clarification and one train-family
-native development gate before Issue 014 preference training. The parser,
-expected outputs, candidate count, retries, repair count, and selection policy
-remain unchanged. The primary 12B adapter is not frozen for Issue 014 until a
-new raw-first candidate passes strict parsing, causal native execution, and the
-precommitted intended, normal, and malicious-preservation rate cases.
+Gate-closure follow-up: `plans/013-sft-gate-closure.md`, D-027, and D-028 record
+the one post-observation, method-equal strict-JSON clarification and completed
+train-family native development gate. The parser, expected outputs, candidate
+count, retries, repair count, and selection policy remained unchanged. The sole
+raw-first candidate passed strict parsing, the post-cutoff causal audit, exact
+interval behavior, the normal case, and malicious preservation. The primary
+12B adapter is frozen as `gemma4-12b-sft-engineering-start-v1` in
+`configs/training/gemma4_12b_sft_frozen.toml` for Issue 014 engineering use.
+It remains a ten-step, three-record, one-family smoke artifact and is not a
+research result, generalization claim, or performance benchmark.
 
 ### 014 — Standard preference adapter
 
