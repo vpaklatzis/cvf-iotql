@@ -60,13 +60,19 @@ cvf-iotql/
 │   │   ├── config.py
 │   │   ├── cases.py
 │   │   ├── prompts.py
+│   │   ├── retrieval.py
+│   │   ├── evaluator.py
 │   │   ├── artifacts.py
 │   │   ├── runner.py
+│   │   └── serialization.py
+│   ├── retrieval/
+│   │   ├── config.py
+│   │   ├── models.py
+│   │   ├── index.py
 │   │   └── serialization.py
 │   ├── models/
 │   │   ├── provider.py
 │   │   ├── parsing.py
-│   │   ├── retrieval.py
 │   │   └── adaptation.py
 │   └── evaluation/
 │       ├── validity.py
@@ -438,11 +444,30 @@ Malformed responses, provider errors, abstentions, and execution errors remain
 distinct machine-readable states. Hidden-label evaluation stays downstream and
 private.
 
-The local `validate-baselines` command verifies the configuration hash and
-seven paired cases without contacting a model. Unit tests use deterministic
-provider/executor doubles. A concrete Gemma/provider adapter, checkpoint
-preflight, actual model invocation, execution-backed baseline result, RAG, and
-parameter adaptation remain separate issues.
+Issue 012 adds `pilot-feedback-retrieval-v1`, a deterministic train-only public
+feedback index, and provenance-aware RAG prompts. Index construction selects
+only release-ready SFT records whose D-022 split is `train`; document schemas
+reject non-train content. The scorer uses lowercase token-set Jaccard over the
+public source task/context/query projection, excludes the current episode,
+retains at most two positive matches, and breaks ties by episode ID. Retrieval
+traces bind the policy/index/query hashes and selected episode IDs, ranks, and
+scores. Retrieved prompts include prior source context/query and reviewed
+feedback scope but omit current feedback, compiler targets, native evidence,
+expected behavior, and hidden labels.
+
+`run_baseline_suite` runs frozen, prompt-only, and RAG through one provider,
+D-023 budget, raw recorder, and optional native evaluator. V2 raw artifacts
+include retrieval and planned causal evaluator context before parsing or
+execution. Strict final manifests retain source/split/model/generation/
+retrieval/evaluator provenance and every attempt outcome. The native evaluator
+uses explicit UTC half-open analysis bounds, forwards the fixed timeout,
+normalizes backend errors, and does not expose result rows to inference.
+
+The local `validate-baselines` command verifies both policy hashes, seven cases,
+and the three-document train index without contacting a model. Unit tests use
+deterministic provider/backend doubles. A concrete Gemma/provider adapter,
+checkpoint preflight, actual model invocation, execution-backed behavioral
+result, and parameter adaptation remain separate work.
 
 ## 15. Adaptation boundary
 

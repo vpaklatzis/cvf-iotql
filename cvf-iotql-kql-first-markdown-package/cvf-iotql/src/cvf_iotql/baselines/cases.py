@@ -58,6 +58,7 @@ def build_baseline_cases(dataset: CompiledDataset) -> tuple[BaselineCase, ...]:
                 source_feedback_episode_id=episode_id,
                 dataset_id=source.dataset_id,
                 dataset_version=source.dataset_version,
+                dataset_records_sha256=dataset.manifest.records_sha256,
                 split=source.split,
                 source_scenario_family=source.source_scenario_family,
                 mutation_code=source.mutation_code,

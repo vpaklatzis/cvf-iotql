@@ -6,6 +6,12 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 
+# Local provider credentials and secret material
+.env
+.env.*
+!.env.example
+secrets/
+
 # Packaging output
 build/
 dist/

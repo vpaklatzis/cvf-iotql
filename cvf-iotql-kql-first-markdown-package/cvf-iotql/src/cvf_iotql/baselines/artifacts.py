@@ -7,15 +7,22 @@ import re
 from pathlib import Path, PurePosixPath
 from typing import Protocol
 
-from cvf_iotql.baselines.models import RawGenerationArtifact, RawOutputReference
+from cvf_iotql.baselines.models import (
+    BaselineManifestReference,
+    BaselineRunRecord,
+    RawGenerationArtifact,
+    RawOutputReference,
+)
 from cvf_iotql.baselines.serialization import (
+    baseline_run_json_bytes,
+    load_baseline_run_json,
     load_raw_artifact_json,
     raw_artifact_json_bytes,
 )
 
 
 class BaselineArtifactError(ValueError):
-    """Raised when raw-output persistence cannot prove an immutable record."""
+    """Raised when baseline persistence cannot prove an immutable record."""
 
 
 class RawOutputRecorder(Protocol):
@@ -23,6 +30,13 @@ class RawOutputRecorder(Protocol):
 
     def record(self, artifact: RawGenerationArtifact) -> RawOutputReference:
         """Durably record one exact raw provider response."""
+
+
+class BaselineManifestRecorder(Protocol):
+    """Persistence boundary for complete post-attempt run manifests."""
+
+    def record(self, record: BaselineRunRecord) -> BaselineManifestReference:
+        """Durably record and verify one complete method/case result."""
 
 
 class LocalRawOutputRecorder:
@@ -67,6 +81,42 @@ class LocalRawOutputRecorder:
         )
 
 
+class LocalBaselineManifestRecorder:
+    """Atomic local writer for complete strict baseline run manifests."""
+
+    def __init__(self, output_root: Path) -> None:
+        _require_safe_output_root(output_root)
+        self._output_root = output_root
+
+    def record(self, record: BaselineRunRecord) -> BaselineManifestReference:
+        """Write, reload, and hash one method/case run manifest."""
+        for label, value in (
+            ("run_id", record.run_id),
+            ("case_id", record.case_id),
+        ):
+            if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", value) is None:
+                raise BaselineArtifactError(f"{label} is not path-safe")
+        relative_path = PurePosixPath(
+            record.run_id,
+            record.method.value,
+            record.case_id,
+            "manifest.json",
+        )
+        path = self._output_root.joinpath(*relative_path.parts)
+        data = baseline_run_json_bytes(record)
+        _write_exact(path, data)
+        reloaded = load_baseline_run_manifest(path)
+        if reloaded != record:
+            raise BaselineArtifactError("baseline manifest did not round-trip exactly")
+        return BaselineManifestReference(
+            manifest_id=(
+                f"manifest-{record.run_id}-{record.method.value}-{record.case_id}"
+            ),
+            relative_path=relative_path,
+            manifest_sha256=hashlib.sha256(data).hexdigest(),
+        )
+
+
 def load_raw_generation_artifact(path: Path) -> RawGenerationArtifact:
     """Load and validate one exact newline-terminated raw output artifact."""
     try:
@@ -87,6 +137,26 @@ def load_raw_generation_artifact(path: Path) -> RawGenerationArtifact:
     if observed_hash != artifact.raw_response_sha256:
         raise BaselineArtifactError("raw response SHA-256 is inconsistent")
     return artifact
+
+
+def load_baseline_run_manifest(path: Path) -> BaselineRunRecord:
+    """Load and validate one exact newline-terminated run manifest."""
+    try:
+        data = path.read_bytes()
+    except FileNotFoundError as error:
+        raise BaselineArtifactError(
+            f"baseline manifest does not exist: {path}"
+        ) from error
+    except OSError as error:
+        raise BaselineArtifactError(
+            f"cannot read baseline manifest {path}: {error}"
+        ) from error
+    try:
+        return load_baseline_run_json(data)
+    except ValueError as error:
+        raise BaselineArtifactError(
+            f"invalid baseline manifest {path}: {error}"
+        ) from error
 
 
 def _write_exact(path: Path, data: bytes) -> None:
@@ -116,7 +186,7 @@ def _write_exact(path: Path, data: bytes) -> None:
 
 def _require_safe_output_root(output_root: Path) -> None:
     if not output_root.name:
-        raise BaselineArtifactError("raw output root must be a named directory")
+        raise BaselineArtifactError("baseline output root must be a named directory")
     resolved = output_root.resolve()
     private_root = Path("data/labels").resolve()
     if resolved == private_root or private_root in resolved.parents:

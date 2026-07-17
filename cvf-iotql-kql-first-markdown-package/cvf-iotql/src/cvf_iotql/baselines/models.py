@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime
 from enum import StrEnum
 from pathlib import PurePosixPath
@@ -22,13 +22,15 @@ from cvf_iotql.models import (
     ModelDescriptor,
     StructuredModelOutput,
 )
+from cvf_iotql.retrieval import RetrievalTrace
 
 
 class BaselineMethod(StrEnum):
-    """The two parameter-frozen Issue 011 research controls."""
+    """The three parameter-frozen non-training research controls."""
 
     FROZEN = "frozen"
     PROMPT_ONLY = "prompt_only"
+    RAG = "rag"
 
 
 class AttemptStatus(StrEnum):
@@ -53,6 +55,7 @@ class BaselineCase:
     source_feedback_episode_id: str
     dataset_id: str
     dataset_version: int
+    dataset_records_sha256: str
     split: DatasetSplit
     source_scenario_family: str
     mutation_code: str
@@ -78,6 +81,9 @@ class BaselineCase:
             raise ValueError("case_id must be path-safe")
         if self.dataset_version <= 0:
             raise ValueError("dataset_version must be positive")
+        _require_digest(
+            self.dataset_records_sha256, field_name="dataset_records_sha256"
+        )
         require_non_empty_items(
             self.protected_group_ids, field_name="protected_group_ids"
         )
@@ -110,9 +116,17 @@ class RawGenerationArtifact:
     request: GenerationRequest
     result: GenerationResult
     raw_response_sha256: str
+    retrieval: RetrievalTrace = field(default_factory=RetrievalTrace.disabled)
+    native_evaluation: NativeEvaluationContext | None = None
+    dataset_id: str | None = None
+    dataset_version: int | None = None
+    dataset_records_sha256: str | None = None
 
     def __post_init__(self) -> None:
-        if self.schema_version != 1 or self.artifact_kind != "raw_model_output":
+        if (
+            self.schema_version not in {1, 2}
+            or self.artifact_kind != "raw_model_output"
+        ):
             raise ValueError("raw generation artifact identity is unsupported")
         for field_name in (
             "recorded_at_utc",
@@ -139,6 +153,34 @@ class RawGenerationArtifact:
             self.generation_config_sha256, field_name="generation_config_sha256"
         )
         _require_digest(self.raw_response_sha256, field_name="raw_response_sha256")
+        _validate_retrieval_disposition(
+            schema_version=self.schema_version,
+            method=self.method,
+            retrieval=self.retrieval,
+        )
+        if self.schema_version == 1 and self.native_evaluation is not None:
+            raise ValueError("legacy raw schema cannot contain native evaluation")
+        dataset_values = (
+            self.dataset_id,
+            self.dataset_version,
+            self.dataset_records_sha256,
+        )
+        if self.schema_version == 1:
+            if any(value is not None for value in dataset_values):
+                raise ValueError("legacy raw schema cannot contain dataset manifest")
+        else:
+            if any(value is None for value in dataset_values):
+                raise ValueError("v2 raw schema requires complete dataset manifest")
+            if not isinstance(self.dataset_id, str):
+                raise ValueError("dataset_id must be present")
+            require_non_empty(self.dataset_id, field_name="dataset_id")
+            if not isinstance(self.dataset_version, int) or self.dataset_version <= 0:
+                raise ValueError("dataset_version must be positive")
+            if not isinstance(self.dataset_records_sha256, str):
+                raise ValueError("dataset_records_sha256 must be present")
+            _require_digest(
+                self.dataset_records_sha256, field_name="dataset_records_sha256"
+            )
 
 
 @dataclass(frozen=True, slots=True)
@@ -158,6 +200,23 @@ class RawOutputReference:
             raise ValueError("relative_path must identify an artifact")
         _require_digest(self.artifact_sha256, field_name="artifact_sha256")
         _require_digest(self.raw_response_sha256, field_name="raw_response_sha256")
+
+
+@dataclass(frozen=True, slots=True)
+class BaselineManifestReference:
+    """Verified immutable location of one complete baseline run manifest."""
+
+    manifest_id: str
+    relative_path: PurePosixPath
+    manifest_sha256: str
+
+    def __post_init__(self) -> None:
+        require_non_empty(self.manifest_id, field_name="manifest_id")
+        if self.relative_path.is_absolute() or ".." in self.relative_path.parts:
+            raise ValueError("relative_path must remain inside the output root")
+        if not self.relative_path.parts or self.relative_path == PurePosixPath("."):
+            raise ValueError("relative_path must identify a manifest")
+        _require_digest(self.manifest_sha256, field_name="manifest_sha256")
 
 
 @dataclass(frozen=True, slots=True)
@@ -201,8 +260,56 @@ class CandidateExecutionError(RuntimeError):
         self.static_valid = static_valid
 
 
+@dataclass(frozen=True, slots=True)
+class NativeEvaluationContext:
+    """Public causal native-execution settings shared across baseline methods."""
+
+    evaluator_id: str
+    evaluator_version: int
+    backend_id: str
+    database: str
+    analysis_start_utc: str
+    analysis_end_utc: str
+    causal_time_policy_id: str
+    performance_benchmark: bool
+    hidden_labels_available_to_model: bool
+
+    def __post_init__(self) -> None:
+        for field_name in (
+            "evaluator_id",
+            "backend_id",
+            "database",
+            "causal_time_policy_id",
+        ):
+            require_non_empty(getattr(self, field_name), field_name=field_name)
+        if self.evaluator_version <= 0:
+            raise ValueError("evaluator_version must be positive")
+        try:
+            analysis_start = datetime.fromisoformat(
+                self.analysis_start_utc.replace("Z", "+00:00")
+            )
+            analysis_end = datetime.fromisoformat(
+                self.analysis_end_utc.replace("Z", "+00:00")
+            )
+            require_utc(analysis_start, field_name="analysis_start_utc")
+            require_utc(analysis_end, field_name="analysis_end_utc")
+        except ValueError as error:
+            raise ValueError(f"invalid native evaluation time: {error}") from error
+        if analysis_start >= analysis_end:
+            raise ValueError("native evaluation interval must be non-empty half-open")
+        if self.causal_time_policy_id != "event-time-half-open-ingestion-cutoff-v1":
+            raise ValueError("native causal-time policy is unsupported")
+        if self.performance_benchmark:
+            raise ValueError("native candidate evaluation is correctness-only")
+        if self.hidden_labels_available_to_model:
+            raise ValueError("hidden labels cannot be available to the model")
+
+
 class CandidateExecutor(Protocol):
     """Narrow evaluator boundary invoked only after raw output persistence."""
+
+    def describe(self) -> NativeEvaluationContext:
+        """Return immutable public execution context for the run manifest."""
 
     def execute(
         self, query: str, *, timeout_seconds: float
@@ -303,7 +410,7 @@ class BaselineAttempt:
 
 @dataclass(frozen=True, slots=True)
 class BaselineRunRecord:
-    """Complete paired-method run record for one public baseline case."""
+    """Complete per-method run manifest for one public baseline case."""
 
     schema_version: int
     run_id: str
@@ -336,10 +443,13 @@ class BaselineRunRecord:
     selection_order: tuple[str, ...]
     model: ModelDescriptor
     attempts: tuple[BaselineAttempt, ...]
+    retrieval: RetrievalTrace = field(default_factory=RetrievalTrace.disabled)
+    native_evaluation: NativeEvaluationContext | None = None
+    dataset_records_sha256: str | None = None
 
     def __post_init__(self) -> None:
-        if self.schema_version != 1:
-            raise ValueError("baseline run schema_version must be 1")
+        if self.schema_version not in {1, 2}:
+            raise ValueError("baseline run schema_version must be 1 or 2")
         for field_name in (
             "run_id",
             "case_id",
@@ -397,15 +507,78 @@ class BaselineRunRecord:
         if candidates != set(range(self.candidate_count)):
             raise ValueError("attempts must cover every configured candidate")
         for candidate in candidates:
-            retries = tuple(
-                attempt.retry_number
+            candidate_attempts = tuple(
+                attempt
                 for attempt in self.attempts
                 if attempt.candidate_number == candidate
             )
+            retries = tuple(attempt.retry_number for attempt in candidate_attempts)
             if retries != tuple(range(len(retries))):
                 raise ValueError("candidate retries must be contiguous from zero")
             if retries[-1] > self.provider_retry_count:
                 raise ValueError("attempt exceeds configured provider retry budget")
+            if any(
+                attempt.generation_seed != self.generation_seed + candidate
+                for attempt in candidate_attempts
+            ):
+                raise ValueError("attempt seed differs from frozen candidate seed")
+        _validate_retrieval_disposition(
+            schema_version=self.schema_version,
+            method=self.method,
+            retrieval=self.retrieval,
+        )
+        if self.schema_version == 1 and self.native_evaluation is not None:
+            raise ValueError("legacy run schema cannot contain native evaluation")
+        if self.schema_version == 1:
+            if self.dataset_records_sha256 is not None:
+                raise ValueError(
+                    "legacy run schema cannot contain dataset records hash"
+                )
+        else:
+            if self.dataset_records_sha256 is None:
+                raise ValueError("v2 run schema requires dataset records hash")
+            _require_digest(
+                self.dataset_records_sha256, field_name="dataset_records_sha256"
+            )
+        if (
+            self.schema_version == 2
+            and any(attempt.execution is not None for attempt in self.attempts)
+            and self.native_evaluation is None
+        ):
+            raise ValueError("executed attempts require native evaluation context")
+
+
+@dataclass(frozen=True, slots=True)
+class BaselineSuiteOutput:
+    """One method result paired with its immutable complete manifest."""
+
+    record: BaselineRunRecord
+    manifest: BaselineManifestReference
+
+    def __post_init__(self) -> None:
+        expected_id = (
+            f"manifest-{self.record.run_id}-{self.record.method.value}-"
+            f"{self.record.case_id}"
+        )
+        if self.manifest.manifest_id != expected_id:
+            raise ValueError("manifest reference identity differs from run record")
+
+
+def _validate_retrieval_disposition(
+    *,
+    schema_version: int,
+    method: BaselineMethod,
+    retrieval: RetrievalTrace,
+) -> None:
+    if schema_version == 1:
+        if method is BaselineMethod.RAG or retrieval.enabled:
+            raise ValueError("legacy baseline schema cannot contain RAG retrieval")
+        return
+    if method is BaselineMethod.RAG:
+        if not retrieval.enabled:
+            raise ValueError("RAG baseline records require enabled retrieval")
+    elif retrieval.enabled:
+        raise ValueError("non-RAG baseline records cannot contain retrieval hits")
 
 
 def _require_digest(value: str, *, field_name: str) -> None:

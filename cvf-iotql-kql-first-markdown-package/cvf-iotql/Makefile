@@ -8,6 +8,7 @@ FEEDBACK_CATALOG ?= data/annotations/pilot-feedback-review-state-v2-r2.json
 COMPILER_CONFIG ?= configs/feedback/compiler-pilot.toml
 COMPILED_ROOT ?= data/compiled
 BASELINE_CONFIG ?= configs/baselines/pilot.toml
+RETRIEVAL_CONFIG ?= configs/baselines/rag-pilot.toml
 
 .PHONY: format format-check lint typecheck test test-integration validate-data validate-feedback compile-feedback validate-baselines generate-pilot kusto-health kusto-up kusto-down kusto-initialize smoke-kusto
 
@@ -39,7 +40,7 @@ compile-feedback:
 	$(PYTHON) -m cvf_iotql compile-feedback --config $(COMPILER_CONFIG) --output-root $(COMPILED_ROOT)
 
 validate-baselines:
-	$(PYTHON) -m cvf_iotql validate-baselines --config $(BASELINE_CONFIG) --compiler-config $(COMPILER_CONFIG)
+	$(PYTHON) -m cvf_iotql validate-baselines --config $(BASELINE_CONFIG) --retrieval-config $(RETRIEVAL_CONFIG) --compiler-config $(COMPILER_CONFIG)
 
 generate-pilot:
 	$(PYTHON) -m cvf_iotql generate-pilot --config $(GENERATOR_CONFIG) --generated-root $(GENERATED_ROOT) --hidden-label-root $(HIDDEN_LABEL_ROOT)

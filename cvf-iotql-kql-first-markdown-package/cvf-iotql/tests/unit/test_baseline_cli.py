@@ -19,7 +19,9 @@ def test_validate_baselines_reports_fixed_budgets_without_model_contact(
     assert "candidate_count=1" in captured.out
     assert "provider_retry_count=0" in captured.out
     assert "syntax_repair_attempts=0" in captured.out
-    assert "methods=[frozen,prompt_only]" in captured.out
+    assert "methods=[frozen,prompt_only,rag]" in captured.out
+    assert "retrieval_policy=pilot-feedback-retrieval-v1" in captured.out
+    assert "index_documents=3" in captured.out
     assert "model_contacted=false" in captured.out
     assert captured.err == ""
 

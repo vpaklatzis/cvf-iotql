@@ -610,6 +610,64 @@ cannot represent the schema-valid response, or if a separately scoped
 execution-reranked method is implemented. Do not revise this policy in response
 to observed final-test performance.
 
+## D-024 — Freeze the pilot RAG corpus and retrieval policy
+
+**Status:** Accepted
+**Date:** 2026-07-17
+
+**Context:** Issue 012 adds retrieval over prior reviewed analyst feedback. The
+retrieval corpus, scorer, exclusions, and top-k affect which analyst guidance a
+model can see and therefore must be fixed before model output or final-test
+behavior is inspected. D-022 leaves only three train-split SFT seed episodes;
+all three use one canonical source fixture but represent QD-01, QD-02, and
+QD-10.
+
+**Decision:** Adopt `pilot-feedback-retrieval-v1` and
+`pilot-reviewed-feedback-train-v1`. Index only release-ready SFT feedback whose
+D-022 split is exactly `train`. Build each document from an allowlist of the
+compiler's public task, schema, context, causal contract, source query, and
+reviewed `diagnosis`, `critique`, `apply_when`, `do_not_apply_when`, and
+`desired_changes`. Do not index chosen/rejected outputs, expected behavior,
+native execution evidence, hidden labels, generator internals, or validation
+and test feedback.
+
+Rank documents with lowercase ASCII identifier token-set Jaccard similarity,
+rounded to 12 decimal places. Retain at most two positive-score documents.
+Exclude the exact current source episode before scoring and break ties by
+score descending then episode ID ascending. Record the policy/index hashes,
+retrieval-query hash, excluded episode, and selected episode IDs, ranks, and
+scores in both the pre-execution raw artifact and final run manifest.
+
+The exact source fixture is not a retrieval exclusion: all three current train
+episodes share that fixture, so fixture-wide exclusion would make train-case
+retrieval empty. Fixture identity remains recorded as provenance. Retrieval
+scores are similarity provenance, not probabilities, quality metrics, or
+performance results. No model output, validation behavior, or final-test
+result was inspected when selecting this policy. The resolved committed policy
+SHA-256 is
+`28e225610af6868d9fb70625f885d776858ca3300c40307b8f7fb38805e848b1`.
+
+**Rationale:** A deterministic local lexical baseline is auditable, requires no
+external embedding model or credential, and makes leakage tests independent of
+model services. Two retrieved examples expose both other train critiques to a
+train query while limiting prompt growth under D-023's unchanged input ceiling.
+Exact self-exclusion prevents the current critique from masquerading as prior
+memory.
+
+**Consequences:** RAG may be weak on paraphrases or compositional transfer, and
+the three-document pilot corpus cannot support a retrieval-effectiveness claim.
+Frozen, prompt-only, and RAG retain one model/provider interface, one generation
+budget, and one evaluator; their only intended prompt difference is no
+feedback, current feedback, or retrieved prior feedback respectively. Any
+future embedding model, corpus expansion, top-k change, zero-score fallback, or
+fixture-level exclusion requires a new policy version and a record of whether
+model or final-test results had already been inspected.
+
+**Validation or revisit trigger:** Revisit before the first preregistered model
+evaluation if provider token counting shows that two retrieved examples exceed
+the fixed input ceiling. Do not tune retrieval settings against final-test
+outputs or hidden-label behavior.
+
 ## ADR template
 
 ```markdown

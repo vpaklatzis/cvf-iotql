@@ -310,8 +310,9 @@ and an injected candidate-execution boundary. `pilot-baseline-generation-v1`
 freezes one candidate, zero provider retries, zero syntax-repair attempts, and
 single-candidate no-rerank selection for both methods. Unit tests use a
 deterministic local provider double and prove raw persistence precedes parsing
-and execution. No concrete model adapter, model invocation, Kusto baseline
-run, behavioral score, RAG, or training code is included.
+and execution. At the Issue 011 boundary no concrete model adapter, model
+invocation, Kusto baseline run, behavioral score, RAG, or training code was
+included; Issue 012 adds RAG without changing those other boundaries.
 
 ### 012 — RAG baseline
 
@@ -329,6 +330,23 @@ Acceptance criteria:
 
 - Test critiques are never indexed for their own query.
 - Retrieved examples and similarity scores are recorded.
+
+Implementation record: `plans/012-rag-baseline.md`. D-024 freezes
+`pilot-feedback-retrieval-v1`: release-ready train SFT feedback only,
+lowercase token-set Jaccard scoring, positive scores, top-k two, exact current
+episode exclusion, and deterministic score/episode tie-breaking. The current
+index contains the three D-022 train episodes and rejects non-train or duplicate
+documents. RAG prompts contain ranked prior context/query/feedback scope but no
+current critique, compiled targets, native evidence, expected behavior, or
+hidden labels.
+
+`run_baseline_suite` runs frozen, prompt-only, and RAG through one provider,
+generation policy, and optional causal native evaluator. Raw artifacts record
+retrieval and evaluator context before parsing/execution; each outcome has an
+immutable strict run manifest, including failed parses and executions. Unit
+tests use deterministic provider/backend doubles and require no Docker, Kusto,
+credentials, or external service. No model was invoked, no behavioral metric
+was computed, and no baseline result is claimed.
 
 ### 013 — SFT adapter
 

@@ -16,6 +16,7 @@ from cvf_iotql.baselines import (
     BaselineMethod,
     CandidateExecutionError,
     CandidateExecutionResult,
+    NativeEvaluationContext,
     RawGenerationArtifact,
     RawOutputReference,
     baseline_run_from_payload,
@@ -24,6 +25,7 @@ from cvf_iotql.baselines import (
     load_baseline_config,
     parse_baseline_config,
     raw_artifact_json_bytes,
+    retrieve_for_case,
     run_baseline_case,
     run_paired_baselines,
 )
@@ -36,6 +38,7 @@ from cvf_iotql.models import (
     StructuredModelOutput,
     parse_structured_output,
 )
+from cvf_iotql.retrieval import build_feedback_index, load_retrieval_policy
 from tests.unit._baseline_fakes import (
     ABSTENTION_OUTPUT,
     VALID_OUTPUT,
@@ -78,6 +81,19 @@ class SpyExecutor:
     fail: bool = False
     timeouts: list[float] = field(default_factory=list)
 
+    def describe(self) -> NativeEvaluationContext:
+        return NativeEvaluationContext(
+            evaluator_id="deterministic-test-native-evaluator",
+            evaluator_version=1,
+            backend_id="synthetic-kql-backend",
+            database="SyntheticTest",
+            analysis_start_utc="2026-01-01T00:00:00Z",
+            analysis_end_utc="2026-01-01T01:00:00Z",
+            causal_time_policy_id="event-time-half-open-ingestion-cutoff-v1",
+            performance_benchmark=False,
+            hidden_labels_available_to_model=False,
+        )
+
     def execute(
         self, query: str, *, timeout_seconds: float
     ) -> CandidateExecutionResult:
@@ -102,7 +118,10 @@ def _recording_parser(events: list[str], text: str) -> StructuredModelOutput:
     return parse_structured_output(text)
 
 
-def test_runner_records_raw_output_before_parser_and_executor() -> None:
+@pytest.mark.parametrize("method", [BaselineMethod.FROZEN, BaselineMethod.RAG])
+def test_runner_records_raw_output_before_parser_and_executor(
+    method: BaselineMethod,
+) -> None:
     events: list[str] = []
     provider = ScriptedProvider(scripted_outputs([VALID_OUTPUT]), events=events)
     recorder = MemoryRecorder(events)
@@ -111,12 +130,24 @@ def test_runner_records_raw_output_before_parser_and_executor() -> None:
 
     record = run_baseline_case(
         run_id="run-order-011",
-        method=BaselineMethod.FROZEN,
+        method=method,
         case=_case(),
         config=config,
         provider=provider,
         recorder=recorder,
         executor=executor,
+        retrieval=(
+            retrieve_for_case(
+                _case(),
+                index=build_feedback_index(
+                    compile_feedback_dataset(load_compiler_config()),
+                    load_retrieval_policy(),
+                ),
+                policy=load_retrieval_policy(),
+            )
+            if method is BaselineMethod.RAG
+            else None
+        ),
         parser=lambda text: _recording_parser(events, text),
         clock=lambda: FIXED_NOW,
     )

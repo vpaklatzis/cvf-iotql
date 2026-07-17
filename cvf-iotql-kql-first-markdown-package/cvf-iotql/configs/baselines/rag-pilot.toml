@@ -1,0 +1,14 @@
+schema_version = 1
+policy_id = "pilot-feedback-retrieval-v1"
+policy_version = 1
+index_id = "pilot-reviewed-feedback-train-v1"
+index_version = 1
+corpus_record_type = "sft"
+corpus_split = "train"
+scorer_id = "lowercase-token-set-jaccard-v1"
+token_pattern = "[A-Za-z][A-Za-z0-9_]*"
+top_k = 2
+minimum_score = 0.0
+score_decimal_places = 12
+exclude_current_episode = true
+tie_break_order = ["score_desc", "episode_id_asc"]

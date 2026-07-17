@@ -1,4 +1,4 @@
-"""Strict versioned generation policy for paired baseline inference."""
+"""Strict versioned generation policy shared by non-training baselines."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ class BaselineConfigurationError(ValueError):
 
 @dataclass(frozen=True, slots=True)
 class BaselineGenerationConfig:
-    """Complete generation and execution budget shared by both baselines."""
+    """Complete generation and execution budget shared by all three baselines."""
 
     schema_version: int
     policy_id: str
@@ -56,7 +56,9 @@ class BaselineGenerationConfig:
         if self.policy_version <= 0:
             raise ValueError("policy_version must be positive")
         if self.response_schema_id != "cvf-iotql-model-output-v1":
-            raise ValueError("Issue 011 supports only cvf-iotql-model-output-v1")
+            raise ValueError(
+                "pilot baseline suite supports only cvf-iotql-model-output-v1"
+            )
         if self.generation_seed < 0:
             raise ValueError("generation_seed must be non-negative")
         if self.candidate_count <= 0:
@@ -64,7 +66,7 @@ class BaselineGenerationConfig:
         if self.provider_retry_count < 0:
             raise ValueError("provider_retry_count must be non-negative")
         if self.syntax_repair_attempts != 0:
-            raise ValueError("syntax repair is unsupported by Issue 011")
+            raise ValueError("syntax repair is unsupported by the pilot baselines")
         if self.max_input_tokens <= 0:
             raise ValueError("max_input_tokens must be positive")
         DecodingConfig(

@@ -75,11 +75,19 @@ reference_model_id:
 
 ```yaml
 retrieval_enabled: false
+retrieval_policy_id:
+retrieval_policy_hash:
+corpus_split:
 index_version:
 index_hash:
 top_k:
-embedding_model:
+scorer_or_embedding_model:
 retrieval_filters:
+excluded_episode_ids:
+retrieved_episodes:
+  - episode_id:
+    rank:
+    score:
 ```
 
 ## Generation

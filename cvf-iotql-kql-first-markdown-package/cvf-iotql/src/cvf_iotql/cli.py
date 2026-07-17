@@ -71,6 +71,13 @@ from cvf_iotql.generation import (
     load_generator_config,
     write_pilot_artifacts,
 )
+from cvf_iotql.retrieval import (
+    DEFAULT_RETRIEVAL_CONFIG,
+    FeedbackIndexError,
+    RetrievalConfigurationError,
+    build_feedback_index,
+    load_retrieval_policy,
+)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -164,6 +171,14 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         default=DEFAULT_BASELINE_CONFIG,
         help=f"baseline configuration path (default: {DEFAULT_BASELINE_CONFIG})",
+    )
+    validate_baselines.add_argument(
+        "--retrieval-config",
+        type=Path,
+        default=DEFAULT_RETRIEVAL_CONFIG,
+        help=(
+            f"RAG retrieval configuration path (default: {DEFAULT_RETRIEVAL_CONFIG})"
+        ),
     )
     validate_baselines.add_argument(
         "--compiler-config",
@@ -338,12 +353,15 @@ def _run_compile_feedback(arguments: argparse.Namespace) -> int:
 
 def _run_validate_baselines(arguments: argparse.Namespace) -> int:
     config_path = cast(Path, arguments.config)
+    retrieval_config_path = cast(Path, arguments.retrieval_config)
     compiler_config_path = cast(Path, arguments.compiler_config)
     try:
         config = load_baseline_config(config_path)
+        retrieval_policy = load_retrieval_policy(retrieval_config_path)
         compiler_config = load_compiler_config(compiler_config_path)
         dataset = compile_feedback_dataset(compiler_config)
         cases = build_baseline_cases(dataset)
+        index = build_feedback_index(dataset, retrieval_policy)
     except (
         BaselineCaseError,
         BaselineConfigurationError,
@@ -352,6 +370,8 @@ def _run_validate_baselines(arguments: argparse.Namespace) -> int:
         FeedbackCatalogError,
         FeedbackCompilerError,
         FeedbackPolicyError,
+        FeedbackIndexError,
+        RetrievalConfigurationError,
     ) as error:
         print(f"Baseline validation failed: {error}", file=sys.stderr)
         return 1
@@ -368,7 +388,11 @@ def _run_validate_baselines(arguments: argparse.Namespace) -> int:
         f"provider_retry_count={config.provider_retry_count}, "
         f"syntax_repair_attempts={config.syntax_repair_attempts}, "
         f"max_output_tokens={config.max_output_tokens}, "
-        "methods=[frozen,prompt_only], model_contacted=false"
+        f"retrieval_policy={retrieval_policy.policy_id}, "
+        f"retrieval_config_sha256={retrieval_policy.config_sha256}, "
+        f"index_documents={len(index.documents)}, "
+        f"index_sha256={index.index_sha256}, "
+        "methods=[frozen,prompt_only,rag], model_contacted=false"
     )
     return 0
 

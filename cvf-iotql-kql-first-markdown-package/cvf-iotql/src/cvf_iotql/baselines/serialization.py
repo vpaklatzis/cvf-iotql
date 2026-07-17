@@ -15,6 +15,7 @@ from cvf_iotql.baselines.models import (
     BaselineMethod,
     BaselineRunRecord,
     CandidateExecutionResult,
+    NativeEvaluationContext,
     RawGenerationArtifact,
     RawOutputReference,
 )
@@ -28,6 +29,7 @@ from cvf_iotql.models import (
     ModelDescriptor,
     StructuredModelOutput,
 )
+from cvf_iotql.retrieval import RetrievalTrace, retrieval_trace_from_payload
 
 
 class BaselineSerializationError(ValueError):
@@ -36,12 +38,24 @@ class BaselineSerializationError(ValueError):
 
 def raw_artifact_to_payload(artifact: RawGenerationArtifact) -> dict[str, object]:
     """Return a JSON-compatible raw-output artifact payload."""
-    return cast(dict[str, object], _machine_value(artifact))
+    payload = cast(dict[str, object], _machine_value(artifact))
+    if artifact.schema_version == 1:
+        del payload["retrieval"]
+        del payload["native_evaluation"]
+        del payload["dataset_id"]
+        del payload["dataset_version"]
+        del payload["dataset_records_sha256"]
+    return payload
 
 
 def baseline_run_to_payload(record: BaselineRunRecord) -> dict[str, object]:
     """Return a JSON-compatible baseline run payload."""
-    return cast(dict[str, object], _machine_value(record))
+    payload = cast(dict[str, object], _machine_value(record))
+    if record.schema_version == 1:
+        del payload["retrieval"]
+        del payload["native_evaluation"]
+        del payload["dataset_records_sha256"]
+    return payload
 
 
 def raw_artifact_json_bytes(artifact: RawGenerationArtifact) -> bytes:
@@ -57,32 +71,40 @@ def baseline_run_json_bytes(record: BaselineRunRecord) -> bytes:
 def raw_artifact_from_payload(value: object) -> RawGenerationArtifact:
     """Parse one strict raw-output artifact payload."""
     raw = _mapping(value, location="raw_artifact")
+    schema_version = _integer(raw, "schema_version", location="raw_artifact")
+    expected_keys = {
+        "schema_version",
+        "artifact_kind",
+        "recorded_at_utc",
+        "run_id",
+        "method",
+        "case_id",
+        "source_record_id",
+        "source_feedback_episode_id",
+        "split",
+        "protected_group_ids",
+        "generation_policy_id",
+        "generation_policy_version",
+        "generation_config_sha256",
+        "model",
+        "request",
+        "result",
+        "raw_response_sha256",
+    }
+    if schema_version == 2:
+        expected_keys.add("retrieval")
+        expected_keys.add("native_evaluation")
+        expected_keys.update(
+            {"dataset_id", "dataset_version", "dataset_records_sha256"}
+        )
     _keys(
         raw,
-        {
-            "schema_version",
-            "artifact_kind",
-            "recorded_at_utc",
-            "run_id",
-            "method",
-            "case_id",
-            "source_record_id",
-            "source_feedback_episode_id",
-            "split",
-            "protected_group_ids",
-            "generation_policy_id",
-            "generation_policy_version",
-            "generation_config_sha256",
-            "model",
-            "request",
-            "result",
-            "raw_response_sha256",
-        },
+        expected_keys,
         location="raw_artifact",
     )
     try:
         return RawGenerationArtifact(
-            schema_version=_integer(raw, "schema_version", location="raw_artifact"),
+            schema_version=schema_version,
             artifact_kind=_string(raw, "artifact_kind", location="raw_artifact"),
             recorded_at_utc=_string(raw, "recorded_at_utc", location="raw_artifact"),
             run_id=_string(raw, "run_id", location="raw_artifact"),
@@ -112,6 +134,31 @@ def raw_artifact_from_payload(value: object) -> RawGenerationArtifact:
             raw_response_sha256=_string(
                 raw, "raw_response_sha256", location="raw_artifact"
             ),
+            retrieval=(
+                RetrievalTrace.disabled()
+                if schema_version == 1
+                else retrieval_trace_from_payload(raw["retrieval"])
+            ),
+            native_evaluation=(
+                None
+                if schema_version == 1 or raw["native_evaluation"] is None
+                else _native_evaluation(raw["native_evaluation"])
+            ),
+            dataset_id=(
+                None
+                if schema_version == 1
+                else _string(raw, "dataset_id", location="raw_artifact")
+            ),
+            dataset_version=(
+                None
+                if schema_version == 1
+                else _integer(raw, "dataset_version", location="raw_artifact")
+            ),
+            dataset_records_sha256=(
+                None
+                if schema_version == 1
+                else _string(raw, "dataset_records_sha256", location="raw_artifact")
+            ),
         )
     except ValueError as error:
         raise BaselineSerializationError(
@@ -122,46 +169,52 @@ def raw_artifact_from_payload(value: object) -> RawGenerationArtifact:
 def baseline_run_from_payload(value: object) -> BaselineRunRecord:
     """Parse one strict baseline run record payload."""
     raw = _mapping(value, location="baseline_run")
+    schema_version = _integer(raw, "schema_version", location="baseline_run")
+    expected_keys = {
+        "schema_version",
+        "run_id",
+        "method",
+        "case_id",
+        "source_record_id",
+        "source_feedback_episode_id",
+        "dataset_id",
+        "dataset_version",
+        "split",
+        "source_scenario_family",
+        "mutation_code",
+        "protected_group_ids",
+        "generation_policy_id",
+        "generation_policy_version",
+        "generation_config_sha256",
+        "response_schema_id",
+        "generation_seed",
+        "candidate_count",
+        "provider_retry_count",
+        "syntax_repair_attempts",
+        "temperature",
+        "top_p",
+        "do_sample",
+        "max_input_tokens",
+        "max_output_tokens",
+        "thinking_enabled",
+        "execution_timeout_seconds",
+        "selection_policy_id",
+        "selection_order",
+        "model",
+        "attempts",
+    }
+    if schema_version == 2:
+        expected_keys.add("retrieval")
+        expected_keys.add("native_evaluation")
+        expected_keys.add("dataset_records_sha256")
     _keys(
         raw,
-        {
-            "schema_version",
-            "run_id",
-            "method",
-            "case_id",
-            "source_record_id",
-            "source_feedback_episode_id",
-            "dataset_id",
-            "dataset_version",
-            "split",
-            "source_scenario_family",
-            "mutation_code",
-            "protected_group_ids",
-            "generation_policy_id",
-            "generation_policy_version",
-            "generation_config_sha256",
-            "response_schema_id",
-            "generation_seed",
-            "candidate_count",
-            "provider_retry_count",
-            "syntax_repair_attempts",
-            "temperature",
-            "top_p",
-            "do_sample",
-            "max_input_tokens",
-            "max_output_tokens",
-            "thinking_enabled",
-            "execution_timeout_seconds",
-            "selection_policy_id",
-            "selection_order",
-            "model",
-            "attempts",
-        },
+        expected_keys,
         location="baseline_run",
     )
     try:
         return BaselineRunRecord(
-            schema_version=_integer(raw, "schema_version", location="baseline_run"),
+            schema_version=schema_version,
             run_id=_string(raw, "run_id", location="baseline_run"),
             method=BaselineMethod(_string(raw, "method", location="baseline_run")),
             case_id=_string(raw, "case_id", location="baseline_run"),
@@ -224,6 +277,21 @@ def baseline_run_from_payload(value: object) -> BaselineRunRecord:
                     _list(raw["attempts"], location="baseline_run.attempts")
                 )
             ),
+            retrieval=(
+                RetrievalTrace.disabled()
+                if schema_version == 1
+                else retrieval_trace_from_payload(raw["retrieval"])
+            ),
+            native_evaluation=(
+                None
+                if schema_version == 1 or raw["native_evaluation"] is None
+                else _native_evaluation(raw["native_evaluation"])
+            ),
+            dataset_records_sha256=(
+                None
+                if schema_version == 1
+                else _string(raw, "dataset_records_sha256", location="baseline_run")
+            ),
         )
     except ValueError as error:
         raise BaselineSerializationError(f"invalid baseline run: {error}") from error
@@ -279,6 +347,39 @@ def _model(value: object) -> ModelDescriptor:
         tokenizer_revision=_string(raw, "tokenizer_revision", location=location),
         context_window_tokens=_integer(raw, "context_window_tokens", location=location),
         thinking_enabled=_boolean(raw, "thinking_enabled", location=location),
+    )
+
+
+def _native_evaluation(value: object) -> NativeEvaluationContext:
+    location = "native_evaluation"
+    raw = _mapping(value, location=location)
+    _keys(
+        raw,
+        {
+            "evaluator_id",
+            "evaluator_version",
+            "backend_id",
+            "database",
+            "analysis_start_utc",
+            "analysis_end_utc",
+            "causal_time_policy_id",
+            "performance_benchmark",
+            "hidden_labels_available_to_model",
+        },
+        location=location,
+    )
+    return NativeEvaluationContext(
+        evaluator_id=_string(raw, "evaluator_id", location=location),
+        evaluator_version=_integer(raw, "evaluator_version", location=location),
+        backend_id=_string(raw, "backend_id", location=location),
+        database=_string(raw, "database", location=location),
+        analysis_start_utc=_string(raw, "analysis_start_utc", location=location),
+        analysis_end_utc=_string(raw, "analysis_end_utc", location=location),
+        causal_time_policy_id=_string(raw, "causal_time_policy_id", location=location),
+        performance_benchmark=_boolean(raw, "performance_benchmark", location=location),
+        hidden_labels_available_to_model=_boolean(
+            raw, "hidden_labels_available_to_model", location=location
+        ),
     )
 
 

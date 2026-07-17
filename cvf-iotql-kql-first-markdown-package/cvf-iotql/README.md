@@ -2,7 +2,7 @@
 
 **Version:** 0.1
 **Prepared:** 2026-07-17
-**Status:** Issues 006–011 implemented; paired baseline harness ready; experiments not started
+**Status:** Issues 006–012 implemented; three-method baseline harness ready; experiments not started
 
 CVF-IoTQL studies whether a language model can learn from **contextualized analyst verbal feedback** to improve executable KQL queries for IoT and cyber-physical time-series analytics without overgeneralizing thresholds, windows, interpolation choices, exclusions, or device-specific assumptions.
 
@@ -100,8 +100,8 @@ ineligible feedback, and rejected KQL that violates the repository's static
 native-query policy. These records are data artifacts only; no model has been
 trained or evaluated.
 
-Validate the frozen and prompt-only baseline policy and paired public cases
-without loading or contacting a model:
+Validate the frozen, prompt-only, and RAG policies and public cases without
+loading or contacting a model:
 
 ```bash
 make PYTHON=.venv/bin/python validate-baselines
@@ -109,18 +109,37 @@ make PYTHON=.venv/bin/python validate-baselines
 
 `pilot-baseline-generation-v1` freezes one candidate, zero provider retries,
 zero syntax-repair attempts, deterministic non-sampling decoding, a 768-token
-output ceiling, and no reranking for both methods. The validator derives one
-paired case from each of the seven approved SFT seed prompts and reports its
+output ceiling, and no reranking for all three methods. The validator derives
+one case from each of the seven approved SFT seed prompts and reports its
 configuration SHA-256 and protected split counts.
 
-The typed runner accepts an injected backend-neutral provider. Frozen prompts
-omit current feedback; prompt-only prompts include the exact reviewed current
-feedback. Every returned raw response is atomically written and hash-verified
-before strict JSON parsing, KQL extraction, or an optional candidate-executor
-call. Parse, provider, abstention, and execution failures remain explicit in
-machine records. The repository supplies deterministic test doubles only: no
+`pilot-feedback-retrieval-v1` builds a deterministic, hash-bound index from the
+three train-split SFT feedback episodes only. It excludes the current episode,
+ranks positive lexical token-set Jaccard matches, retains at most two, and
+records every retrieved episode ID, rank, and score. Validation and test
+feedback, current feedback, compiler targets, native evidence, expected
+behavior, and hidden labels are absent from the index. The validator reports
+the policy hash, three-document count, and exact index hash.
+
+The typed `run_baseline_suite` entry point accepts one injected backend-neutral
+provider and runs frozen, prompt-only, and RAG with one generation budget and
+one optional native evaluator. Frozen omits feedback; prompt-only includes the
+current reviewed feedback; RAG includes ranked prior train feedback with its
+applicability and preservation scope. Every returned raw response, including
+its retrieval disposition and planned causal evaluator context, is atomically
+written and hash-verified before strict JSON parsing, KQL extraction, or native
+execution. Each method also receives an immutable complete run manifest. Parse,
+provider, abstention, and execution failures remain explicit.
+
+The shared native evaluator applies static validation and explicit UTC
+`analysis_start`/`analysis_end` bounds, propagates the fixed timeout, normalizes
+backend failures, and never returns result rows or hidden labels to the model.
+The repository supplies deterministic provider/backend doubles only: no
 checkpoint was loaded, no model was invoked, no generated KQL was scored, and
 no baseline result is claimed.
+Provider credentials are not part of either committed baseline policy; local
+`.env*` files and `secrets/` are ignored and any future concrete provider must
+load credentials from outside the repository.
 
 The generator reads `configs/scenarios/pilot.toml`, creates all three pilot
 families, and reports actual row counts and SHA-256 hashes. Query-visible
@@ -208,6 +227,7 @@ performance benchmarks or experimental results.
 | `plans/009-feedback-annotation.md` | Living implementation record for issue 009 and its completed human-review gate |
 | `plans/010-feedback-compiler.md` | Living implementation record for issue 010 compilation and leakage controls |
 | `plans/011-frozen-prompt-baselines.md` | Living implementation record for issue 011 paired baseline orchestration |
+| `plans/012-rag-baseline.md` | Living implementation record for issue 012 train-only RAG and shared three-method orchestration |
 | `pyproject.toml` | Python packaging and development-tool configuration |
 | `Makefile` | Development checks and local Kusto lifecycle entry points |
 | `docker-compose.yml` | Loopback-only correctness-test emulator service |
@@ -217,7 +237,8 @@ performance benchmarks or experimental results.
 | `configs/evaluation/pilot.toml` | Frozen causal, point-bin, and interval-matching policy |
 | `configs/feedback/pilot.toml` | Frozen annotation and human release policy |
 | `configs/feedback/compiler-pilot.toml` | Pinned compiler inputs, record types, and protected scenario split |
-| `configs/baselines/pilot.toml` | Frozen paired-baseline candidate, retry, decoding, schema, and timeout policy |
+| `configs/baselines/pilot.toml` | Frozen three-method candidate, retry, decoding, schema, and timeout policy |
+| `configs/baselines/rag-pilot.toml` | Frozen train-only retrieval corpus, scorer, top-k, exclusion, and tie-break policy |
 | `data/annotations/pilot-feedback-review-candidate-v2.json` | Canonical hash-bound seven-episode SOC review candidate; no reviews appended |
 | `data/annotations/pilot-feedback-review-state-v2-r1.json` | Candidate-derived state with one hash-bound SOC analyst review; not release-ready |
 | `data/annotations/pilot-feedback-review-state-v2-r2.json` | Release-ready state with two independent accepting analyst reviews |
@@ -314,11 +335,11 @@ separate hidden labels, local configuration validation, and a correctness-only
 Kusto emulator harness, canonical issue-006 KQL fixtures, controlled mutations,
 validity-first point/interval evaluator, a strict feedback annotation workflow,
 an audited local feedback compiler, a model-provider protocol, strict response
-parser, and record-first frozen/prompt-only orchestration. It still does not
+parser, and record-first frozen/prompt-only/RAG orchestration. It still does not
 contain:
 
 - A concrete model-provider adapter or completed model baseline run.
-- RAG, SFT training, DPO, adapter, or optimizer code.
+- SFT training, DPO, adapter, or optimizer code.
 - Azure Data Explorer credentials or cloud integration.
 - Model checkpoints.
 - API credentials.

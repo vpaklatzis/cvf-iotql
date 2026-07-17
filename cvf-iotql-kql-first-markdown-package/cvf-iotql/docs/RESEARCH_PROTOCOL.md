@@ -85,6 +85,16 @@ Episodes are grouped into scenario families and counterfactual sets.
 
 Use the same base model, tokenizer, context window, output schema, and candidate budget wherever possible.
 
+For the pilot RAG control, D-024 freezes a train-only SFT feedback corpus,
+lowercase token-set Jaccard retrieval, positive-score filtering, top-k two,
+exact current-episode exclusion, and score-descending/episode-ascending
+tie-breaking. Validation and test feedback are query-side holdouts and never
+index documents. Retrieved records expose prior public context/query and
+reviewed feedback scope, not corrected targets, native evidence, hidden labels,
+or final expected outcomes. All three non-training methods reuse D-023's one
+candidate, zero retries/repairs, output ceiling, and no-rerank policy. These
+engineering controls do not constitute a RAG effectiveness result.
+
 ## 5. Training objectives
 
 A practical contextual objective may combine:

@@ -323,3 +323,18 @@ Sample and manually review failures from each category:
 - Incorrect behavior with persuasive explanation.
 
 Reviewers should be blinded to method when practical.
+
+## 18. Non-training baseline records
+
+Frozen, prompt-only, and RAG candidates pass through one native candidate
+evaluator. It records static validity, execution disposition, backend request
+identity or normalized error, explicit UTC causal bounds, and the fixed timeout
+without returning result rows to the model or retriever. Raw provider output
+and the complete retrieval disposition must be immutable before parsing or
+native execution. Parse and execution failures remain in final manifests and
+receive no behavioral credit under the validity policy above.
+
+The RAG index and ranking procedure cannot inspect native outputs, hidden
+interval labels, or final-test metrics. Retrieval similarity scores are
+provenance only and must not be reported as anomaly-detection or performance
+metrics.

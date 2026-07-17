@@ -502,6 +502,21 @@ Split version
 
 ## 15. Leakage audit
 
+Issue 012 represents the RAG corpus as a versioned `FeedbackIndex`. Each
+document contains only its approved episode/hash, source record/fixture
+provenance, train split, public scenario/query context, and the reviewed
+`diagnosis`, `critique`, `apply_when`, `do_not_apply_when`, and
+`desired_changes`. Corrected/rejected outputs, private expected behavior,
+native execution evidence, reviewer identities, hidden anomaly interval IDs,
+and generator internals are not index fields.
+
+Each RAG request records a `RetrievalTrace` with the policy, index, and current
+query hashes; exact excluded current episode; requested top-k; and ordered
+episode IDs, ranks, and deterministic scores. Frozen and prompt-only manifests
+carry an explicit retrieval-disabled disposition. V2 raw artifacts contain the
+same trace before parsing or execution, and final run manifests retain it with
+all attempt outcomes.
+
 Before training or evaluation, check:
 
 - Hidden label columns are absent from query-visible files.
@@ -509,7 +524,8 @@ Before training or evaluation, check:
 - Prompt text does not mention held-out expected outcomes.
 - Near-twin pairs do not cross train and test through shared templates unless explicitly intended.
 - Normalized KQL duplicates do not cross splits.
-- RAG indexes contain training feedback only.
+- RAG indexes contain release-ready training feedback only, exclude the current
+  episode, and contain no validation or test feedback.
 - Generated synthetic variations do not preserve unique test phrases.
 
 ## 16. Data retention and privacy

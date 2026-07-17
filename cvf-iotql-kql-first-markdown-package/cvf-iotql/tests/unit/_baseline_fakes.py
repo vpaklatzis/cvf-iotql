@@ -76,6 +76,50 @@ class ScriptedProvider:
         )
 
 
+@dataclass
+class DeterministicMockProvider:
+    """Queue-free provider mock that returns the same response for every request."""
+
+    response_text: str = VALID_OUTPUT
+    events: list[str] = field(default_factory=list)
+    requests: list[GenerationRequest] = field(default_factory=list)
+    input_tokens: int = 200
+
+    def describe(self) -> ModelDescriptor:
+        self.events.append("describe")
+        return ModelDescriptor(
+            provider_id="deterministic-mock-provider",
+            model_id="synthetic-test-model",
+            model_revision="sha256:test-model-revision",
+            tokenizer_id="synthetic-test-tokenizer",
+            tokenizer_revision="sha256:test-tokenizer-revision",
+            context_window_tokens=8192,
+            thinking_enabled=False,
+        )
+
+    def count_tokens(self, request: GenerationRequest) -> TokenCount:
+        self.events.append("count")
+        self.requests.append(request)
+        return TokenCount(input_tokens=self.input_tokens)
+
+    def generate(self, request: GenerationRequest) -> GenerationResult:
+        self.events.append("generate")
+        return GenerationResult(
+            request_id=request.request_id,
+            provider_request_id=f"mock-{request.request_id}",
+            raw_response_text=self.response_text,
+            final_answer_text=self.response_text,
+            thinking_text=None,
+            input_token_count=self.input_tokens,
+            output_token_count=40,
+            stop_reason="stop",
+            seed=request.seed,
+            candidate_number=request.candidate_number,
+            retry_number=request.retry_number,
+            decoding=request.decoding,
+        )
+
+
 def scripted_outputs(values: Sequence[str]) -> list[str | ModelProviderError]:
     """Help mypy retain the provider's union-typed script list."""
     return list(values)
