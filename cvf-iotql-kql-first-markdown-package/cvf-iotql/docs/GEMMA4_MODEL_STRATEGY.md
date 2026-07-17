@@ -404,6 +404,16 @@ Requirements:
 - Report first-pass JSON parsing and KQL extraction separately.
 - Do not silently retry until a valid envelope appears.
 
+### 13.1 Issue 011 envelope scope
+
+The initial provider-neutral baseline uses the already frozen
+`cvf-iotql-model-output-v1` envelope from `docs/DATA_AND_SCHEMAS.md` and Issue
+010: `revised_query`, `change_summary`, `applicability_rationale`, `abstain`,
+and `abstain_reason`. Diagnosis and applicability/preservation conditions are
+retained in the reviewed input feedback and run provenance for this version.
+The richer envelope above remains a proposed later schema version; providers
+and parsers must not silently accept both shapes under one schema ID.
+
 ## 14. Dataset formats
 
 ### 14.1 SFT records

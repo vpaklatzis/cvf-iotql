@@ -15,6 +15,7 @@ cvf-iotql/
 ├── docker-compose.yml
 ├── configs/
 │   ├── backends/
+│   ├── baselines/
 │   ├── data/
 │   ├── evaluation/
 │   ├── feedback/
@@ -55,9 +56,16 @@ cvf-iotql/
 │   │   ├── quality.py
 │   │   ├── compiler.py
 │   │   └── preferences.py
+│   ├── baselines/
+│   │   ├── config.py
+│   │   ├── cases.py
+│   │   ├── prompts.py
+│   │   ├── artifacts.py
+│   │   ├── runner.py
+│   │   └── serialization.py
 │   ├── models/
-│   │   ├── interface.py
-│   │   ├── prompting.py
+│   │   ├── provider.py
+│   │   ├── parsing.py
 │   │   ├── retrieval.py
 │   │   └── adaptation.py
 │   └── evaluation/
@@ -400,9 +408,41 @@ Record:
 
 ## 14. Model-provider boundary
 
-Model code must not be embedded in the evaluator. Define a provider-neutral interface that accepts a structured request and returns the raw output plus usage metadata.
+Model code must not be embedded in the evaluator. Issue 011 implements a
+provider-neutral interface with `generate`, `count_tokens`, and `describe`.
+Requests retain exact messages, response schema, seed, candidate/retry
+ordinals, and decoding settings. Results retain raw and final response text,
+optional thinking text, token counts, stop reason, candidate/retry/seed/decoding
+identity, and optional invocation provenance. The provider has no KQL
+validation or execution method.
 
-Store model output before parsing or execution to preserve an audit trail.
+Issue 011 derives one paired baseline case from each release-ready SFT seed
+prompt. The adapter retains public episode, split, scenario, mutation, and
+protected-group identities plus the compiler-approved model-visible prompt. It
+deliberately discards chosen/rejected targets, opaque native evidence, and
+private expected behavior.
+
+Frozen and prompt-only run through the same interface and
+`pilot-baseline-generation-v1` policy. Frozen omits current feedback;
+prompt-only includes the exact reviewed `diagnosis`, `critique`, `apply_when`,
+`do_not_apply_when`, and `desired_changes`. The policy fixes one candidate,
+zero provider retries, zero syntax-repair attempts, deterministic non-sampling
+decoding, 768 maximum output tokens, thinking disabled, and sole-candidate
+no-rerank selection. D-023 records the generation-attempt and selection
+amendment before any model output or final-test inspection.
+
+The enforced order is provider return, atomic raw artifact write and hash
+verification, strict first-pass JSON parsing/KQL extraction, then optional
+candidate execution. Recorder failure stops before parsing or execution.
+Malformed responses, provider errors, abstentions, and execution errors remain
+distinct machine-readable states. Hidden-label evaluation stays downstream and
+private.
+
+The local `validate-baselines` command verifies the configuration hash and
+seven paired cases without contacting a model. Unit tests use deterministic
+provider/executor doubles. A concrete Gemma/provider adapter, checkpoint
+preflight, actual model invocation, execution-backed baseline result, RAG, and
+parameter adaptation remain separate issues.
 
 ## 15. Adaptation boundary
 
@@ -429,6 +469,9 @@ typecheck
 test
 test-integration
 validate-data
+validate-feedback
+compile-feedback
+validate-baselines
 kusto-up
 kusto-down
 smoke-kusto

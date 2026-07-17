@@ -2,7 +2,7 @@
 
 **Version:** 0.1
 **Prepared:** 2026-07-17
-**Status:** Issues 006–010 implemented; reviewed feedback compiled; experiments not started
+**Status:** Issues 006–011 implemented; paired baseline harness ready; experiments not started
 
 CVF-IoTQL studies whether a language model can learn from **contextualized analyst verbal feedback** to improve executable KQL queries for IoT and cyber-physical time-series analytics without overgeneralizing thresholds, windows, interpolation choices, exclusions, or device-specific assumptions.
 
@@ -100,6 +100,28 @@ ineligible feedback, and rejected KQL that violates the repository's static
 native-query policy. These records are data artifacts only; no model has been
 trained or evaluated.
 
+Validate the frozen and prompt-only baseline policy and paired public cases
+without loading or contacting a model:
+
+```bash
+make PYTHON=.venv/bin/python validate-baselines
+```
+
+`pilot-baseline-generation-v1` freezes one candidate, zero provider retries,
+zero syntax-repair attempts, deterministic non-sampling decoding, a 768-token
+output ceiling, and no reranking for both methods. The validator derives one
+paired case from each of the seven approved SFT seed prompts and reports its
+configuration SHA-256 and protected split counts.
+
+The typed runner accepts an injected backend-neutral provider. Frozen prompts
+omit current feedback; prompt-only prompts include the exact reviewed current
+feedback. Every returned raw response is atomically written and hash-verified
+before strict JSON parsing, KQL extraction, or an optional candidate-executor
+call. Parse, provider, abstention, and execution failures remain explicit in
+machine records. The repository supplies deterministic test doubles only: no
+checkpoint was loaded, no model was invoked, no generated KQL was scored, and
+no baseline result is claimed.
+
 The generator reads `configs/scenarios/pilot.toml`, creates all three pilot
 families, and reports actual row counts and SHA-256 hashes. Query-visible
 telemetry, device context, state schedules, and a directly ingestible Kusto
@@ -185,6 +207,7 @@ performance benchmarks or experimental results.
 | `plans/008-interval-evaluator.md` | Living implementation record for issue 008 |
 | `plans/009-feedback-annotation.md` | Living implementation record for issue 009 and its completed human-review gate |
 | `plans/010-feedback-compiler.md` | Living implementation record for issue 010 compilation and leakage controls |
+| `plans/011-frozen-prompt-baselines.md` | Living implementation record for issue 011 paired baseline orchestration |
 | `pyproject.toml` | Python packaging and development-tool configuration |
 | `Makefile` | Development checks and local Kusto lifecycle entry points |
 | `docker-compose.yml` | Loopback-only correctness-test emulator service |
@@ -194,6 +217,7 @@ performance benchmarks or experimental results.
 | `configs/evaluation/pilot.toml` | Frozen causal, point-bin, and interval-matching policy |
 | `configs/feedback/pilot.toml` | Frozen annotation and human release policy |
 | `configs/feedback/compiler-pilot.toml` | Pinned compiler inputs, record types, and protected scenario split |
+| `configs/baselines/pilot.toml` | Frozen paired-baseline candidate, retry, decoding, schema, and timeout policy |
 | `data/annotations/pilot-feedback-review-candidate-v2.json` | Canonical hash-bound seven-episode SOC review candidate; no reviews appended |
 | `data/annotations/pilot-feedback-review-state-v2-r1.json` | Candidate-derived state with one hash-bound SOC analyst review; not release-ready |
 | `data/annotations/pilot-feedback-review-state-v2-r2.json` | Release-ready state with two independent accepting analyst reviews |
@@ -289,9 +313,12 @@ models, a deterministic three-family synthetic scenario oracle, physically
 separate hidden labels, local configuration validation, and a correctness-only
 Kusto emulator harness, canonical issue-006 KQL fixtures, controlled mutations,
 validity-first point/interval evaluator, a strict feedback annotation workflow,
-and an audited local feedback compiler. It still does not contain:
+an audited local feedback compiler, a model-provider protocol, strict response
+parser, and record-first frozen/prompt-only orchestration. It still does not
+contain:
 
-- RAG, SFT, DPO, model-provider, adapter, or training code.
+- A concrete model-provider adapter or completed model baseline run.
+- RAG, SFT training, DPO, adapter, or optimizer code.
 - Azure Data Explorer credentials or cloud integration.
 - Model checkpoints.
 - API credentials.

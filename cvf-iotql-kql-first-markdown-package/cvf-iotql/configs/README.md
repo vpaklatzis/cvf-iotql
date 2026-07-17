@@ -9,7 +9,13 @@ seed for the deterministic synthetic pilot generator.
 semantics. `feedback/pilot.toml` freezes annotation confidence, human
 authorship, independent review, preservation-case, abstention, and adjudication
 gates.
+`feedback/compiler-pilot.toml` pins the reviewed compiler inputs and protected
+scenario-family split. `baselines/pilot.toml` freezes the Issue 011 paired
+frozen/prompt-only generation budget, response schema, no-repair policy, and
+single-candidate selection rule. It contains no provider endpoint, credential,
+or model checkpoint location.
 
 The remaining subdirectories reserve configuration boundaries described in
-`docs/ENGINEERING_PLAN.md`. They intentionally contain no model or training
-configuration yet; the owning backlog issues will define those schemas.
+`docs/ENGINEERING_PLAN.md`. They intentionally contain no concrete model
+provider or training configuration yet; the owning backlog issues will define
+those schemas.

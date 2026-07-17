@@ -547,6 +547,69 @@ training issue requires mutation-family coverage unavailable in the train
 partition, or when new scenario families are added. Do not silently rebalance
 the current version.
 
+## D-023 — Freeze the pilot baseline generation budget and raw-first ordering
+
+**Status:** Accepted
+**Date:** 2026-07-17
+
+**Context:** Issue 011 introduces frozen and prompt-only controls. The research
+protocol requires equal candidate budgets and requires the number of generation
+attempts and candidate-selection procedure to be frozen before final
+evaluation. Silent retries or selecting a favorable output could conceal
+malformed first responses and make the two controls incomparable.
+
+**Decision:** Adopt `pilot-baseline-generation-v1` with one candidate, zero
+provider retries, zero syntax-repair attempts, deterministic non-sampling
+decoding (`temperature=0.0`, `top_p=1.0`), a maximum of 768 output tokens, a
+maximum input ceiling of 4096 tokens, thinking disabled, and a 30-second future
+candidate-execution timeout. The sole candidate is retained without reranking
+under `single-candidate-no-rerank-v1`. The resolved committed policy SHA-256 is
+`ba8af297d88cedf7ac89df07b837212ced7b04f1b69b01737f6b6b743f9f644e`.
+Frozen and prompt-only use the same
+provider/model/tokenizer revisions, context ceiling, response schema, seed,
+decoding controls, candidate count, retry policy, and output ceiling; they
+differ only by the presence of the current reviewed feedback.
+
+Every provider response must be atomically recorded and hash-verified before
+first-pass JSON parsing, KQL extraction, static validation, or native
+execution. A malformed response is a visible parse failure and does not invoke
+a syntax-repair or provider-retry loop. Provider invocation failures have no
+model output to parse but remain explicit attempt records.
+
+This is the required protocol amendment for generation-attempt count and
+candidate selection. No model output, validation behavior, or final-test
+result had been inspected when the policy was selected.
+
+**Rationale:** A single unreranked candidate is the smallest non-discretionary
+pilot control. Zero repair and retry attempts make first-pass structured-output
+reliability observable and avoid method-dependent replacement. A canonical
+configuration hash and complete attempt records make any later budget change
+auditable.
+
+**Alternatives considered:**
+
+- Best-of-N with execution reranking — deferred because candidate selection is
+  a separate experimental condition and would require validation-only
+  selection evidence.
+- Retry malformed JSON until valid — rejected because it hides first-pass
+  parser reliability and contradicts the no-silent-retry rule.
+- Provider-specific generation settings — rejected because they would prevent
+  one backend-neutral comparison contract.
+
+**Consequences:** The Issue 011 implementation provides orchestration and local
+deterministic tests but does not claim a model baseline result. A concrete
+provider still must pin immutable model and tokenizer revisions before an
+experiment. Any increase in candidate or repair attempts, change to selection,
+or change to a main model comparison requires a new versioned policy and the
+applicable protocol amendment, including whether model or final-test results
+were already inspected.
+
+**Validation or revisit trigger:** Revisit before the first preregistered model
+evaluation if provider preflight shows that the fixed context or output ceiling
+cannot represent the schema-valid response, or if a separately scoped
+execution-reranked method is implemented. Do not revise this policy in response
+to observed final-test performance.
+
 ## ADR template
 
 ```markdown

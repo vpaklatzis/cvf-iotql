@@ -28,6 +28,13 @@ from cvf_iotql.backends.kql.smoke import (
     run_managed_smoke,
     wait_until_healthy,
 )
+from cvf_iotql.baselines import (
+    DEFAULT_BASELINE_CONFIG,
+    BaselineCaseError,
+    BaselineConfigurationError,
+    build_baseline_cases,
+    load_baseline_config,
+)
 from cvf_iotql.compiler import (
     DEFAULT_COMPILED_ROOT,
     DEFAULT_COMPILER_CONFIG,
@@ -147,6 +154,23 @@ def build_parser() -> argparse.ArgumentParser:
         default=DEFAULT_COMPILER_CONFIG,
         help=f"compiler configuration path (default: {DEFAULT_COMPILER_CONFIG})",
     )
+
+    validate_baselines = commands.add_parser(
+        "validate-baselines",
+        help="validate paired baseline cases and fixed budgets without a model",
+    )
+    validate_baselines.add_argument(
+        "--config",
+        type=Path,
+        default=DEFAULT_BASELINE_CONFIG,
+        help=f"baseline configuration path (default: {DEFAULT_BASELINE_CONFIG})",
+    )
+    validate_baselines.add_argument(
+        "--compiler-config",
+        type=Path,
+        default=DEFAULT_COMPILER_CONFIG,
+        help=f"compiler configuration path (default: {DEFAULT_COMPILER_CONFIG})",
+    )
     compile_feedback.add_argument(
         "--output-root",
         type=Path,
@@ -214,6 +238,9 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if command == "compile-feedback":
         return _run_compile_feedback(arguments)
+
+    if command == "validate-baselines":
+        return _run_validate_baselines(arguments)
 
     if command == "kusto":
         return _run_kusto_command(arguments)
@@ -306,6 +333,43 @@ def _run_compile_feedback(arguments: argparse.Namespace) -> int:
     )
     print(f"Records: {artifacts.records_path} (sha256={artifacts.records_sha256})")
     print(f"Manifest: {artifacts.manifest_path}")
+    return 0
+
+
+def _run_validate_baselines(arguments: argparse.Namespace) -> int:
+    config_path = cast(Path, arguments.config)
+    compiler_config_path = cast(Path, arguments.compiler_config)
+    try:
+        config = load_baseline_config(config_path)
+        compiler_config = load_compiler_config(compiler_config_path)
+        dataset = compile_feedback_dataset(compiler_config)
+        cases = build_baseline_cases(dataset)
+    except (
+        BaselineCaseError,
+        BaselineConfigurationError,
+        CompilerAuditError,
+        CompilerConfigurationError,
+        FeedbackCatalogError,
+        FeedbackCompilerError,
+        FeedbackPolicyError,
+    ) as error:
+        print(f"Baseline validation failed: {error}", file=sys.stderr)
+        return 1
+
+    splits = Counter(case.split.value for case in cases)
+    rendered_splits = ",".join(
+        f"{split}={count}" for split, count in sorted(splits.items())
+    )
+    print(
+        f"Baseline policy {config.policy_id} valid: "
+        f"config_sha256={config.config_sha256}, "
+        f"cases={len(cases)}, splits=[{rendered_splits}], "
+        f"candidate_count={config.candidate_count}, "
+        f"provider_retry_count={config.provider_retry_count}, "
+        f"syntax_repair_attempts={config.syntax_repair_attempts}, "
+        f"max_output_tokens={config.max_output_tokens}, "
+        "methods=[frozen,prompt_only], model_contacted=false"
+    )
     return 0
 
 

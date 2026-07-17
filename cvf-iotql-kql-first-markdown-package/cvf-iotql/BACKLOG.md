@@ -302,6 +302,17 @@ Acceptance criteria:
 - All outputs are recorded before execution.
 - Retry and candidate counts are fixed in configuration.
 
+Implementation record: `plans/011-frozen-prompt-baselines.md`. The repository
+now exposes a backend-neutral provider protocol, strict five-field JSON parser,
+paired frozen/prompt-only prompt construction from the seven release-ready SFT
+seed prompts, immutable raw-output recording, normalized attempt/run records,
+and an injected candidate-execution boundary. `pilot-baseline-generation-v1`
+freezes one candidate, zero provider retries, zero syntax-repair attempts, and
+single-candidate no-rerank selection for both methods. Unit tests use a
+deterministic local provider double and prove raw persistence precedes parsing
+and execution. No concrete model adapter, model invocation, Kusto baseline
+run, behavioral score, RAG, or training code is included.
+
 ### 012 — RAG baseline
 
 **Priority:** P1  

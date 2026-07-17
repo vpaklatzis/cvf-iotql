@@ -1,0 +1,17 @@
+schema_version = 1
+policy_id = "pilot-baseline-generation-v1"
+policy_version = 1
+response_schema_id = "cvf-iotql-model-output-v1"
+generation_seed = 11001
+candidate_count = 1
+provider_retry_count = 0
+syntax_repair_attempts = 0
+temperature = 0.0
+top_p = 1.0
+do_sample = false
+max_input_tokens = 4096
+max_output_tokens = 768
+thinking_enabled = false
+execution_timeout_seconds = 30.0
+selection_policy_id = "single-candidate-no-rerank-v1"
+selection_order = ["sole_candidate"]

@@ -318,6 +318,19 @@ A validity-first selector may use:
 
 Never use final test labels to select among candidates.
 
+### Frozen Issue 011 pilot generation policy
+
+Before any model output or final-test inspection, D-023 freezes
+`pilot-baseline-generation-v1` for the frozen and prompt-only engineering
+controls: one candidate, zero provider retries, zero syntax-repair attempts,
+deterministic non-sampling decoding, 768 maximum output tokens, thinking
+disabled, and sole-candidate/no-rerank selection. Both methods share the exact
+policy hash, provider/model/tokenizer revisions, response schema, context
+ceiling, seed, and execution timeout. Every provider response is recorded
+before first-pass parsing or execution. Changing the number of attempts or the
+selection procedure requires a new protocol amendment that states whether
+model or final-test results were inspected.
+
 ## 15. Preregistration checklist
 
 Before final test execution, freeze and hash:

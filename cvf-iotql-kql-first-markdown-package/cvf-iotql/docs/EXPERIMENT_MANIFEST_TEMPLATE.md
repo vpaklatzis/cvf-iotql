@@ -90,9 +90,12 @@ temperature:
 top_p:
 max_output_tokens:
 candidate_count:
+provider_retry_count:
 syntax_repair_attempts:
 execution_timeout_seconds:
 structured_output_schema_version:
+raw_output_recorded_before_parse: true
+raw_output_recorded_before_execution: true
 ```
 
 ## Candidate selection

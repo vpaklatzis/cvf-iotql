@@ -300,7 +300,7 @@ A model prompt should contain only the information needed for the task:
   "execution_summary": {},
   "analyst_feedback": {},
   "output_contract": {
-    "revised_query": "string",
+    "revised_query": "string|null",
     "change_summary": ["string"],
     "applicability_rationale": "string",
     "abstain": "boolean",
@@ -327,6 +327,48 @@ Do not supply hidden labels, generator internals, or final-test expected results
 ```
 
 The query is evaluated independently from the rationale.
+
+Issue 011 freezes this exact five-field envelope as
+`cvf-iotql-model-output-v1`. The parser accepts one JSON object only: no
+Markdown fences, prose wrapper, missing/extra fields, type coercion, or syntax
+repair. A non-abstaining response requires a non-empty query and a null
+`abstain_reason`; an abstention requires a null query and non-empty reason.
+The extracted KQL receives its own SHA-256 and remains separate from the
+rationale.
+
+### Baseline raw-output artifact
+
+Every successful provider return is written before parsing or execution as a
+schema-v1 `raw_model_output` artifact. The machine record contains:
+
+- run, method, public case, source episode, split, and protected-group IDs;
+- generation policy ID/version/hash;
+- immutable provider/model/tokenizer descriptor and context limit;
+- exact system/user messages, response-schema ID, seed, candidate/retry
+  ordinals, and decoding settings;
+- exact raw response, provider final-answer text, optional thinking text,
+  token counts, stop reason, optional invocation provenance, and raw-response
+  SHA-256.
+
+The local recorder atomically writes canonical JSON, reloads it through the
+strict schema, verifies the raw-response hash, and refuses inconsistent
+overwrites. A recorder failure prevents parsing and execution.
+
+### Baseline attempt and run record
+
+Each attempt records one of `preflight_error`, `provider_error`, `parse_error`,
+`abstained`, `parsed_not_executed`, `executed`, or `execution_error`. Parse and
+execution failures retain the raw artifact reference; provider failures with
+no response retain normalized error and retry disposition. Run records bind
+the same source episode/split/protected groups to the complete fixed budget,
+provider descriptor, and contiguous candidate/retry attempts. They do not
+contain hidden labels, query result rows, or behavioral credit.
+
+The frozen prompt omits `analyst_feedback`; the prompt-only condition includes
+the exact reviewed current-feedback object. All other case content and
+generation controls are shared. Chosen/rejected compiler targets, native
+evidence payloads, hidden interval IDs, and final-test expected outcomes are
+never copied into either provider request.
 
 ## 9. Feedback compiler outputs
 

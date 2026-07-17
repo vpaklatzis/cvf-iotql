@@ -212,6 +212,10 @@ Done when
 
 ## 7. Baseline implementation prompt
 
+This combined prompt spans issues 011 and 012. Issue 011 implements only the
+frozen and current-feedback prompt-only controls; feedback indexing and RAG
+remain issue 012.
+
 ```text
 Goal
 
