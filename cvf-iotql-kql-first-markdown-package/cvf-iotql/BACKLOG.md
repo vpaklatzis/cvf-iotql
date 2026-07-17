@@ -385,6 +385,14 @@ only: the train partition has three records from one scenario family, no full
 SFT or preference training was run, and no model-quality improvement or
 performance benchmark is claimed.
 
+Gate-closure follow-up: `plans/013-sft-gate-closure.md` and D-027 freeze one
+post-observation, method-equal strict-JSON clarification and one train-family
+native development gate before Issue 014 preference training. The parser,
+expected outputs, candidate count, retries, repair count, and selection policy
+remain unchanged. The primary 12B adapter is not frozen for Issue 014 until a
+new raw-first candidate passes strict parsing, causal native execution, and the
+precommitted intended, normal, and malicious-preservation rate cases.
+
 ### 014 — Standard preference adapter
 
 **Priority:** P1  

@@ -19,6 +19,11 @@ from cvf_iotql.compiler import (
     compile_feedback_dataset,
     load_compiler_config,
 )
+from cvf_iotql.models import (
+    MODEL_OUTPUT_CONFORMANCE_POLICY_ID,
+    MODEL_SYSTEM_MESSAGE,
+    model_system_message_sha256,
+)
 
 
 def _cases() -> tuple[BaselineCase, ...]:
@@ -93,6 +98,31 @@ def test_paired_requests_share_schema_seed_decoding_and_output_budget() -> None:
     assert frozen.retry_number == prompt_only.retry_number == 0
     assert frozen.messages[0] == prompt_only.messages[0]
     assert frozen.messages[1] != prompt_only.messages[1]
+
+
+def test_all_methods_share_frozen_unwrapped_json_instruction() -> None:
+    case = _cases()[0]
+    config = load_baseline_config()
+    requests = tuple(
+        build_generation_request(
+            run_id="run-output-policy",
+            method=method,
+            case=case,
+            candidate_number=0,
+            retry_number=0,
+            config=config,
+        )
+        for method in (BaselineMethod.FROZEN, BaselineMethod.PROMPT_ONLY)
+    )
+
+    assert MODEL_OUTPUT_CONFORMANCE_POLICY_ID == "strict-json-object-no-markdown-v2"
+    assert len(model_system_message_sha256()) == 64
+    assert all(
+        request.messages[0].content == MODEL_SYSTEM_MESSAGE for request in requests
+    )
+    assert "first output character must be {" in MODEL_SYSTEM_MESSAGE
+    assert "last output character must be }" in MODEL_SYSTEM_MESSAGE
+    assert "Do not use Markdown, code fences" in MODEL_SYSTEM_MESSAGE
 
 
 def test_case_builder_fails_closed_on_cross_split_seed_contamination() -> None:

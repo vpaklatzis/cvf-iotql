@@ -80,6 +80,10 @@ def build_sft_dataset(
     training_hash = hashlib.sha256(
         _canonical_json_bytes([conversation_payload(item) for item in conversations])
     ).hexdigest()
+    if training_hash != config.expected_training_dataset_sha256:
+        raise SFTDatasetError(
+            "projected SFT dataset hash differs from the frozen training profile"
+        )
     return SFTDataset(
         dataset_id=manifest.dataset_id,
         dataset_version=manifest.dataset_version,

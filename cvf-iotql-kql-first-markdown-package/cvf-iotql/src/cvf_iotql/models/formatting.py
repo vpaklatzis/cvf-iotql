@@ -2,13 +2,24 @@
 
 from __future__ import annotations
 
+import hashlib
+from typing import Final
+
 from cvf_iotql.compiler import ModelPrompt, PromptFeedback
 
+MODEL_OUTPUT_CONFORMANCE_POLICY_ID: Final = "strict-json-object-no-markdown-v2"
 MODEL_SYSTEM_MESSAGE = (
-    "Refine defensive KQL over synthetic IoT telemetry. Return only one JSON "
-    "object matching the supplied output contract. Keep explanations concise "
-    "and do not provide hidden chain-of-thought."
+    "Refine defensive KQL over synthetic IoT telemetry. Return exactly one JSON "
+    "object matching the supplied output contract. The first output character "
+    "must be { and the last output character must be }. Do not use Markdown, "
+    "code fences, or text before or after the JSON object. Keep explanations "
+    "concise and do not provide hidden chain-of-thought."
 )
+
+
+def model_system_message_sha256() -> str:
+    """Return the frozen identity of the method-equal system instruction."""
+    return hashlib.sha256(MODEL_SYSTEM_MESSAGE.encode("utf-8")).hexdigest()
 
 
 def model_prompt_payload(

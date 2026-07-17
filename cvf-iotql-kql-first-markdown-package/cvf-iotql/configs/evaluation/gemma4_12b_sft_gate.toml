@@ -1,0 +1,41 @@
+schema_version = 1
+gate_id = "gemma4-12b-sft-development-gate-v1"
+gate_version = 1
+training_config_path = "configs/training/gemma4_12b_sft.toml"
+expected_training_config_sha256 = "99e7da4b4315dcc87a8f89e061bb3c2b27b195decf989cda39b5a3d434a2e065"
+expected_model_id = "google/gemma-4-12B-it"
+expected_model_revision = "12ace6d648d72bd41519e140f1185f34d38c7e3d"
+expected_model_config_sha256 = "260b61d5975da06f6bc261795331a448473fcd2954e943c60bf28e1c6e3e74ad"
+expected_training_seed = 13001
+expected_source_records_sha256 = "e6c39ca8ecd3f2a5d05c1ec046efe3bfb35c4350e935fc9ef461d51056951b79"
+expected_training_dataset_sha256 = "44e6807350098cf0c04104e5b0e64fca1cd483929e3a946cbc0e218fa50bd6f8"
+source_record_id = "compiled-sft-1691572ce255a2b90244"
+source_feedback_episode_id = "feedback-qd-02-correction-draft-v2"
+source_scenario_family = "device_rate_fleet_aggregation"
+mutation_code = "QD-02"
+output_conformance_policy_id = "strict-json-object-no-markdown-v2"
+system_message_sha256 = "40541311b2631f89a8dcefec67d52289579e2eb6195015f5c8965ce6656b1576"
+baseline_policy_path = "configs/baselines/pilot.toml"
+expected_baseline_policy_sha256 = "ba8af297d88cedf7ac89df07b837212ced7b04f1b69b01737f6b6b743f9f644e"
+candidate_count = 1
+provider_retry_count = 0
+syntax_repair_attempts = 0
+selection_policy_id = "single-candidate-no-rerank-v1"
+generator_config_path = "configs/scenarios/pilot.toml"
+expected_generator_config_sha256 = "2b5ee96a6838ade56d8a867f14ce19e08170bf309e1199e484eed14a2c8d9455"
+expected_dataset_id = "dataset-2b5ee96a6838ade5"
+expectations_path = "tests/fixtures/evaluation/issue-006-pilot-v1.json"
+expected_expectations_file_sha256 = "a23f9aa3b7fbdcd92fba5e1c0f2b6cf0129ca49b6bd7fc69fad06d4e35fc5552"
+evaluation_policy_path = "configs/evaluation/pilot.toml"
+expected_evaluation_policy_sha256 = "ca798f2ef5c63e852c95dff438c5a63bf96f366cf3ed9cfe935e52b4cdc35970"
+canonical_reference_fixture_id = "kql-device-rate-good-v1"
+canonical_reference_query_sha256 = "3e12d73ea9d092337688367e70471b0db7b2a117d8dcf794572552cd35a67ec2"
+analysis_start = "2026-01-14T10:00:00Z"
+analysis_end = "2026-01-14T10:30:00Z"
+behavior_case_ids = [
+    "case-rate-intended-v1",
+    "case-rate-normal-device-v1",
+    "case-rate-preservation-device-v1",
+]
+final_test_records_allowed = false
+hidden_labels_available_to_model = false

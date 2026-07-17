@@ -791,6 +791,80 @@ separately pinned PEFT release natively registers the exact 12B model type and
 produces the same inspected language-only scope. Reject rather than adapt if
 the registry expression, model type, or trainable names change.
 
+## D-027 — Clarify strict JSON output and freeze the 12B SFT development gate
+
+**Status:** Accepted
+**Date:** 2026-07-17
+
+**Context:** Issue 013 completed deterministic E4B and primary 12B QLoRA
+smokes. The E4B reload emitted one strict JSON object, while the 12B reload
+emitted semantically plausible JSON wrapped in a Markdown fence. The strict
+parser correctly rejected it and no native execution occurred. The earlier
+native E4B check used `2026-01-14T10:00:00Z` through `10:02:00Z`, before the
+frozen device-rate anomaly at `10:08:00Z` through `10:14:00Z`, so it proved
+executability but not hidden-interval behavior. These development outputs have
+been inspected. No final-test model output or final-test metric has been
+inspected.
+
+**Decision:** Version the shared model instruction as
+`strict-json-object-no-markdown-v2` and state that the first output character
+must be `{`, the last must be `}`, and Markdown, code fences, prefixes, and
+suffixes are prohibited. Apply the exact instruction to every frozen,
+prompt-only, RAG, SFT, and later preference request. Keep D-023 unchanged at
+one candidate, zero provider retries, zero syntax-repair attempts,
+deterministic decoding, 768 maximum output tokens, and no reranking. Keep the
+strict parser unchanged and do not strip or coerce fences.
+
+Permit exactly one post-amendment 12B development candidate under this
+decision. Because the system message changes the SFT dataset identity, retrain
+the deterministic ten-step smoke and bind the new adapter to that identity. If
+the sole candidate remains malformed, preserve the failure and require a new
+reviewed decision before grammar-constrained decoding, token bans, stopping
+criteria, another prompt revision, or another candidate.
+
+Freeze `gemma4-12b-sft-development-gate-v1` to the D-022 train QD-02 source
+record `compiled-sft-1691572ce255a2b90244`, synthetic dataset
+`dataset-2b5ee96a6838ade5`, the existing Issue 006 rate oracle and three rate
+behavior cases, `pilot-evaluation-v1`, causal window
+`[2026-01-14T10:00:00Z, 2026-01-14T10:30:00Z)`, and the required post-cutoff
+perturbation audit. Use canonical `kql-device-rate-good-v1` only to bind the
+known oracle and causal control; score the generated query by behavior, not
+text equality. Hidden labels enter only the model-free evaluator after raw
+output persistence and are never ingested into Kusto or exposed to the model.
+
+**Rationale:** Output-envelope validity is a protocol requirement shared by
+all methods. Clarifying it uniformly fixes no behavioral answer and gives no
+method an extra attempt. Reusing the already committed synthetic oracle avoids
+creating expected results after seeing model output. The full anomaly window
+allows the evaluator to distinguish intended detection, normal behavior, and
+malicious preservation, which the earlier empty window could not do.
+
+**Alternatives considered:**
+
+- Strip Markdown fences in the parser — rejected because it would convert an
+  observed generation failure into success after the fact and hide reliability.
+- Ban backtick tokens or add grammar-constrained decoding immediately —
+  deferred because it changes generation mechanics more materially than an
+  equal output-contract clarification and should not be selected without first
+  observing the preregistered instruction-only attempt.
+- Train repeatedly until one candidate passes — rejected as unbounded
+  development selection.
+- Use validation or final-test scenario labels — rejected as split leakage.
+- Require exact equality with the known-good KQL — rejected because native
+  behavior, not textual imitation, is the gate.
+
+**Consequences:** D-023's attempt and selection budgets remain unchanged, but
+the shared prompt and projected SFT dataset receive new hashes. Old Issue 013
+adapters remain valid historical smoke artifacts but cannot be the frozen
+Issue 014 starting adapter. Passing this gate authorizes only an engineering
+starting checkpoint; it does not establish generalization or improvement.
+
+**Validation or revisit trigger:** Revisit only if the sole v2 candidate fails
+strict parsing, the native gate cannot reproduce the committed oracle, the
+causal perturbation audit fails, or the generated query fails intended,
+normal, or preservation behavior. Any further output-control change must state
+the inspected development evidence and whether final-test results were seen.
+
 ## ADR template
 
 ```markdown

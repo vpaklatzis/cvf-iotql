@@ -23,8 +23,10 @@ def test_committed_sft_profiles_resolve_same_train_only_dataset() -> None:
     assert first == second
     assert len(first.conversations) == 3
     assert first.training_dataset_sha256 == (
-        "3f36aa577f4308a6fcd466b5c0f66f178323138306e3947070832d3f4999c320"
+        "44e6807350098cf0c04104e5b0e64fca1cd483929e3a946cbc0e218fa50bd6f8"
     )
+    assert e4b.expected_training_dataset_sha256 == first.training_dataset_sha256
+    assert primary.expected_training_dataset_sha256 == first.training_dataset_sha256
     assert tuple(item.record_id for item in first.conversations) == tuple(
         sorted(item.record_id for item in first.conversations)
     )

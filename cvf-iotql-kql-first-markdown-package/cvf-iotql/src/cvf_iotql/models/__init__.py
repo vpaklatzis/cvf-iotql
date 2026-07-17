@@ -1,5 +1,10 @@
 """Backend-neutral model-provider and structured-output contracts."""
 
+from cvf_iotql.models.formatting import (
+    MODEL_OUTPUT_CONFORMANCE_POLICY_ID,
+    MODEL_SYSTEM_MESSAGE,
+    model_system_message_sha256,
+)
 from cvf_iotql.models.gemma4 import (
     DEFAULT_GEMMA4_12B_CONFIG,
     DEFAULT_GEMMA4_E4B_CONFIG,
@@ -49,6 +54,8 @@ __all__ = [
     "GEMMA4_12B_REVISION",
     "GEMMA4_E4B_ID",
     "GEMMA4_E4B_REVISION",
+    "MODEL_OUTPUT_CONFORMANCE_POLICY_ID",
+    "MODEL_SYSTEM_MESSAGE",
     "ChatMessage",
     "ChatRole",
     "DecodingConfig",
@@ -72,6 +79,7 @@ __all__ = [
     "chat_template_sha256",
     "load_gemma4_components",
     "load_gemma4_model_config",
+    "model_system_message_sha256",
     "official_chat_template",
     "parse_gemma4_model_config",
     "parse_structured_output",

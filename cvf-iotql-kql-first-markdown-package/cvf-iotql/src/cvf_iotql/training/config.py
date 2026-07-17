@@ -64,6 +64,7 @@ class SFTTrainingConfig:
     expected_dataset_id: str
     expected_dataset_version: int
     expected_records_sha256: str
+    expected_training_dataset_sha256: str
     allowed_split: DatasetSplit
     allowed_record_type: CompiledRecordType
     expected_record_count: int
@@ -97,6 +98,7 @@ class SFTTrainingConfig:
         for field_name in (
             "expected_compiler_config_sha256",
             "expected_records_sha256",
+            "expected_training_dataset_sha256",
             "config_sha256",
         ):
             _require_digest(getattr(self, field_name), field_name=field_name)
@@ -152,6 +154,7 @@ _ROOT_KEYS = {
     "expected_dataset_id",
     "expected_dataset_version",
     "expected_records_sha256",
+    "expected_training_dataset_sha256",
     "allowed_split",
     "allowed_record_type",
     "expected_record_count",
@@ -250,6 +253,9 @@ def parse_sft_training_config(
             ),
             expected_records_sha256=_string(
                 root, "expected_records_sha256", location="root"
+            ),
+            expected_training_dataset_sha256=_string(
+                root, "expected_training_dataset_sha256", location="root"
             ),
             allowed_split=DatasetSplit(_string(root, "allowed_split", location="root")),
             allowed_record_type=CompiledRecordType(

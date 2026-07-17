@@ -83,14 +83,21 @@ from cvf_iotql.retrieval import (
 from cvf_iotql.training import (
     DEFAULT_12B_SFT_CONFIG,
     DEFAULT_E4B_SFT_CONFIG,
+    DEFAULT_SFT_GATE_CONFIG,
     AdapterVerificationStatus,
     ManifestError,
     RunStatus,
     SFTConfigurationError,
     SFTDatasetError,
+    SFTGateConfigurationError,
+    SFTGateError,
+    SFTGateStatus,
     build_sft_dataset,
+    load_sft_gate_candidate,
+    load_sft_gate_resources,
     load_sft_training_config,
     run_gemma4_preflight,
+    run_managed_sft_gate,
     run_sft_smoke,
     verify_adapter,
 )
@@ -220,6 +227,16 @@ def build_parser() -> argparse.ArgumentParser:
         dest="configs",
         help="SFT profile to validate; may be repeated",
     )
+    validate_sft_gate = commands.add_parser(
+        "validate-sft-gate",
+        help="validate the frozen 12B development gate without model or Kusto contact",
+    )
+    validate_sft_gate.add_argument(
+        "--config",
+        type=Path,
+        default=DEFAULT_SFT_GATE_CONFIG,
+        help=f"SFT gate configuration path (default: {DEFAULT_SFT_GATE_CONFIG})",
+    )
 
     model = commands.add_parser(
         "model",
@@ -271,6 +288,30 @@ def build_parser() -> argparse.ArgumentParser:
         type=float,
         default=30.0,
         help="explicit correctness-only native query timeout (default: 30)",
+    )
+    evaluate_gate = model_commands.add_parser(
+        "evaluate-sft-gate",
+        help="evaluate one immutable strict adapter output without loading a model",
+    )
+    evaluate_gate.add_argument(
+        "--gate-config",
+        type=Path,
+        default=DEFAULT_SFT_GATE_CONFIG,
+        help=f"SFT gate configuration path (default: {DEFAULT_SFT_GATE_CONFIG})",
+    )
+    evaluate_gate.add_argument("--raw-output", type=Path, required=True)
+    evaluate_gate.add_argument("--run-id", required=True, help="immutable run ID")
+    evaluate_gate.add_argument(
+        "--kusto-config",
+        type=Path,
+        default=DEFAULT_KUSTO_CONFIG,
+        help=f"Kusto configuration path (default: {DEFAULT_KUSTO_CONFIG})",
+    )
+    evaluate_gate.add_argument(
+        "--output-root",
+        type=Path,
+        default=Path("experiments/outputs/gates"),
+        help="repository-local ignored gate artifact root",
     )
 
     train = commands.add_parser(
@@ -356,6 +397,9 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if command == "validate-sft-configs":
         return _run_validate_sft_configs(arguments)
+
+    if command == "validate-sft-gate":
+        return _run_validate_sft_gate(arguments)
 
     if command == "model":
         return _run_model_command(arguments)
@@ -548,8 +592,31 @@ def _run_validate_sft_configs(arguments: argparse.Namespace) -> int:
     return 0
 
 
+def _run_validate_sft_gate(arguments: argparse.Namespace) -> int:
+    config_path = cast(Path, arguments.config)
+    try:
+        resources = load_sft_gate_resources(config_path)
+    except (SFTGateConfigurationError, ValueError) as error:
+        print(f"SFT development gate validation failed: {error}", file=sys.stderr)
+        return 1
+    config = resources.config
+    print(
+        f"SFT development gate {config.gate_id} valid: "
+        f"config_sha256={config.config_sha256}, "
+        f"model={config.expected_model_id}@{config.expected_model_revision}, "
+        f"training_dataset_sha256={resources.dataset.training_dataset_sha256}, "
+        f"source_record_id={resources.source.record_id}, "
+        f"output_policy={config.output_conformance_policy_id}, "
+        f"cases={len(config.behavior_case_ids)}, candidate_count=1, retries=0, "
+        "repairs=0, model_contacted=false, kusto_contacted=false"
+    )
+    return 0
+
+
 def _run_model_command(arguments: argparse.Namespace) -> int:
     action = cast(str, arguments.model_command)
+    if action == "evaluate-sft-gate":
+        return _run_evaluate_sft_gate(arguments)
     config_path = cast(Path, arguments.config)
     run_id = cast(str, arguments.run_id)
     try:
@@ -638,6 +705,45 @@ def _run_model_command(arguments: argparse.Namespace) -> int:
         print(f"Gemma model {action} failed: {error}", file=sys.stderr)
         return 1
     raise AssertionError(f"unhandled model command: {action}")
+
+
+def _run_evaluate_sft_gate(arguments: argparse.Namespace) -> int:
+    gate_config = cast(Path, arguments.gate_config)
+    raw_output = cast(Path, arguments.raw_output)
+    run_id = cast(str, arguments.run_id)
+    kusto_config = cast(Path, arguments.kusto_config)
+    output_root = cast(Path, arguments.output_root)
+    try:
+        resources = load_sft_gate_resources(gate_config)
+        candidate = load_sft_gate_candidate(resources, raw_output)
+        settings = load_kusto_settings(kusto_config)
+        outcome = run_managed_sft_gate(
+            resources,
+            candidate,
+            settings=settings,
+            run_id=run_id,
+            output_root=output_root,
+        )
+    except (
+        KustoConfigurationError,
+        ManifestError,
+        SFTGateConfigurationError,
+        SFTGateError,
+        ValueError,
+    ) as error:
+        print(
+            f"SFT development gate failed before native execution: {error}",
+            file=sys.stderr,
+        )
+        return 1
+    print(
+        f"SFT development gate {outcome.status.value}: "
+        f"gate_record={outcome.gate_record.path}, "
+        f"evaluation_record="
+        f"{None if outcome.evaluation_record is None else outcome.evaluation_record.path}, "
+        "research_result=false, performance_benchmark=false"
+    )
+    return 0 if outcome.status is SFTGateStatus.PASSED else 1
 
 
 def _run_train_command(arguments: argparse.Namespace) -> int:
