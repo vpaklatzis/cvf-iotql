@@ -309,7 +309,8 @@ def _causal_query(
         "declare query_parameters "
         "(analysis_start:datetime, analysis_end:datetime);\n"
         'let IoTTelemetry = table("IoTTelemetry")\n'
-        "| where EventTime >= analysis_start and EventTime <= analysis_end;\n"
+        "| where EventTime >= analysis_start and EventTime < analysis_end\n"
+        "| where IngestionTime <= analysis_end;\n"
         f"{query}"
     )
     parameters = {

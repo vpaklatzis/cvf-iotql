@@ -15,18 +15,26 @@ those content hashes.
 Schema artifacts owned by later issues will live under `schemas/`.
 
 `annotations/` contains small, committed, versioned feedback records. The
-current pilot catalog contains seven episodes across six mutation families:
-six correction drafts and one QD-07 abstention draft. Structured coverage
-metadata lists QD-01, QD-02, QD-05, QD-07, QD-09, and QD-10 as implemented in
-the catalog and lists QD-08 as explicitly deferred to issue 022 under the
-human-approved decision `adr-defer-qd-08-v1`. This declaration prevents an
-absent mutation from being interpreted as implemented.
+canonical `pilot-feedback-review-candidate-v2.json` contains seven episodes
+across six mutation families: six correction drafts and one QD-07 abstention
+draft. The rejected `pilot-feedback-drafts-v1.json` is retained as the hashed
+source artifact, not as the canonical review target. Structured coverage
+metadata lists QD-01, QD-02, QD-05, QD-07, QD-09, and QD-10 as represented and
+lists QD-08 as explicitly deferred to issue 022 under the human-approved
+decision `adr-defer-qd-08-v1`.
 
-The records reference only public mutation, canonical-query, and
-contextual-case IDs; private label IDs and anomaly boundaries remain under the
-ignored `labels/` tree. The seven episode drafts are not human-approved or
-training eligible. Approval of the QD-08 deferral is not approval of those
-drafts, and no QD-08 feedback or training record may be generated before issue
-022 completes its native behavioral oracle and human annotation review. Run
+The v2 records add hashed active contexts and hashed native-evidence references
+while preserving each v1 `llm_draft` provenance record, `0.4` confidence, and
+`needs_human_review` status. Private label IDs and anomaly boundaries remain
+outside query-visible artifacts and Kusto. The immutable candidate keeps empty
+review arrays. `pilot-feedback-review-state-v2-r1.json` derives from that exact
+candidate and appends one human review by `analyst-vpaklatzis-01`; it does not
+change any episode body, provenance, confidence, or status.
+`pilot-feedback-review-state-v2-r2.json` derives from r1 and appends the
+independent acceptance by `analyst-dkoutras-01`. The two-review gate is now
+satisfied for all seven episodes. Approval of the QD-08 deferral remains
+separate, and no QD-08 feedback or
+training record may be generated before issue 022 completes its native
+behavioral oracle and human annotation review. Run
 `make PYTHON=.venv/bin/python validate-feedback` to check the machine-quality
-gate.
+and release gates against the current review state.

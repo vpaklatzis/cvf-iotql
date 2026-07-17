@@ -28,7 +28,7 @@ class FakeSmokeBackend:
         default_factory=lambda: [HealthStatus(True, "http://127.0.0.1:8080", "healthy")]
     )
     total_counts: tuple[int, int] = (4, 2)
-    causal_counts: tuple[int, int] = (3, 2)
+    causal_counts: tuple[int, int] = (2, 2)
     initialized: list[str] = field(default_factory=list)
     detached: list[str] = field(default_factory=list)
 
@@ -116,6 +116,8 @@ def test_manifest_expectations_are_derived_from_committed_csv() -> None:
         for row in rows
         if fixture.analysis_start
         <= datetime.fromisoformat(row[0].replace("Z", "+00:00")).astimezone(UTC)
+        < fixture.analysis_end
+        and datetime.fromisoformat(row[1].replace("Z", "+00:00")).astimezone(UTC)
         <= fixture.analysis_end
     ]
     assert len(causal_rows) == fixture.expected_causal_rows
@@ -130,7 +132,7 @@ def test_smoke_verifies_exact_total_and_causal_counts_and_detaches() -> None:
     result = run_smoke(settings, backend=backend, database="smoke_db")
 
     assert (result.rows, result.devices) == (4, 2)
-    assert (result.causal_rows, result.causal_devices) == (3, 2)
+    assert (result.causal_rows, result.causal_devices) == (2, 2)
     assert backend.initialized == ["smoke_db"]
     assert backend.detached == ["smoke_db"]
 

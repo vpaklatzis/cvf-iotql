@@ -7,6 +7,7 @@ import pytest
 
 from cvf_iotql import __version__
 from cvf_iotql.cli import main
+from cvf_iotql.feedback import REVIEW_CANDIDATE_FEEDBACK_CATALOG
 
 
 def test_version_flag_reports_package_version(
@@ -88,14 +89,16 @@ def test_validate_data_checks_reproducibility_without_kusto(
     assert captured.err == ""
 
 
-def test_validate_feedback_accepts_machine_valid_drafts(
+def test_validate_feedback_accepts_release_ready_review_state(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     exit_code = main(["validate-feedback"])
 
     captured = capsys.readouterr()
     assert exit_code == 0
-    assert "Feedback catalog pilot-feedback-drafts-v1 evaluated" in captured.out
+    assert (
+        "Feedback catalog pilot-feedback-review-candidate-v2 evaluated" in captured.out
+    )
     assert "episodes=7" in captured.out
     assert "mutation_families=6" in captured.out
     assert "abstentions=1" in captured.out
@@ -103,23 +106,23 @@ def test_validate_feedback_accepts_machine_valid_drafts(
         captured.out
     )
     assert "deferred_mutations=[QD-08]" in captured.out
+    assert "analyst_reviews=2" in captured.out
     assert "machine_passed=7" in captured.out
-    assert "release_ready=0" in captured.out
+    assert "release_ready=7" in captured.out
     assert captured.err == ""
 
 
-def test_validate_feedback_release_mode_exposes_human_review_gap(
+def test_validate_feedback_release_mode_passes_after_independent_reviews(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     exit_code = main(["validate-feedback", "--require-release-ready"])
 
     captured = capsys.readouterr()
-    assert exit_code == 1
+    assert exit_code == 0
     assert "machine_passed=7" in captured.out
-    assert "release_ready=0" in captured.out
-    assert "human release gates remain open" in captured.err
-    assert "human_authorship_required=7" in captured.err
-    assert "independent_reviews_missing=7" in captured.err
+    assert "release_ready=7" in captured.out
+    assert "analyst_reviews=2" in captured.out
+    assert captured.err == ""
 
 
 def test_validate_feedback_rejects_missing_catalog(
@@ -138,11 +141,7 @@ def test_validate_feedback_explains_machine_invalid_catalog(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    decoded = json.loads(
-        Path("data/annotations/pilot-feedback-drafts-v1.json").read_text(
-            encoding="utf-8"
-        )
-    )
+    decoded = json.loads(REVIEW_CANDIDATE_FEEDBACK_CATALOG.read_text(encoding="utf-8"))
     decoded["episodes"][0]["critique"] = "Consult label-private."
     catalog = tmp_path / "private.json"
     catalog.write_text(json.dumps(decoded), encoding="utf-8")

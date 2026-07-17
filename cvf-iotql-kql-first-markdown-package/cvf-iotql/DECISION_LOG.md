@@ -138,6 +138,12 @@ separately approved study may evaluate automated feedback structuring.
 
 **Consequences:** The harness must support replay checkpoints or equivalent cutoff-safe execution, and the evaluator must audit query time bounds.
 
+**2026-07-17 clarification (D-019):** A replay window is half-open on
+behavioral time (`analysis_start <= EventTime < analysis_end`) and separately
+requires `IngestionTime <= analysis_end` for data availability. This retains
+late-arrival delay and prevents post-cutoff rows from leaking into an earlier
+decision.
+
 ## D-013 — Use a restricted local REST adapter for the emulator
 
 **Status:** Accepted
@@ -385,6 +391,120 @@ cannot replace the primary pilot record. This completes an open protocol detail
 rather than amending a co-primary metric; no Issue 008 metric or final-test
 result had been inspected when this decision was accepted. Changing this rule
 after inspection requires the applicable protocol-amendment process.
+
+## D-019 — Preserve draft provenance in structured analyst review
+
+**Status:** Accepted
+**Date:** 2026-07-17
+**Human reviewer:** `analyst-vpaklatzis-01` (SOC Analyst)
+
+**Context:** The SOC review rejected catalog
+`06ff3690a7ab71f1ae97f3ac158fe7c23614e9079f6cae4e70176cb2dcfaf724`.
+The reviewer required revised semantics, active contexts, native execution
+evidence, and human decisions that do not misrepresent the seven Codex drafts
+as human-authored from inception.
+
+**Decision:** Retain the original v1 catalog and every source episode hash.
+The canonical v2 review candidate must preserve `llm_draft` provenance,
+`0.4` draft confidence, and `needs_human_review` status. Human agreement and
+human-approved confidence are separate catalog-level attestations bound to the
+complete review-basis SHA-256 and every episode version/hash. An acceptance
+record requires explicit human approval and an actual UTC approval timestamp;
+repository automation may render but may not invent or append one.
+
+Every episode also binds a hashed active context and immutable native accepted
+and defective execution evidence for active, non-applicable, and malicious
+preservation roles. QD-07 abstention uses a dedicated missing-or-stale-state
+context and observable freshness policy. Causal native evidence applies the
+D-012 clarification above.
+
+**Rationale:** Human review can approve or reject machine-authored content
+without falsifying who authored the draft. Hash-bound attestations make the
+review auditable and stale on any semantic or evidence change.
+
+**Consequences:** D-011's human-scope requirement is satisfied through explicit
+dimension-level human attestation, not by replacing draft provenance with
+`human_authored`. The frozen two-independent-review requirement still applies.
+Until enough reviews are appended, all seven episodes remain release- and
+training-ineligible and Issue 010 must fail closed. This decision is not
+approval of the v2 episode bodies.
+
+## D-020 — Record the first hash-bound v2 catalog review
+
+**Status:** Accepted
+**Date:** 2026-07-17
+**Human reviewer:** `analyst-vpaklatzis-01` (SOC Analyst)
+**Approval timestamp:** `2026-07-17T09:24:01Z`
+
+**Context:** The reviewer evaluated the exact immutable catalog
+`pilot-feedback-review-candidate-v2` at canonical SHA-256
+`45fb2f72c764e484044d2d34fba7a3fe4ea33f5d620bd9ae06b5e77d5bb26115`,
+under policy SHA-256
+`46330e2c2f107a1ce3fed43fa44d5032b9d61640a2040bf71f1151d9a36f376c`,
+together with native evidence SHA-256
+`5ad5ccb35ee2f6ef59bf6b0b4802a35b13398ac1ba79a25eec79ebcf071b5d68`.
+
+**Decision:** Accept all seven episode versions as adopted SOC analyst
+annotations derived from preserved LLM drafts. Record confidence `0.8` for
+each episode and explicit agreement with diagnosis, critique, applicability,
+non-applicability, desired changes, evidence binding, active context, expected
+behavior, and provenance. The scope is seven episodes over six implemented
+mutation families, including one QD-07 abstention; QD-08 remains deferred to
+issue 022.
+
+Store the decision as versioned analyst review
+`review-analyst-vpaklatzis-01-pilot-feedback-v2-v1` in the separate
+`pilot-feedback-review-state-v2-r1.json` snapshot. Do not edit the immutable
+candidate, change the seven episode bodies, replace `llm_draft` provenance,
+replace draft confidence `0.4`, or transition `needs_human_review` status.
+
+**Rationale:** A catalog-level attestation records what the human approved
+without falsely claiming human authorship at draft inception. Candidate,
+episode, policy, context, and native-evidence hashes make the decision stale
+if any reviewed input changes.
+
+**Consequences:** The review-state canonical SHA-256 is
+`77242ceaca2d6dd1d8a336482f52a0ec4a0a751aaa8333ce57230c63fa862d81`.
+Human-scope and approved-confidence gates are satisfied for all seven episode
+versions, but none is release- or training-eligible until one additional
+independent human review is recorded. No accepted episode object, compiled
+record, or QD-08 content is created by this decision.
+
+## D-021 — Record the independent v2 catalog approval
+
+**Status:** Accepted
+**Date:** 2026-07-17
+**Human reviewer:** `analyst-dkoutras-01` (Independent Analyst Reviewer)
+**Approval timestamp:** `2026-07-17T09:47:05Z`
+
+**Context:** A second human analyst independently reviewed the same immutable
+`pilot-feedback-review-candidate-v2` content at canonical SHA-256
+`45fb2f72c764e484044d2d34fba7a3fe4ea33f5d620bd9ae06b5e77d5bb26115`.
+The frozen policy and native-evidence hashes remain respectively
+`46330e2c2f107a1ce3fed43fa44d5032b9d61640a2040bf71f1151d9a36f376c`
+and
+`5ad5ccb35ee2f6ef59bf6b0b4802a35b13398ac1ba79a25eec79ebcf071b5d68`.
+
+**Decision:** Accept all seven exact episode versions with reviewer confidence
+`0.8`. Record the decision as
+`review-analyst-dkoutras-01-pilot-feedback-v2-v1`, with complete agreement
+attestations for every reviewed semantic, behavioral, evidence, context, and
+provenance dimension. Preserve the candidate and first-review snapshot; append
+the independent decision only in review state
+`pilot-feedback-review-state-v2-r2.json`.
+
+**Rationale:** The reviewer ID is distinct from the first reviewer, both
+decisions bind the same candidate and episode hashes, both decisions accept,
+and every attestation records the frozen minimum confidence. No disagreement
+exists, so human adjudication is unnecessary.
+
+**Consequences:** The r2 review-state canonical SHA-256 is
+`0ce3657197f783b35a04564cad1a59be384b63ff00f875ae655d955e53933ffd`.
+All seven episodes pass machine quality and release eligibility, closing Issue
+009's human gate and permitting Issue 010 to compile them through the
+fail-closed resolver. No compilation occurs in this decision, the original
+draft provenance/confidence/status remain unchanged, and QD-08 remains
+deferred to issue 022.
 
 ## ADR template
 

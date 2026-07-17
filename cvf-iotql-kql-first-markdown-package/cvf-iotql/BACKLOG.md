@@ -227,15 +227,24 @@ Acceptance criteria:
 Implementation record: `plans/009-feedback-annotation.md`. The strict policy,
 typed correction/abstention records, deterministic provenance checks, private
 content gate, independent reviews, adjudication, CLI, and seven pilot drafts
-are implemented. All seven drafts pass the machine-quality profile, including
-one explicit QD-07 missing-state abstention. Catalog coverage metadata records
-seven episodes across six oracle-supported mutation families and explicitly
-defers QD-08 to issue 022 under `adr-defer-qd-08-v1`. Issue 009 remains active
-because no human analyst has authored or approved these generated drafts;
-consequently zero episodes are release- or training-eligible under D-011. The
-smallest next step is for qualified humans to replace or approve the scope and
-record two independent reviews per exact episode hash, adjudicating
-disagreements.
+are implemented. The rejected v1 catalog is retained as immutable source
+provenance. Its v2 review candidate adds hashed active contexts, a dedicated
+QD-07 missing-state context, immutable native accepted/defective result
+references for active, near-twin, and preservation roles, and the frozen
+OperatingMode freshness policy. All seven v2 drafts pass the machine-quality
+profile while preserving their original `llm_draft` provenance, `0.4`
+confidence, and `needs_human_review` status.
+
+Catalog coverage metadata records seven episodes across six oracle-supported
+mutation families and explicitly defers QD-08 to issue 022 under
+`adr-defer-qd-08-v1`. Analysts `analyst-vpaklatzis-01` and
+`analyst-dkoutras-01` independently accepted all seven v2 episode versions in
+append-only, hash-bound review-state snapshots at confidence `0.8`; the
+immutable candidate and prior snapshot remain unchanged. D-011's two-review
+gate now passes for all seven episodes without adjudication. Issue 009 is
+complete and Issue 010 may consume the release-eligible annotations through
+the fail-closed coverage resolver. Review attestations do not rewrite draft
+provenance or confidence, and QD-08 remains excluded.
 
 ### 010 — Feedback compiler
 

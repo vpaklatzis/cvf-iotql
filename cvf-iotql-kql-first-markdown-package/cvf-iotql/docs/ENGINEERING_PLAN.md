@@ -244,6 +244,21 @@ mutation families, with one QD-07 abstention; QD-08 is deferred to issue 022 by
 the human-approved decision `adr-defer-qd-08-v1`. This is scoped coverage, not
 the complete planned mutation taxonomy.
 
+The canonical Issue 009 review candidate is schema v2. Every episode binds one
+hashed active context and three hashed native-evidence cases. The QD-07
+abstention uses a dedicated missing-or-stale-state context governed by
+`operating-mode-freshness-pilot-v1`. Native evidence records both accepted and
+defective execution results for active, non-applicable, and malicious
+preservation roles; hidden labels are never ingested. Causal Kusto execution
+uses half-open EventTime attribution together with
+`IngestionTime <= analysis_end` as the availability cutoff.
+
+Human acceptance is stored in a separate review-state snapshot as a structured
+review of the complete candidate hash and every episode hash. It does not
+convert `llm_draft` provenance into human authorship or overwrite the original
+draft confidence. Two independent accepting analyst reviews are recorded in
+the r2 state, satisfying the frozen policy without adjudication.
+
 Before Issue 010 compilation, every requested mutation code must resolve
 against the exact machine-valid catalog and quality report to either a
 release-eligible episode or a structured deferral. An unresolved code fails

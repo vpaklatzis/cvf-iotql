@@ -24,37 +24,61 @@ Accepted corrected query or accepted behavior
 
 ### Repository record format
 
-The pilot stores exact JSON records in
-`data/annotations/pilot-feedback-drafts-v1.json` under the frozen policy in
-`configs/feedback/pilot.toml`. Each episode is immutable and versioned. It
-records:
+The canonical review candidate is
+`data/annotations/pilot-feedback-review-candidate-v2.json` under the frozen
+policy in `configs/feedback/pilot.toml`. The rejected v1 artifact remains at
+`data/annotations/pilot-feedback-drafts-v1.json` as an immutable provenance
+source. Each v2 episode records:
 
 - a controlled diagnosis and critique;
 - explicit `apply_when`, `do_not_apply_when`, and desired-change arrays;
 - public mutation, canonical-query, applicable-case, near-twin, and malicious
   preservation references;
-- annotation confidence, lifecycle status, authorship source, author ID,
-  policy identity, and UTC creation time;
+- the original v1 episode ID and complete content hash;
+- original annotation confidence, lifecycle status, `llm_draft` authorship,
+  author ID, policy identity, and UTC creation time;
 - the canonical source fixture/hash, deterministic mutation seed and output
   hash, and optional accepted-query fixture/hash; and
-- either corrected expected behavior or an explicit abstention target.
+- either corrected expected behavior or an explicit abstention target;
+- one active-context ID, role, and hash, where the hash includes any referenced
+  observable policy; and
+- three immutable native-evidence bindings: active, non-applicable near twin,
+  and malicious preservation. Each binding resolves to accepted and defective
+  native execution IDs and result hashes.
 
-The catalog and policy have canonical SHA-256 hashes. Reviews and adjudications
-bind to the exact episode version and content hash, so editing an episode makes
-old approvals stale.
+The catalog, policy, contexts, and native evidence have canonical SHA-256
+hashes. A structured analyst review contains the complete review-candidate
+catalog SHA-256 plus every episode version and content hash, so editing any
+reviewed content makes that approval stale. The hash in a review is the
+candidate with review arrays empty; this avoids a circular hash when the
+review record is appended to a separate review-state snapshot. The immutable
+candidate remains unchanged.
 
 Two gates are deliberately separate:
 
 1. **Machine quality** checks schema, public evidence, deterministic mutation
    provenance, scope/case consistency, target behavior, and private-content
    exclusions.
-2. **Release eligibility** additionally requires human-authored scope,
-   confidence of at least `0.8`, accepted status, and two independent human
-   reviews or valid human adjudication of those reviews.
+2. **Release eligibility** additionally requires structured human agreement on
+   diagnosis, critique, applicability, counter-scope, desired changes,
+   evidence, active context, behavior, and provenance; human-approved
+   confidence of at least `0.8`; and two independent human reviews or valid
+   human adjudication of those reviews.
 
-The committed records are explicitly `llm_draft` artifacts at confidence
-`0.4` and status `needs_human_review`. Passing the machine gate does not make
-them analyst-authored, accepted, release-ready, or eligible for training.
+The v2 episodes deliberately remain `llm_draft` artifacts at confidence `0.4`
+and status `needs_human_review`. Human judgments live in separate attestations;
+review must never rewrite the draft as human-authored from inception or replace
+its draft confidence. The current r2 review-state snapshot contains two
+independent accepting analyst attestations at confidence `0.8`, so all seven
+episodes pass the frozen release gate. The prior warning still applies to any
+future candidate lacking both reviews: machine quality alone is not training
+approval.
+
+The active-context policy `operating-mode-freshness-pilot-v1` uses only
+query-visible evidence: choose the latest `OperatingMode` at or before the
+telemetry `EventTime`, require an age of at most 120 seconds, and require the
+state row's `IngestionTime` to be no later than `analysis_end`. Missing, future,
+or older state requires abstention.
 
 ### Catalog coverage and downstream scope
 
@@ -83,7 +107,8 @@ Validate the machine gate locally with:
 make PYTHON=.venv/bin/python validate-feedback
 ```
 
-The stricter command must remain nonzero until real human review is recorded:
+The stricter command verifies that enough real independent human reviews are
+recorded and now exits successfully for the r2 state:
 
 ```bash
 .venv/bin/python -m cvf_iotql validate-feedback --require-release-ready
@@ -92,10 +117,12 @@ The stricter command must remain nonzero until real human review is recorded:
 ### Abstention target
 
 When context required for a safe correction is missing or stale, use target
-kind `abstain`. Set both accepted-query fields to `null`, identify the missing
-observable context, explain why a target cannot be selected safely, and record
-the expected abstention behavior. Never manufacture a corrected query by
-assuming the absent state.
+kind `abstain`. Set both accepted-query fields to `null`, bind the dedicated
+missing-or-stale active context, identify the failed observable freshness
+policy, explain why a target cannot be selected safely, and record the expected
+abstention behavior. A diagnostic native execution may demonstrate how the
+state-aware and state-blind queries behave, but it does not convert abstention
+into an accepted corrected query.
 
 ## 3. Good feedback pattern
 
@@ -246,13 +273,15 @@ Before accepting a corrected query:
 
 For every release-eligible pilot episode:
 
-1. A human analyst authors or replaces the diagnosis, applicability,
-   non-applicability, desired behavior, and confidence fields.
-2. Two other human reviewers independently review the exact episode hash and
-   record agreement on diagnosis, applicability, non-applicability, and
-   expected behavior.
+1. A human analyst reviews the complete candidate hash and separately attests
+   to diagnosis, critique, applicability, non-applicability, desired changes,
+   evidence binding, active context, expected behavior, provenance, and
+   human-approved confidence.
+2. At least two human reviewers independently record those attestations for
+   every exact episode version/hash. The source `llm_draft` provenance and
+   draft confidence remain unchanged.
 3. Two accepting reviews satisfy the review gate when they are independent of
-   the author and each other.
+   the draft author and each other.
 4. Any rejection, requested change, or escalation requires a third independent
    human adjudicator. The adjudication must reference all human reviews and
    accept the corrected target or affirm abstention.
@@ -283,6 +312,8 @@ Before marking an episode complete:
 - [ ] Evidence references exist.
 - [ ] Confidence and provenance are recorded.
 - [ ] Authorship is truthful; generated drafts are not labelled human-authored.
+- [ ] Human agreement and approved confidence are stored in a separate review
+  bound to the complete candidate SHA-256.
 - [ ] Corrected query passes execution and behavior checks.
 - [ ] No sensitive operational details are included.
 - [ ] Two independent human reviews or a valid human adjudication are recorded.

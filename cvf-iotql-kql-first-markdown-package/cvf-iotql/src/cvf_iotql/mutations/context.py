@@ -32,7 +32,8 @@ MISSING_OPERATING_STATE_CONTEXT = LiteralKqlMutation(
         required_fragments=(TEMPERATURE_STATE_FRAGMENT,),
         requirements=(
             "query is scoped to Celsius sterilizer temperature",
-            "query requires visible cooling state before applying the threshold",
+            "query requires cooling state satisfying "
+            "operating-mode-freshness-pilot-v1 before applying the threshold",
         ),
     ),
     expected_behavioral_failure=(
@@ -66,6 +67,7 @@ GLOBAL_THRESHOLD = LiteralKqlMutation(
         required_fragments=(STATE_THRESHOLD_FRAGMENT,),
         requirements=(
             "query computes an upper temperature bound from OperatingMode",
+            "OperatingMode remains query-visible after the mutation",
             "temperature unit and asset family are controlled by the source fixture",
         ),
     ),

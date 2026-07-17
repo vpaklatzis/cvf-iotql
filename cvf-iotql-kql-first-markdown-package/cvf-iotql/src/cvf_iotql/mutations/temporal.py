@@ -67,6 +67,7 @@ WRONG_TIMESTAMP = LiteralKqlMutation(
         requirements=(
             "query analyzes device observations by EventTime",
             "EventTime and IngestionTime remain distinct schema fields",
+            "IngestionTime is retained as the analysis_end availability cutoff",
         ),
     ),
     expected_behavioral_failure=(

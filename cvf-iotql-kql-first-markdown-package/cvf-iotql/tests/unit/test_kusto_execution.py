@@ -112,7 +112,8 @@ def test_causal_execution_wraps_table_and_binds_utc_parameters() -> None:
     query, database, parameters = client.queries[0]
     assert database == "smoke_db"
     assert 'let IoTTelemetry = table("IoTTelemetry")' in query
-    assert "EventTime <= analysis_end" in query
+    assert "EventTime < analysis_end" in query
+    assert "IngestionTime <= analysis_end" in query
     assert parameters == {
         "analysis_start": "datetime(2026-01-14T10:00:00.000000Z)",
         "analysis_end": "datetime(2026-01-14T10:02:00.000000Z)",

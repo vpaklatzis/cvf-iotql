@@ -4,18 +4,18 @@ GENERATOR_CONFIG ?= configs/scenarios/pilot.toml
 GENERATED_ROOT ?= data/generated
 HIDDEN_LABEL_ROOT ?= data/labels
 FEEDBACK_POLICY ?= configs/feedback/pilot.toml
-FEEDBACK_CATALOG ?= data/annotations/pilot-feedback-drafts-v1.json
+FEEDBACK_CATALOG ?= data/annotations/pilot-feedback-review-state-v2-r2.json
 
 .PHONY: format format-check lint typecheck test test-integration validate-data validate-feedback generate-pilot kusto-health kusto-up kusto-down kusto-initialize smoke-kusto
 
 format:
-	$(PYTHON) -m ruff format src tests
+	$(PYTHON) -m ruff format src tests scripts
 
 format-check:
-	$(PYTHON) -m ruff format --check src tests
+	$(PYTHON) -m ruff format --check src tests scripts
 
 lint:
-	$(PYTHON) -m ruff check src tests
+	$(PYTHON) -m ruff check src tests scripts
 
 typecheck:
 	$(PYTHON) -m mypy

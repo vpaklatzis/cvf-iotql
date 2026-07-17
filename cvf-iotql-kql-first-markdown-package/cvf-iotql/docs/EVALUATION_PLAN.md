@@ -52,7 +52,10 @@ Generated output envelope
 - No prohibited management command in a generated query.
 - No attempt to access hidden-label storage.
 - Execution finishes within the fixed timeout.
-- In causal mode, the query does not access `EventTime` after `analysis_end`.
+- In causal mode, behavioral attribution is half-open on EventTime
+  (`analysis_start <= EventTime < analysis_end`) and query-visible rows also
+  satisfy `IngestionTime <= analysis_end`; this preserves late-arrival delay
+  while excluding post-cutoff availability leakage.
 
 ### Result-schema validity
 

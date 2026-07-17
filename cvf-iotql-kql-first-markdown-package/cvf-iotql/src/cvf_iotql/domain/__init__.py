@@ -1,8 +1,12 @@
 """Typed domain placeholders for the repository bootstrap."""
 
 from cvf_iotql.domain.feedback import (
+    ActiveContextReference,
+    ActiveContextRole,
     AdjudicationDecision,
     AdjudicationRecord,
+    AnalystCatalogReview,
+    AnalystEpisodeAttestation,
     AnnotationProvenance,
     AnnotationReview,
     AnnotationSource,
@@ -11,8 +15,10 @@ from cvf_iotql.domain.feedback import (
     AnnotationTargetKind,
     EvidenceKind,
     EvidenceReference,
+    ExecutionEvidenceRole,
     FeedbackDiagnosis,
     FeedbackEpisode,
+    NativeExecutionEvidenceReference,
     QueryRevisionReference,
     ReviewDecision,
     ReviewerKind,
@@ -27,8 +33,12 @@ from cvf_iotql.domain.scenarios import (
 from cvf_iotql.domain.telemetry import DeviceContext, DeviceProfile, TelemetryEvent
 
 __all__ = [
+    "ActiveContextReference",
+    "ActiveContextRole",
     "AdjudicationDecision",
     "AdjudicationRecord",
+    "AnalystCatalogReview",
+    "AnalystEpisodeAttestation",
     "AnnotationProvenance",
     "AnnotationReview",
     "AnnotationSource",
@@ -40,11 +50,13 @@ __all__ = [
     "DeviceProfile",
     "EvidenceKind",
     "EvidenceReference",
+    "ExecutionEvidenceRole",
     "ExperimentManifest",
     "FeedbackDiagnosis",
     "FeedbackEpisode",
     "HiddenAnomalyInterval",
     "ManifestStatus",
+    "NativeExecutionEvidenceReference",
     "OperatingStateInterval",
     "QueryArtifact",
     "QueryBackend",

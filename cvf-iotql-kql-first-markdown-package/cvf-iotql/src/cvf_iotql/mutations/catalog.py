@@ -34,7 +34,11 @@ FEEDBACK_PRINCIPLES: Final = (
         principle_id="principle-device-partitioning-v1",
         mutation_code=MutationCode.WRONG_GROUPING,
         source_fixture_id=WRONG_GROUPING.source_preconditions.canonical_source.fixture_id,
-        correction="Partition independent telemetry series by DeviceId.",
+        correction=(
+            "For independently evaluated devices, add DeviceId only to the "
+            "existing required grouping dimensions; preserve the aggregation "
+            "and every other grouping dimension."
+        ),
         apply_when=(
             "the query seeks device-level deviations",
             "devices have independent publication-rate baselines",
@@ -52,7 +56,10 @@ FEEDBACK_PRINCIPLES: Final = (
                     "metric is messages_per_minute",
                     "per-device identity is present",
                 ),
-                expected_behavior="retain a separate rate series for every device",
+                expected_behavior=(
+                    "retain the existing TimeBin grouping and add DeviceId for "
+                    "independent device evaluation"
+                ),
             ),
             ContextCase(
                 case_id="case-grouping-near-twin-v1",
@@ -70,7 +77,10 @@ FEEDBACK_PRINCIPLES: Final = (
                 observable_conditions=(
                     "one established publisher has a bounded high-rate burst",
                 ),
-                expected_behavior="preserve detection of the individual publisher",
+                expected_behavior=(
+                    "preserve interval detection for the individual publisher "
+                    "without dropping required grouping dimensions"
+                ),
             ),
         ),
     ),
@@ -78,7 +88,10 @@ FEEDBACK_PRINCIPLES: Final = (
         principle_id="principle-window-resolution-v1",
         mutation_code=MutationCode.WRONG_TIME_BIN,
         source_fixture_id=WRONG_TIME_BIN.source_preconditions.canonical_source.fixture_id,
-        correction="Use a time bin short enough to preserve the target event.",
+        correction=(
+            "Use a time bin that detects the labeled interval within the frozen "
+            "pilot temporal tolerance; do not require every constituent bin to alert."
+        ),
         apply_when=(
             "the security-relevant burst is shorter than a coarse reporting bin",
         ),
@@ -92,7 +105,9 @@ FEEDBACK_PRINCIPLES: Final = (
                 observable_conditions=(
                     "bounded burst duration is measured in minutes",
                 ),
-                expected_behavior="retain bins that expose the bounded burst",
+                expected_behavior=(
+                    "detect the labeled interval within the frozen pilot temporal tolerance"
+                ),
             ),
             ContextCase(
                 case_id="case-time-bin-near-twin-v1",
@@ -112,7 +127,10 @@ FEEDBACK_PRINCIPLES: Final = (
                 observable_conditions=(
                     "high-rate publisher activity persists for several short bins",
                 ),
-                expected_behavior="preserve visibility of every malicious burst bin",
+                expected_behavior=(
+                    "preserve detection of the labeled interval within the frozen "
+                    "pilot temporal tolerance"
+                ),
             ),
         ),
     ),
@@ -120,7 +138,11 @@ FEEDBACK_PRINCIPLES: Final = (
         principle_id="principle-preserve-missingness-v1",
         mutation_code=MutationCode.MISSING_AS_ZERO,
         source_fixture_id=MISSING_AS_ZERO.source_preconditions.canonical_source.fixture_id,
-        correction="Preserve absent observations separately from physical zero.",
+        correction=(
+            "Preserve missing-observation evidence separately from physical zero; "
+            "do not claim confirmed communication loss without an independent "
+            "completeness or persistence rule."
+        ),
         apply_when=(
             "the metric has a meaningful physical zero",
             "the expected sampling sequence is known",
@@ -137,7 +159,10 @@ FEEDBACK_PRINCIPLES: Final = (
                 observable_conditions=(
                     "expected sequence positions have no observed flow row",
                 ),
-                expected_behavior="retain null gaps as communication-loss evidence",
+                expected_behavior=(
+                    "retain absent expected samples as missing-observation evidence "
+                    "without asserting a confirmed communication-loss cause"
+                ),
             ),
             ContextCase(
                 case_id="case-missing-near-twin-v1",
@@ -167,10 +192,13 @@ FEEDBACK_PRINCIPLES: Final = (
         source_fixture_id=(
             MISSING_OPERATING_STATE_CONTEXT.source_preconditions.canonical_source.fixture_id
         ),
-        correction="Condition expected temperature on fresh operating state.",
+        correction=(
+            "Condition expected temperature on OperatingMode only when it satisfies "
+            "operating-mode-freshness-pilot-v1; otherwise abstain."
+        ),
         apply_when=(
             "asset is a sterilizer",
-            "operating state is present and current",
+            "OperatingMode satisfies operating-mode-freshness-pilot-v1",
             "temperature unit is Celsius",
         ),
         do_not_apply_when=(
@@ -184,7 +212,8 @@ FEEDBACK_PRINCIPLES: Final = (
                 title="Sterilizer has fresh visible cycle state",
                 scenario_family="state_dependent_temperature",
                 observable_conditions=(
-                    "OperatingMode identifies cooling versus sterilizing",
+                    "OperatingMode identifies cooling versus sterilizing and is no "
+                    "older than 120 seconds at the telemetry EventTime",
                 ),
                 expected_behavior="apply the cooling threshold only in cooling state",
             ),
@@ -212,8 +241,12 @@ FEEDBACK_PRINCIPLES: Final = (
         principle_id="principle-contextual-threshold-v1",
         mutation_code=MutationCode.GLOBAL_THRESHOLD,
         source_fixture_id=GLOBAL_THRESHOLD.source_preconditions.canonical_source.fixture_id,
-        correction="Keep thresholds scoped to compatible asset and state context.",
+        correction=(
+            "When query-visible OperatingMode remains available, retain its "
+            "state-specific thresholds instead of collapsing them into one global bound."
+        ),
         apply_when=(
+            "query-visible OperatingMode remains available and current",
             "normal bounds differ by operating state",
             "metric unit is controlled",
         ),
@@ -227,7 +260,8 @@ FEEDBACK_PRINCIPLES: Final = (
                 title="Sterilizer temperature bounds vary by cycle state",
                 scenario_family="state_dependent_temperature",
                 observable_conditions=(
-                    "heating and sterilizing normally exceed the cooling bound",
+                    "OperatingMode remains query-visible while heating and sterilizing "
+                    "normally exceed the cooling bound",
                 ),
                 expected_behavior="retain a separate upper bound for each state",
             ),
@@ -257,10 +291,15 @@ FEEDBACK_PRINCIPLES: Final = (
         principle_id="principle-device-event-time-v1",
         mutation_code=MutationCode.WRONG_TIMESTAMP,
         source_fixture_id=WRONG_TIMESTAMP.source_preconditions.canonical_source.fixture_id,
-        correction="Analyze device behavior on EventTime, not backend arrival time.",
+        correction=(
+            "Attribute device behavior on EventTime while using IngestionTime <= "
+            "analysis_end as the data-availability cutoff; retain late-arrival delay "
+            "and exclude post-cutoff data."
+        ),
         apply_when=(
             "the task asks when behavior occurred at the device",
             "event and ingestion timestamps are separately available",
+            "analysis_end is the explicit causal availability cutoff",
         ),
         do_not_apply_when=(
             "the task explicitly measures ingestion-pipeline arrival health",
@@ -274,7 +313,9 @@ FEEDBACK_PRINCIPLES: Final = (
                 observable_conditions=(
                     "EventTime is the trusted device observation timestamp",
                 ),
-                expected_behavior="bin the device burst by EventTime",
+                expected_behavior=(
+                    "bin behavior by EventTime using only rows available by analysis_end"
+                ),
             ),
             ContextCase(
                 case_id="case-timestamp-near-twin-v1",
@@ -294,7 +335,10 @@ FEEDBACK_PRINCIPLES: Final = (
                 observable_conditions=(
                     "malicious rows arrive late but retain trusted EventTime",
                 ),
-                expected_behavior="preserve event-time attribution despite late arrival",
+                expected_behavior=(
+                    "preserve EventTime attribution and measured late-arrival delay "
+                    "without post-cutoff leakage"
+                ),
             ),
         ),
     ),

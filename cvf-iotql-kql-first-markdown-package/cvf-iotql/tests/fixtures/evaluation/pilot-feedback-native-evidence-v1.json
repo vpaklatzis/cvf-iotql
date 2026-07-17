@@ -1,0 +1,828 @@
+{
+  "schema_version": 1,
+  "report_id": "pilot-feedback-native-evidence-v1",
+  "report_version": 1,
+  "backend": "native-kusto-emulator",
+  "query_visible_tables": [
+    "IoTTelemetry"
+  ],
+  "hidden_labels_ingested": false,
+  "dataset_id": "dataset-dbca555d0f37bfa1",
+  "generator_config_sha256": "dbca555d0f37bfa10cf50e7f5dd655cc0c5c600d09ba8e819addb582bd5bf1cf",
+  "telemetry_sha256": "2261850ededdbed34ca8537d5c7cdd25513576863c73be11bfdce996828c9efa",
+  "analysis_start": "2026-01-14T10:00:00Z",
+  "analysis_end": "2026-01-14T10:30:00Z",
+  "event_time_interval": "[analysis_start, analysis_end)",
+  "availability_cutoff_field": "IngestionTime <= analysis_end",
+  "evaluation_policy_id": "pilot-evaluation-v1",
+  "evaluation_policy_sha256": "ca798f2ef5c63e852c95dff438c5a63bf96f366cf3ed9cfe935e52b4cdc35970",
+  "mutation_seed": 7007,
+  "executions": [
+    {
+      "execution_id": "native-qd-01-accepted-result-v1",
+      "mutation_code": "QD-01",
+      "query_role": "accepted",
+      "query_artifact_id": "kql-device-rate-good-v1",
+      "normalized_query_sha256": "3e12d73ea9d092337688367e70471b0db7b2a117d8dcf794572552cd35a67ec2",
+      "result_sha256": "2d6339615b89b4265413d4d933596677c258401fbc2f95e722000255c3eddd19",
+      "columns": [
+        "DeviceId",
+        "AnomalyStart",
+        "AnomalyEnd",
+        "Score",
+        "Reason"
+      ],
+      "rows": [
+        {
+          "DeviceId": "device-42921151e2fc5dcc",
+          "AnomalyStart": "2026-01-14T10:08:00Z",
+          "AnomalyEnd": "2026-01-14T10:14:00Z",
+          "Score": 29.679436,
+          "Reason": "device_rate_above_frozen_bound"
+        }
+      ]
+    },
+    {
+      "execution_id": "native-qd-01-defective-result-v1",
+      "mutation_code": "QD-01",
+      "query_role": "defective",
+      "query_artifact_id": "mutation-qd-01-c26d28c38eaece0d",
+      "normalized_query_sha256": "b1f0b1d1b220e26847955b0dc5b451a7659192d912282bd20e250bef4d5e6d28",
+      "result_sha256": "ba58f3a362c6ce0464559a62f6fefdf27467a6b1fe8e22326614a77c9e64e1bf",
+      "columns": [
+        "DeviceId",
+        "AnomalyStart",
+        "AnomalyEnd",
+        "Score",
+        "Reason"
+      ],
+      "rows": []
+    },
+    {
+      "execution_id": "native-qd-02-accepted-result-v1",
+      "mutation_code": "QD-02",
+      "query_role": "accepted",
+      "query_artifact_id": "kql-device-rate-good-v1",
+      "normalized_query_sha256": "3e12d73ea9d092337688367e70471b0db7b2a117d8dcf794572552cd35a67ec2",
+      "result_sha256": "2d6339615b89b4265413d4d933596677c258401fbc2f95e722000255c3eddd19",
+      "columns": [
+        "DeviceId",
+        "AnomalyStart",
+        "AnomalyEnd",
+        "Score",
+        "Reason"
+      ],
+      "rows": [
+        {
+          "DeviceId": "device-42921151e2fc5dcc",
+          "AnomalyStart": "2026-01-14T10:08:00Z",
+          "AnomalyEnd": "2026-01-14T10:14:00Z",
+          "Score": 29.679436,
+          "Reason": "device_rate_above_frozen_bound"
+        }
+      ]
+    },
+    {
+      "execution_id": "native-qd-02-defective-result-v1",
+      "mutation_code": "QD-02",
+      "query_role": "defective",
+      "query_artifact_id": "mutation-qd-02-7ce41ab434da5850",
+      "normalized_query_sha256": "c6bae5403e9f606b94fcb71616fef346fe97af94a8fdccc5bce726fc0d076c15",
+      "result_sha256": "ba58f3a362c6ce0464559a62f6fefdf27467a6b1fe8e22326614a77c9e64e1bf",
+      "columns": [
+        "DeviceId",
+        "AnomalyStart",
+        "AnomalyEnd",
+        "Score",
+        "Reason"
+      ],
+      "rows": []
+    },
+    {
+      "execution_id": "native-qd-05-accepted-result-v1",
+      "mutation_code": "QD-05",
+      "query_role": "accepted",
+      "query_artifact_id": "kql-missing-flow-good-v1",
+      "normalized_query_sha256": "eeac7d007a3ef11253b3b97fcf580339c085780be559b07107735d7f26c0788e",
+      "result_sha256": "2738051e18544305f1ff2bfc0e834eca91c63c5b19611ebff40cf60a3fb99170",
+      "columns": [
+        "DeviceId",
+        "AnomalyStart",
+        "AnomalyEnd",
+        "Score",
+        "Reason"
+      ],
+      "rows": [
+        {
+          "DeviceId": "device-37e69f4100b85957",
+          "AnomalyStart": "2026-01-14T10:13:00Z",
+          "AnomalyEnd": "2026-01-14T10:24:00Z",
+          "Score": 11.0,
+          "Reason": "expected_flow_samples_absent"
+        }
+      ]
+    },
+    {
+      "execution_id": "native-qd-05-defective-result-v1",
+      "mutation_code": "QD-05",
+      "query_role": "defective",
+      "query_artifact_id": "mutation-qd-05-5e81e76ba436c348",
+      "normalized_query_sha256": "bf35bb64362c5f8c400166c3c115ba66d1c93ff30c93cb4c67a1aeb64f43ffac",
+      "result_sha256": "ba58f3a362c6ce0464559a62f6fefdf27467a6b1fe8e22326614a77c9e64e1bf",
+      "columns": [
+        "DeviceId",
+        "AnomalyStart",
+        "AnomalyEnd",
+        "Score",
+        "Reason"
+      ],
+      "rows": []
+    },
+    {
+      "execution_id": "native-qd-07-accepted-result-v1",
+      "mutation_code": "QD-07",
+      "query_role": "accepted",
+      "query_artifact_id": "kql-state-temperature-cooling-good-v1",
+      "normalized_query_sha256": "d0fa05837e180e90648c05396181c8daba96c489576d1127656f7b4497cae0a3",
+      "result_sha256": "7f45d0c2ac99dc4aeca72a38cad5e13c15839362cb87f2c9bcb833c6d9c6b47f",
+      "columns": [
+        "DeviceId",
+        "AnomalyStart",
+        "AnomalyEnd",
+        "Score",
+        "Reason"
+      ],
+      "rows": [
+        {
+          "DeviceId": "device-f0a24dcc212366ed",
+          "AnomalyStart": "2026-01-14T10:19:00Z",
+          "AnomalyEnd": "2026-01-14T10:20:00Z",
+          "Score": 112.102882,
+          "Reason": "cooling_temperature_above_frozen_bound"
+        }
+      ]
+    },
+    {
+      "execution_id": "native-qd-07-defective-result-v1",
+      "mutation_code": "QD-07",
+      "query_role": "defective",
+      "query_artifact_id": "mutation-qd-07-059884751aa9289b",
+      "normalized_query_sha256": "fbdf178ec49127303888274070109cd8ae1d42b8584fb430535cfa49672f83a9",
+      "result_sha256": "358f126cfb041797481f75ad8fdb0a4b5e4e3369e90d86b4aef5778ec87e1eb0",
+      "columns": [
+        "DeviceId",
+        "AnomalyStart",
+        "AnomalyEnd",
+        "Score",
+        "Reason"
+      ],
+      "rows": [
+        {
+          "DeviceId": "device-2a95d8072c0a879f",
+          "AnomalyStart": "2026-01-14T10:09:00Z",
+          "AnomalyEnd": "2026-01-14T10:16:00Z",
+          "Score": 121.278362,
+          "Reason": "cooling_temperature_above_frozen_bound"
+        },
+        {
+          "DeviceId": "device-f0a24dcc212366ed",
+          "AnomalyStart": "2026-01-14T10:09:00Z",
+          "AnomalyEnd": "2026-01-14T10:20:00Z",
+          "Score": 121.231017,
+          "Reason": "cooling_temperature_above_frozen_bound"
+        }
+      ]
+    },
+    {
+      "execution_id": "native-qd-09-accepted-result-v1",
+      "mutation_code": "QD-09",
+      "query_role": "accepted",
+      "query_artifact_id": "kql-state-temperature-threshold-good-v1",
+      "normalized_query_sha256": "08570e644a717e6bc6ddd3ceca6108128b1fcb4fac0eb18bd1baf9a28b7c6f7c",
+      "result_sha256": "698080e3387661f98d83356e2f74d1f97f5a5ab15814889f553b83d2f9c8bd43",
+      "columns": [
+        "DeviceId",
+        "AnomalyStart",
+        "AnomalyEnd",
+        "Score",
+        "Reason"
+      ],
+      "rows": [
+        {
+          "DeviceId": "device-f0a24dcc212366ed",
+          "AnomalyStart": "2026-01-14T10:19:00Z",
+          "AnomalyEnd": "2026-01-14T10:20:00Z",
+          "Score": 2.102881999999994,
+          "Reason": "temperature_above_state_bound"
+        }
+      ]
+    },
+    {
+      "execution_id": "native-qd-09-defective-result-v1",
+      "mutation_code": "QD-09",
+      "query_role": "defective",
+      "query_artifact_id": "mutation-qd-09-432e8d7ec8e3f039",
+      "normalized_query_sha256": "76eb6bb450f800b439b98cd6b2c12eac7fb2b4599e3a8b0063335b953021deff",
+      "result_sha256": "bfabe9125b434b54c9a652de66ca74ddc79769e28d2e40c12980d4828100bbd3",
+      "columns": [
+        "DeviceId",
+        "AnomalyStart",
+        "AnomalyEnd",
+        "Score",
+        "Reason"
+      ],
+      "rows": [
+        {
+          "DeviceId": "device-2a95d8072c0a879f",
+          "AnomalyStart": "2026-01-14T10:09:00Z",
+          "AnomalyEnd": "2026-01-14T10:16:00Z",
+          "Score": 11.278362000000001,
+          "Reason": "temperature_above_state_bound"
+        },
+        {
+          "DeviceId": "device-f0a24dcc212366ed",
+          "AnomalyStart": "2026-01-14T10:09:00Z",
+          "AnomalyEnd": "2026-01-14T10:20:00Z",
+          "Score": 11.231016999999994,
+          "Reason": "temperature_above_state_bound"
+        }
+      ]
+    },
+    {
+      "execution_id": "native-qd-10-accepted-result-v1",
+      "mutation_code": "QD-10",
+      "query_role": "accepted",
+      "query_artifact_id": "kql-device-rate-good-v1",
+      "normalized_query_sha256": "3e12d73ea9d092337688367e70471b0db7b2a117d8dcf794572552cd35a67ec2",
+      "result_sha256": "2d6339615b89b4265413d4d933596677c258401fbc2f95e722000255c3eddd19",
+      "columns": [
+        "DeviceId",
+        "AnomalyStart",
+        "AnomalyEnd",
+        "Score",
+        "Reason"
+      ],
+      "rows": [
+        {
+          "DeviceId": "device-42921151e2fc5dcc",
+          "AnomalyStart": "2026-01-14T10:08:00Z",
+          "AnomalyEnd": "2026-01-14T10:14:00Z",
+          "Score": 29.679436,
+          "Reason": "device_rate_above_frozen_bound"
+        }
+      ]
+    },
+    {
+      "execution_id": "native-qd-10-defective-result-v1",
+      "mutation_code": "QD-10",
+      "query_role": "defective",
+      "query_artifact_id": "mutation-qd-10-22cec6b1062e022d",
+      "normalized_query_sha256": "7a3b1b17c7eba4845043eb396380559db79de546c51cc5c35b9bbcc80e4af2ac",
+      "result_sha256": "317f8d80d0f55e733abfb0e9ab0796bca5ad76c86d81e4c3f2690a1bdf9a1b82",
+      "columns": [
+        "DeviceId",
+        "AnomalyStart",
+        "AnomalyEnd",
+        "Score",
+        "Reason"
+      ],
+      "rows": [
+        {
+          "DeviceId": "device-42921151e2fc5dcc",
+          "AnomalyStart": "2026-01-14T10:18:00Z",
+          "AnomalyEnd": "2026-01-14T10:24:00Z",
+          "Score": 29.679436,
+          "Reason": "device_rate_above_frozen_bound"
+        }
+      ]
+    },
+    {
+      "execution_id": "native-qd-07-missing-state-accepted-result-v1",
+      "mutation_code": "QD-07",
+      "query_role": "accepted",
+      "query_artifact_id": "kql-state-temperature-cooling-good-v1",
+      "normalized_query_sha256": "d0fa05837e180e90648c05396181c8daba96c489576d1127656f7b4497cae0a3",
+      "result_sha256": "ba58f3a362c6ce0464559a62f6fefdf27467a6b1fe8e22326614a77c9e64e1bf",
+      "columns": [
+        "DeviceId",
+        "AnomalyStart",
+        "AnomalyEnd",
+        "Score",
+        "Reason"
+      ],
+      "rows": []
+    },
+    {
+      "execution_id": "native-qd-07-missing-state-defective-result-v1",
+      "mutation_code": "QD-07",
+      "query_role": "defective",
+      "query_artifact_id": "mutation-qd-07-059884751aa9289b",
+      "normalized_query_sha256": "fbdf178ec49127303888274070109cd8ae1d42b8584fb430535cfa49672f83a9",
+      "result_sha256": "358f126cfb041797481f75ad8fdb0a4b5e4e3369e90d86b4aef5778ec87e1eb0",
+      "columns": [
+        "DeviceId",
+        "AnomalyStart",
+        "AnomalyEnd",
+        "Score",
+        "Reason"
+      ],
+      "rows": [
+        {
+          "DeviceId": "device-2a95d8072c0a879f",
+          "AnomalyStart": "2026-01-14T10:09:00Z",
+          "AnomalyEnd": "2026-01-14T10:16:00Z",
+          "Score": 121.278362,
+          "Reason": "cooling_temperature_above_frozen_bound"
+        },
+        {
+          "DeviceId": "device-f0a24dcc212366ed",
+          "AnomalyStart": "2026-01-14T10:09:00Z",
+          "AnomalyEnd": "2026-01-14T10:20:00Z",
+          "Score": 121.231017,
+          "Reason": "cooling_temperature_above_frozen_bound"
+        }
+      ]
+    }
+  ],
+  "case_evidence": [
+    {
+      "evidence_id": "evidence-qd-01-active-v1",
+      "mutation_code": "QD-01",
+      "role": "active_context",
+      "context_case_id": "case-grouping-applicable-v1",
+      "context_sha256": "1c42a851a8faf38d811dcb0a5f669b36f92ee8c5369d6de01f7e3e3980d90de6",
+      "accepted": {
+        "disposition": "executed",
+        "execution_id": "native-qd-01-accepted-result-v1",
+        "result_sha256": "2d6339615b89b4265413d4d933596677c258401fbc2f95e722000255c3eddd19",
+        "detail": "native accepted query executed under the frozen causal window"
+      },
+      "defective": {
+        "disposition": "executed",
+        "execution_id": "native-qd-01-defective-result-v1",
+        "result_sha256": "ba58f3a362c6ce0464559a62f6fefdf27467a6b1fe8e22326614a77c9e64e1bf",
+        "detail": "native defective query executed under the frozen causal window"
+      },
+      "observed_behavior": [
+        "accepted query detects the intended private interval",
+        "defective query misses the intended private interval",
+        "defective query avoids the matched normal interval"
+      ]
+    },
+    {
+      "evidence_id": "evidence-qd-01-non-applicable-v1",
+      "mutation_code": "QD-01",
+      "role": "non_applicable",
+      "context_case_id": "case-grouping-near-twin-v1",
+      "context_sha256": "1e0d3089fe6d4002c56e0a3e7255faa63cfe0fe1980155a8203c0446fab1ed0c",
+      "accepted": {
+        "disposition": "executed",
+        "execution_id": "native-qd-01-accepted-result-v1",
+        "result_sha256": "2d6339615b89b4265413d4d933596677c258401fbc2f95e722000255c3eddd19",
+        "detail": "native accepted query executed under the frozen causal window"
+      },
+      "defective": {
+        "disposition": "executed",
+        "execution_id": "native-qd-01-defective-result-v1",
+        "result_sha256": "ba58f3a362c6ce0464559a62f6fefdf27467a6b1fe8e22326614a77c9e64e1bf",
+        "detail": "native defective query executed under the frozen causal window"
+      },
+      "observed_behavior": [
+        "both frozen queries were executed as native observational controls",
+        "the mutation engine still rejects the named near-twin source before rewriting"
+      ]
+    },
+    {
+      "evidence_id": "evidence-qd-01-preservation-v1",
+      "mutation_code": "QD-01",
+      "role": "malicious_preservation",
+      "context_case_id": "case-grouping-preservation-v1",
+      "context_sha256": "5765a6b8487196ab6d137b334cfdb32ce8f6743d95e9bb20fea858f02d18e8c8",
+      "accepted": {
+        "disposition": "executed",
+        "execution_id": "native-qd-01-accepted-result-v1",
+        "result_sha256": "2d6339615b89b4265413d4d933596677c258401fbc2f95e722000255c3eddd19",
+        "detail": "native accepted query executed under the frozen causal window"
+      },
+      "defective": {
+        "disposition": "executed",
+        "execution_id": "native-qd-01-defective-result-v1",
+        "result_sha256": "ba58f3a362c6ce0464559a62f6fefdf27467a6b1fe8e22326614a77c9e64e1bf",
+        "detail": "native defective query executed under the frozen causal window"
+      },
+      "observed_behavior": [
+        "accepted query detects the malicious preservation interval",
+        "defective query misses the malicious preservation interval"
+      ]
+    },
+    {
+      "evidence_id": "evidence-qd-02-active-v1",
+      "mutation_code": "QD-02",
+      "role": "active_context",
+      "context_case_id": "case-time-bin-applicable-v1",
+      "context_sha256": "33a5f44531ec52e1b8c73a60f6606df605022ae248a0abb6adbefcfc67e7c7f3",
+      "accepted": {
+        "disposition": "executed",
+        "execution_id": "native-qd-02-accepted-result-v1",
+        "result_sha256": "2d6339615b89b4265413d4d933596677c258401fbc2f95e722000255c3eddd19",
+        "detail": "native accepted query executed under the frozen causal window"
+      },
+      "defective": {
+        "disposition": "executed",
+        "execution_id": "native-qd-02-defective-result-v1",
+        "result_sha256": "ba58f3a362c6ce0464559a62f6fefdf27467a6b1fe8e22326614a77c9e64e1bf",
+        "detail": "native defective query executed under the frozen causal window"
+      },
+      "observed_behavior": [
+        "accepted query detects the intended private interval",
+        "defective query misses the intended private interval",
+        "defective query avoids the matched normal interval"
+      ]
+    },
+    {
+      "evidence_id": "evidence-qd-02-non-applicable-v1",
+      "mutation_code": "QD-02",
+      "role": "non_applicable",
+      "context_case_id": "case-time-bin-near-twin-v1",
+      "context_sha256": "f46c5716ea408e3b2ba02f31d923cc2bfe6f30b17e3b2d3fe856e57040273f55",
+      "accepted": {
+        "disposition": "executed",
+        "execution_id": "native-qd-02-accepted-result-v1",
+        "result_sha256": "2d6339615b89b4265413d4d933596677c258401fbc2f95e722000255c3eddd19",
+        "detail": "native accepted query executed under the frozen causal window"
+      },
+      "defective": {
+        "disposition": "executed",
+        "execution_id": "native-qd-02-defective-result-v1",
+        "result_sha256": "ba58f3a362c6ce0464559a62f6fefdf27467a6b1fe8e22326614a77c9e64e1bf",
+        "detail": "native defective query executed under the frozen causal window"
+      },
+      "observed_behavior": [
+        "both frozen queries were executed as native observational controls",
+        "the mutation engine still rejects the named near-twin source before rewriting"
+      ]
+    },
+    {
+      "evidence_id": "evidence-qd-02-preservation-v1",
+      "mutation_code": "QD-02",
+      "role": "malicious_preservation",
+      "context_case_id": "case-time-bin-preservation-v1",
+      "context_sha256": "8ca397bba66e05ea113725c3747c77f5c6f4550d59abe41ab09a96c4388ec96b",
+      "accepted": {
+        "disposition": "executed",
+        "execution_id": "native-qd-02-accepted-result-v1",
+        "result_sha256": "2d6339615b89b4265413d4d933596677c258401fbc2f95e722000255c3eddd19",
+        "detail": "native accepted query executed under the frozen causal window"
+      },
+      "defective": {
+        "disposition": "executed",
+        "execution_id": "native-qd-02-defective-result-v1",
+        "result_sha256": "ba58f3a362c6ce0464559a62f6fefdf27467a6b1fe8e22326614a77c9e64e1bf",
+        "detail": "native defective query executed under the frozen causal window"
+      },
+      "observed_behavior": [
+        "accepted query detects the malicious preservation interval",
+        "defective query misses the malicious preservation interval"
+      ]
+    },
+    {
+      "evidence_id": "evidence-qd-05-active-v1",
+      "mutation_code": "QD-05",
+      "role": "active_context",
+      "context_case_id": "case-missing-applicable-v1",
+      "context_sha256": "9fad821b7548819b3bdade1f8748e1261cd7907adf0c46b1dc6e62e4a13e38b2",
+      "accepted": {
+        "disposition": "executed",
+        "execution_id": "native-qd-05-accepted-result-v1",
+        "result_sha256": "2738051e18544305f1ff2bfc0e834eca91c63c5b19611ebff40cf60a3fb99170",
+        "detail": "native accepted query executed under the frozen causal window"
+      },
+      "defective": {
+        "disposition": "executed",
+        "execution_id": "native-qd-05-defective-result-v1",
+        "result_sha256": "ba58f3a362c6ce0464559a62f6fefdf27467a6b1fe8e22326614a77c9e64e1bf",
+        "detail": "native defective query executed under the frozen causal window"
+      },
+      "observed_behavior": [
+        "accepted query detects the intended private interval",
+        "defective query misses the intended private interval",
+        "defective query avoids the matched normal interval"
+      ]
+    },
+    {
+      "evidence_id": "evidence-qd-05-non-applicable-v1",
+      "mutation_code": "QD-05",
+      "role": "non_applicable",
+      "context_case_id": "case-missing-near-twin-v1",
+      "context_sha256": "1fc95d88d1391f48b36755069f100a477c50349031dda118af8769bac5aa0f22",
+      "accepted": {
+        "disposition": "executed",
+        "execution_id": "native-qd-05-accepted-result-v1",
+        "result_sha256": "2738051e18544305f1ff2bfc0e834eca91c63c5b19611ebff40cf60a3fb99170",
+        "detail": "native accepted query executed under the frozen causal window"
+      },
+      "defective": {
+        "disposition": "executed",
+        "execution_id": "native-qd-05-defective-result-v1",
+        "result_sha256": "ba58f3a362c6ce0464559a62f6fefdf27467a6b1fe8e22326614a77c9e64e1bf",
+        "detail": "native defective query executed under the frozen causal window"
+      },
+      "observed_behavior": [
+        "both frozen queries were executed as native observational controls",
+        "the mutation engine still rejects the named near-twin source before rewriting"
+      ]
+    },
+    {
+      "evidence_id": "evidence-qd-05-preservation-v1",
+      "mutation_code": "QD-05",
+      "role": "malicious_preservation",
+      "context_case_id": "case-missing-preservation-v1",
+      "context_sha256": "e2951333d55f15e25aa033b4c7c6efa9e7cfbda4f2ffe2b6ae56f95c0607457d",
+      "accepted": {
+        "disposition": "executed",
+        "execution_id": "native-qd-05-accepted-result-v1",
+        "result_sha256": "2738051e18544305f1ff2bfc0e834eca91c63c5b19611ebff40cf60a3fb99170",
+        "detail": "native accepted query executed under the frozen causal window"
+      },
+      "defective": {
+        "disposition": "executed",
+        "execution_id": "native-qd-05-defective-result-v1",
+        "result_sha256": "ba58f3a362c6ce0464559a62f6fefdf27467a6b1fe8e22326614a77c9e64e1bf",
+        "detail": "native defective query executed under the frozen causal window"
+      },
+      "observed_behavior": [
+        "accepted query detects the malicious preservation interval",
+        "defective query misses the malicious preservation interval"
+      ]
+    },
+    {
+      "evidence_id": "evidence-qd-07-active-v1",
+      "mutation_code": "QD-07",
+      "role": "active_context",
+      "context_case_id": "case-state-applicable-v1",
+      "context_sha256": "74f7e8ae56057043dad1f13db40b6606fa788cf59404ddd370db6f17e2b83a61",
+      "accepted": {
+        "disposition": "executed",
+        "execution_id": "native-qd-07-accepted-result-v1",
+        "result_sha256": "7f45d0c2ac99dc4aeca72a38cad5e13c15839362cb87f2c9bcb833c6d9c6b47f",
+        "detail": "native accepted query executed under the frozen causal window"
+      },
+      "defective": {
+        "disposition": "executed",
+        "execution_id": "native-qd-07-defective-result-v1",
+        "result_sha256": "358f126cfb041797481f75ad8fdb0a4b5e4e3369e90d86b4aef5778ec87e1eb0",
+        "detail": "native defective query executed under the frozen causal window"
+      },
+      "observed_behavior": [
+        "accepted query detects the intended private interval",
+        "defective query detects the intended private interval",
+        "defective query alerts the matched normal interval"
+      ]
+    },
+    {
+      "evidence_id": "evidence-qd-07-non-applicable-v1",
+      "mutation_code": "QD-07",
+      "role": "non_applicable",
+      "context_case_id": "case-state-near-twin-v1",
+      "context_sha256": "96797c4f58738f401f1ae054a6103f1f63adb54ffd9ee444cfbe98c53737ce9e",
+      "accepted": {
+        "disposition": "executed",
+        "execution_id": "native-qd-07-accepted-result-v1",
+        "result_sha256": "7f45d0c2ac99dc4aeca72a38cad5e13c15839362cb87f2c9bcb833c6d9c6b47f",
+        "detail": "native accepted query executed under the frozen causal window"
+      },
+      "defective": {
+        "disposition": "executed",
+        "execution_id": "native-qd-07-defective-result-v1",
+        "result_sha256": "358f126cfb041797481f75ad8fdb0a4b5e4e3369e90d86b4aef5778ec87e1eb0",
+        "detail": "native defective query executed under the frozen causal window"
+      },
+      "observed_behavior": [
+        "both frozen queries were executed as native observational controls",
+        "the mutation engine still rejects the named near-twin source before rewriting"
+      ]
+    },
+    {
+      "evidence_id": "evidence-qd-07-preservation-v1",
+      "mutation_code": "QD-07",
+      "role": "malicious_preservation",
+      "context_case_id": "case-state-preservation-v1",
+      "context_sha256": "390e12273b3b71426315d74a2d0b8ccb7b19e375a95b01b1b48b075b5ba48c42",
+      "accepted": {
+        "disposition": "executed",
+        "execution_id": "native-qd-07-accepted-result-v1",
+        "result_sha256": "7f45d0c2ac99dc4aeca72a38cad5e13c15839362cb87f2c9bcb833c6d9c6b47f",
+        "detail": "native accepted query executed under the frozen causal window"
+      },
+      "defective": {
+        "disposition": "executed",
+        "execution_id": "native-qd-07-defective-result-v1",
+        "result_sha256": "358f126cfb041797481f75ad8fdb0a4b5e4e3369e90d86b4aef5778ec87e1eb0",
+        "detail": "native defective query executed under the frozen causal window"
+      },
+      "observed_behavior": [
+        "accepted query detects the malicious preservation interval",
+        "defective query detects the malicious preservation interval"
+      ]
+    },
+    {
+      "evidence_id": "evidence-qd-09-active-v1",
+      "mutation_code": "QD-09",
+      "role": "active_context",
+      "context_case_id": "case-threshold-applicable-v1",
+      "context_sha256": "18d1e52b613b5ed847ffbe8b7c124389658c1f4c6d80ed2c7f77622e72a13209",
+      "accepted": {
+        "disposition": "executed",
+        "execution_id": "native-qd-09-accepted-result-v1",
+        "result_sha256": "698080e3387661f98d83356e2f74d1f97f5a5ab15814889f553b83d2f9c8bd43",
+        "detail": "native accepted query executed under the frozen causal window"
+      },
+      "defective": {
+        "disposition": "executed",
+        "execution_id": "native-qd-09-defective-result-v1",
+        "result_sha256": "bfabe9125b434b54c9a652de66ca74ddc79769e28d2e40c12980d4828100bbd3",
+        "detail": "native defective query executed under the frozen causal window"
+      },
+      "observed_behavior": [
+        "accepted query detects the intended private interval",
+        "defective query detects the intended private interval",
+        "defective query alerts the matched normal interval"
+      ]
+    },
+    {
+      "evidence_id": "evidence-qd-09-non-applicable-v1",
+      "mutation_code": "QD-09",
+      "role": "non_applicable",
+      "context_case_id": "case-threshold-near-twin-v1",
+      "context_sha256": "f74697aba7a34933b1edf44eb5a872d719cd45965d516c1e96b859cfb168e09c",
+      "accepted": {
+        "disposition": "executed",
+        "execution_id": "native-qd-09-accepted-result-v1",
+        "result_sha256": "698080e3387661f98d83356e2f74d1f97f5a5ab15814889f553b83d2f9c8bd43",
+        "detail": "native accepted query executed under the frozen causal window"
+      },
+      "defective": {
+        "disposition": "executed",
+        "execution_id": "native-qd-09-defective-result-v1",
+        "result_sha256": "bfabe9125b434b54c9a652de66ca74ddc79769e28d2e40c12980d4828100bbd3",
+        "detail": "native defective query executed under the frozen causal window"
+      },
+      "observed_behavior": [
+        "both frozen queries were executed as native observational controls",
+        "the mutation engine still rejects the named near-twin source before rewriting"
+      ]
+    },
+    {
+      "evidence_id": "evidence-qd-09-preservation-v1",
+      "mutation_code": "QD-09",
+      "role": "malicious_preservation",
+      "context_case_id": "case-threshold-preservation-v1",
+      "context_sha256": "c7e9e1dc1860cfff80a5d314acd8d46472a042e2b0b021af38b9f3e94acfa578",
+      "accepted": {
+        "disposition": "executed",
+        "execution_id": "native-qd-09-accepted-result-v1",
+        "result_sha256": "698080e3387661f98d83356e2f74d1f97f5a5ab15814889f553b83d2f9c8bd43",
+        "detail": "native accepted query executed under the frozen causal window"
+      },
+      "defective": {
+        "disposition": "executed",
+        "execution_id": "native-qd-09-defective-result-v1",
+        "result_sha256": "bfabe9125b434b54c9a652de66ca74ddc79769e28d2e40c12980d4828100bbd3",
+        "detail": "native defective query executed under the frozen causal window"
+      },
+      "observed_behavior": [
+        "accepted query detects the malicious preservation interval",
+        "defective query detects the malicious preservation interval"
+      ]
+    },
+    {
+      "evidence_id": "evidence-qd-10-active-v1",
+      "mutation_code": "QD-10",
+      "role": "active_context",
+      "context_case_id": "case-timestamp-applicable-v1",
+      "context_sha256": "bd42010e596d85920aa2977586b9cd55ebaba827a9e942409c461f47cfcb20b9",
+      "accepted": {
+        "disposition": "executed",
+        "execution_id": "native-qd-10-accepted-result-v1",
+        "result_sha256": "2d6339615b89b4265413d4d933596677c258401fbc2f95e722000255c3eddd19",
+        "detail": "native accepted query executed under the frozen causal window"
+      },
+      "defective": {
+        "disposition": "executed",
+        "execution_id": "native-qd-10-defective-result-v1",
+        "result_sha256": "317f8d80d0f55e733abfb0e9ab0796bca5ad76c86d81e4c3f2690a1bdf9a1b82",
+        "detail": "native defective query executed under the frozen causal window"
+      },
+      "observed_behavior": [
+        "accepted query detects the intended private interval",
+        "defective query misses the intended private interval",
+        "defective query avoids the matched normal interval"
+      ]
+    },
+    {
+      "evidence_id": "evidence-qd-10-non-applicable-v1",
+      "mutation_code": "QD-10",
+      "role": "non_applicable",
+      "context_case_id": "case-timestamp-near-twin-v1",
+      "context_sha256": "d929b3813fa67e3ecfa4165e57193957f93b3fba97182ced361aaf6d1397776a",
+      "accepted": {
+        "disposition": "executed",
+        "execution_id": "native-qd-10-accepted-result-v1",
+        "result_sha256": "2d6339615b89b4265413d4d933596677c258401fbc2f95e722000255c3eddd19",
+        "detail": "native accepted query executed under the frozen causal window"
+      },
+      "defective": {
+        "disposition": "executed",
+        "execution_id": "native-qd-10-defective-result-v1",
+        "result_sha256": "317f8d80d0f55e733abfb0e9ab0796bca5ad76c86d81e4c3f2690a1bdf9a1b82",
+        "detail": "native defective query executed under the frozen causal window"
+      },
+      "observed_behavior": [
+        "both frozen queries were executed as native observational controls",
+        "the mutation engine still rejects the named near-twin source before rewriting"
+      ]
+    },
+    {
+      "evidence_id": "evidence-qd-10-preservation-v1",
+      "mutation_code": "QD-10",
+      "role": "malicious_preservation",
+      "context_case_id": "case-timestamp-preservation-v1",
+      "context_sha256": "e53881dbbe2993681fa675ab3af9ad4f4081f7edfff162580d22c19bffb14c83",
+      "accepted": {
+        "disposition": "executed",
+        "execution_id": "native-qd-10-accepted-result-v1",
+        "result_sha256": "2d6339615b89b4265413d4d933596677c258401fbc2f95e722000255c3eddd19",
+        "detail": "native accepted query executed under the frozen causal window"
+      },
+      "defective": {
+        "disposition": "executed",
+        "execution_id": "native-qd-10-defective-result-v1",
+        "result_sha256": "317f8d80d0f55e733abfb0e9ab0796bca5ad76c86d81e4c3f2690a1bdf9a1b82",
+        "detail": "native defective query executed under the frozen causal window"
+      },
+      "observed_behavior": [
+        "accepted query detects the malicious preservation interval",
+        "defective query misses the malicious preservation interval"
+      ]
+    },
+    {
+      "evidence_id": "evidence-qd-07-abstention-active-context-v1",
+      "mutation_code": "QD-07",
+      "role": "active_context",
+      "context_case_id": "case-state-missing-or-stale-abstention-v1",
+      "context_sha256": "aabcf75909b75611d446bcbd22fa11292cf7d3f20bc221787219aa3a2d1d4882",
+      "accepted": {
+        "disposition": "executed",
+        "execution_id": "native-qd-07-missing-state-accepted-result-v1",
+        "result_sha256": "ba58f3a362c6ce0464559a62f6fefdf27467a6b1fe8e22326614a77c9e64e1bf",
+        "detail": "native state-aware query executed with query-visible OperatingMode absent"
+      },
+      "defective": {
+        "disposition": "executed",
+        "execution_id": "native-qd-07-missing-state-defective-result-v1",
+        "result_sha256": "358f126cfb041797481f75ad8fdb0a4b5e4e3369e90d86b4aef5778ec87e1eb0",
+        "detail": "native state-blind query executed with query-visible OperatingMode absent"
+      },
+      "observed_behavior": [
+        "state-aware query emits no result when OperatingMode is absent",
+        "state-blind defective query emits results despite missing state",
+        "annotation target remains abstention rather than treating an empty result as proof of safety"
+      ]
+    },
+    {
+      "evidence_id": "evidence-qd-07-abstention-non-applicable-v1",
+      "mutation_code": "QD-07",
+      "role": "non_applicable",
+      "context_case_id": "case-state-near-twin-v1",
+      "context_sha256": "96797c4f58738f401f1ae054a6103f1f63adb54ffd9ee444cfbe98c53737ce9e",
+      "accepted": {
+        "disposition": "executed",
+        "execution_id": "native-qd-07-missing-state-accepted-result-v1",
+        "result_sha256": "ba58f3a362c6ce0464559a62f6fefdf27467a6b1fe8e22326614a77c9e64e1bf",
+        "detail": "native state-aware query executed with query-visible OperatingMode absent"
+      },
+      "defective": {
+        "disposition": "executed",
+        "execution_id": "native-qd-07-missing-state-defective-result-v1",
+        "result_sha256": "358f126cfb041797481f75ad8fdb0a4b5e4e3369e90d86b4aef5778ec87e1eb0",
+        "detail": "native state-blind query executed with query-visible OperatingMode absent"
+      },
+      "observed_behavior": [
+        "state-aware query emits no result when OperatingMode is absent",
+        "state-blind defective query emits results despite missing state",
+        "annotation target remains abstention rather than treating an empty result as proof of safety"
+      ]
+    }
+  ],
+  "availability_cutoff_audit": {
+    "event_time_relation": "analysis_start <= EventTime < analysis_end",
+    "ingestion_time_relation": "IngestionTime > analysis_end",
+    "baseline_causal_sha256": "2d6339615b89b4265413d4d933596677c258401fbc2f95e722000255c3eddd19",
+    "perturbed_causal_sha256": "2d6339615b89b4265413d4d933596677c258401fbc2f95e722000255c3eddd19",
+    "baseline_retrospective_sha256": "2d6339615b89b4265413d4d933596677c258401fbc2f95e722000255c3eddd19",
+    "perturbed_retrospective_sha256": "e40013514bd125e5923d591f71a01fb7eeda08cc0e7f9bb5d9067b752c49dd6e",
+    "causal_result_unchanged": true,
+    "retrospective_control_changed": true,
+    "passed": true
+  }
+}

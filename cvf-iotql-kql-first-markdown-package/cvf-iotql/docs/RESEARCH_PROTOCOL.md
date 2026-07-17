@@ -108,7 +108,14 @@ Exact implementation and coefficients must be recorded in experiment manifests.
 
 ### Primary temporal setting — causal replay
 
-Primary security-detection results use causal replay. For each decision checkpoint, the query receives an explicit `analysis_end` and must not access telemetry after that time. Retrospective full-series anomaly analysis may be evaluated as a separate task but must not be mixed with causal results.
+Primary security-detection results use causal replay. For each decision
+checkpoint, the query receives explicit `analysis_start` and `analysis_end`
+bounds. Behavioral attribution uses
+`analysis_start <= EventTime < analysis_end`, and data availability separately
+requires `IngestionTime <= analysis_end`. This retains observable late-arrival
+delay while preventing post-cutoff rows from leaking into the decision.
+Retrospective full-series anomaly analysis may be evaluated as a separate task
+but must not be mixed with causal results.
 
 The harness should test for future-data leakage by injecting post-cutoff values that would change a retrospective baseline while leaving the pre-cutoff history unchanged.
 

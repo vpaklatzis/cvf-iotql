@@ -443,13 +443,16 @@ def _kusto_manifest(
     causal_events = [
         event
         for event in pilot.telemetry
-        if analysis_start <= event.event_time <= analysis_end
+        if analysis_start <= event.event_time < analysis_end
+        and event.ingestion_time <= analysis_end
     ]
     causal_devices = {event.device_id for event in causal_events}
     return {
         "causal_window": {
             "analysis_end": _datetime_text(analysis_end),
             "analysis_start": _datetime_text(analysis_start),
+            "availability_cutoff_field": "IngestionTime <= analysis_end",
+            "event_time_interval": "[analysis_start, analysis_end)",
             "expected_devices": len(causal_devices),
             "expected_rows": len(causal_events),
         },
@@ -459,7 +462,7 @@ def _kusto_manifest(
         "format": "csv",
         "host_path": _host_path_text(telemetry_path),
         "mapping_reference": "IoTTelemetryCsvMapping",
-        "schema_version": 1,
+        "schema_version": 2,
         "sha256": hashes.telemetry,
         "source": "synthetic",
         "table": "IoTTelemetry",

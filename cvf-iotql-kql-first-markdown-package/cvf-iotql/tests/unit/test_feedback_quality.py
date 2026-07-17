@@ -8,9 +8,7 @@ from datetime import UTC, datetime
 from cvf_iotql.domain import (
     AdjudicationDecision,
     AdjudicationRecord,
-    AnnotationReview,
-    AnnotationSource,
-    AnnotationStatus,
+    AnalystCatalogReview,
     EvidenceKind,
     EvidenceReference,
     FeedbackEpisode,
@@ -18,11 +16,14 @@ from cvf_iotql.domain import (
     ReviewerKind,
 )
 from cvf_iotql.feedback import (
+    FIRST_REVIEW_FEEDBACK_CATALOG,
+    REVIEW_CANDIDATE_FEEDBACK_CATALOG,
     EpisodeQualityReport,
     FeedbackCatalog,
     MutationCoverageDisposition,
     QualityCode,
     QualityGate,
+    build_analyst_catalog_review,
     episode_sha256,
     evaluate_feedback_catalog,
     load_feedback_catalog,
@@ -33,51 +34,40 @@ from cvf_iotql.feedback import (
 NOW = datetime(2026, 7, 17, 13, 0, tzinfo=UTC)
 
 
-def _accepted_episode() -> FeedbackEpisode:
-    draft = load_feedback_catalog().episodes[0]
-    return replace(
-        draft,
-        annotation_confidence=0.8,
-        status=AnnotationStatus.ACCEPTED,
-        provenance=replace(
-            draft.provenance,
-            source=AnnotationSource.HUMAN_AUTHORED,
-            author_id="analyst-human-author",
-        ),
-    )
-
-
 def _review(
-    episode: FeedbackEpisode,
+    catalog: FeedbackCatalog,
     *,
     review_id: str,
     reviewer_id: str,
     decision: ReviewDecision = ReviewDecision.ACCEPT,
     reviewer_kind: ReviewerKind = ReviewerKind.HUMAN,
-) -> AnnotationReview:
-    accepted = decision is ReviewDecision.ACCEPT
-    return AnnotationReview(
-        schema_version=1,
+) -> AnalystCatalogReview:
+    review = build_analyst_catalog_review(
+        catalog,
         review_id=review_id,
-        episode_id=episode.episode_id,
-        episode_version=episode.episode_version,
-        episode_sha256=episode_sha256(episode),
         reviewer_id=reviewer_id,
-        reviewer_kind=reviewer_kind,
+        reviewer_role="SOC Analyst",
         decision=decision,
-        diagnosis_agreement=True,
-        applicability_agreement=accepted,
-        non_applicability_agreement=True,
-        expected_behavior_agreement=True,
-        comments=() if accepted else ("Applicability scope needs review.",),
+        approved_confidence=0.8,
+        comments=(
+            ()
+            if decision is ReviewDecision.ACCEPT
+            else ("Applicability scope needs review.",)
+        ),
         created_at=NOW,
+        agreement_overrides=(
+            None
+            if decision is ReviewDecision.ACCEPT
+            else {"applicability_agreement": False}
+        ),
     )
+    return replace(review, reviewer_kind=reviewer_kind)
 
 
 def _catalog_with(
     episode: FeedbackEpisode,
     *,
-    reviews: tuple[AnnotationReview, ...] = (),
+    reviews: tuple[AnalystCatalogReview, ...] = (),
     adjudications: tuple[AdjudicationRecord, ...] = (),
 ) -> FeedbackCatalog:
     catalog = load_feedback_catalog()
@@ -88,7 +78,7 @@ def _catalog_with(
     return replace(
         catalog,
         episodes=episodes,
-        reviews=reviews,
+        analyst_reviews=reviews,
         adjudications=adjudications,
     )
 
@@ -100,11 +90,38 @@ def _episode_report(catalog: FeedbackCatalog, episode_id: str) -> EpisodeQuality
     )
 
 
-def test_drafts_expose_every_release_blocker_without_failing_machine_quality() -> None:
+def test_primary_review_leaves_only_the_independent_review_gate_open() -> None:
+    report = evaluate_feedback_catalog(
+        load_feedback_catalog(FIRST_REVIEW_FEEDBACK_CATALOG),
+        load_feedback_policy(),
+    )
+
+    for episode_report in report.episode_reports:
+        assert episode_report.machine_quality_passed
+        assert not episode_report.release_eligible
+        assert {issue.code for issue in episode_report.issues} == {
+            QualityCode.INDEPENDENT_REVIEWS_MISSING
+        }
+        assert {issue.gate for issue in episode_report.issues} == {QualityGate.RELEASE}
+
+
+def test_committed_independent_reviews_close_every_release_gate() -> None:
     report = evaluate_feedback_catalog(load_feedback_catalog(), load_feedback_policy())
+
+    assert report.machine_pass_count == report.episode_count == 7
+    assert report.release_ready_count == report.episode_count
+    assert report.all_machine_quality_passed
+    assert report.all_release_ready
+    assert all(not episode_report.issues for episode_report in report.episode_reports)
+
+
+def test_immutable_candidate_exposes_every_unreviewed_release_blocker() -> None:
+    report = evaluate_feedback_catalog(
+        load_feedback_catalog(REVIEW_CANDIDATE_FEEDBACK_CATALOG),
+        load_feedback_policy(),
+    )
     expected = {
         QualityCode.HUMAN_AUTHORSHIP_REQUIRED,
-        QualityCode.STATUS_NOT_ACCEPTED,
         QualityCode.CONFIDENCE_BELOW_MINIMUM,
         QualityCode.INDEPENDENT_REVIEWS_MISSING,
     }
@@ -119,15 +136,16 @@ def test_drafts_expose_every_release_blocker_without_failing_machine_quality() -
 def test_two_independent_accepting_human_reviews_make_episode_release_eligible() -> (
     None
 ):
-    episode = _accepted_episode()
+    catalog = load_feedback_catalog()
+    episode = catalog.episodes[0]
     reviews = (
         _review(
-            episode,
+            catalog,
             review_id="review-human-a-v1",
             reviewer_id="analyst-human-reviewer-a",
         ),
         _review(
-            episode,
+            catalog,
             review_id="review-human-b-v1",
             reviewer_id="analyst-human-reviewer-b",
         ),
@@ -150,21 +168,46 @@ def test_two_independent_accepting_human_reviews_make_episode_release_eligible()
     assert resolution[0].disposition is (MutationCoverageDisposition.APPROVED_EPISODE)
     assert resolution[0].approved_episode_ids == (episode.episode_id,)
     assert resolution[0].deferral is None
+    assert catalog.episodes[0].provenance == episode.provenance
+    assert catalog.episodes[0].annotation_confidence == 0.4
+    assert catalog.episodes[0].status.value == "needs_human_review"
+
+
+def test_one_structured_human_review_does_not_close_independent_gate() -> None:
+    catalog = load_feedback_catalog()
+    episode = catalog.episodes[0]
+    review = _review(
+        catalog,
+        review_id="review-human-only-v1",
+        reviewer_id="analyst-human-reviewer-a",
+    )
+
+    report = _episode_report(
+        _catalog_with(episode, reviews=(review,)), episode.episode_id
+    )
+
+    assert not report.release_eligible
+    assert {issue.code for issue in report.issues} == {
+        QualityCode.INDEPENDENT_REVIEWS_MISSING
+    }
 
 
 def test_automated_reviews_never_satisfy_human_release_gate() -> None:
-    episode = _accepted_episode()
+    catalog = load_feedback_catalog()
+    episode = catalog.episodes[0]
     reviews = (
         _review(
-            episode,
+            catalog,
             review_id="review-automated-a-v1",
             reviewer_id="automated-check-a",
+            decision=ReviewDecision.REQUEST_CHANGES,
             reviewer_kind=ReviewerKind.AUTOMATED,
         ),
         _review(
-            episode,
+            catalog,
             review_id="review-automated-b-v1",
             reviewer_id="automated-check-b",
+            decision=ReviewDecision.REQUEST_CHANGES,
             reviewer_kind=ReviewerKind.AUTOMATED,
         ),
     )
@@ -180,15 +223,16 @@ def test_automated_reviews_never_satisfy_human_release_gate() -> None:
 
 
 def test_two_records_from_one_human_are_not_independent_reviews() -> None:
-    episode = _accepted_episode()
+    catalog = load_feedback_catalog()
+    episode = catalog.episodes[0]
     reviews = (
         _review(
-            episode,
+            catalog,
             review_id="review-same-human-a-v1",
             reviewer_id="analyst-human-reviewer-a",
         ),
         _review(
-            episode,
+            catalog,
             review_id="review-same-human-b-v1",
             reviewer_id="analyst-human-reviewer-a",
         ),
@@ -205,15 +249,16 @@ def test_two_records_from_one_human_are_not_independent_reviews() -> None:
 
 
 def test_independent_human_adjudication_resolves_conflicting_reviews() -> None:
-    episode = _accepted_episode()
+    catalog = load_feedback_catalog()
+    episode = catalog.episodes[0]
     reviews = (
         _review(
-            episode,
+            catalog,
             review_id="review-conflict-a-v1",
             reviewer_id="analyst-human-reviewer-a",
         ),
         _review(
-            episode,
+            catalog,
             review_id="review-conflict-b-v1",
             reviewer_id="analyst-human-reviewer-b",
             decision=ReviewDecision.REQUEST_CHANGES,
@@ -248,15 +293,16 @@ def test_independent_human_adjudication_resolves_conflicting_reviews() -> None:
 
 
 def test_automated_adjudication_cannot_resolve_human_review_conflict() -> None:
-    episode = _accepted_episode()
+    catalog = load_feedback_catalog()
+    episode = catalog.episodes[0]
     reviews = (
         _review(
-            episode,
+            catalog,
             review_id="review-auto-adjudication-a-v1",
             reviewer_id="analyst-human-reviewer-a",
         ),
         _review(
-            episode,
+            catalog,
             review_id="review-auto-adjudication-b-v1",
             reviewer_id="analyst-human-reviewer-b",
             decision=ReviewDecision.REJECT,
@@ -340,9 +386,10 @@ def test_machine_gate_rejects_tampered_hash_missing_evidence_and_private_text() 
 
 
 def test_machine_gate_rejects_private_review_comments() -> None:
-    episode = _accepted_episode()
+    catalog = load_feedback_catalog()
+    episode = catalog.episodes[0]
     review = _review(
-        episode,
+        catalog,
         review_id="review-private-comment-v1",
         reviewer_id="analyst-human-reviewer-a",
     )
@@ -353,9 +400,7 @@ def test_machine_gate_rejects_private_review_comments() -> None:
 
     assert not report.all_machine_quality_passed
     assert any(
-        issue.code is QualityCode.PRIVATE_CONTENT
-        and issue.episode_id == episode.episode_id
-        for issue in report.catalog_issues
+        issue.code is QualityCode.PRIVATE_CONTENT for issue in report.catalog_issues
     )
 
 

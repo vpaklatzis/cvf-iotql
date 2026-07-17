@@ -9,8 +9,6 @@ from enum import StrEnum
 
 from cvf_iotql.domain import (
     AdjudicationDecision,
-    AnnotationSource,
-    AnnotationStatus,
     AnnotationTargetKind,
     EvidenceKind,
     FeedbackEpisode,
@@ -25,6 +23,7 @@ from cvf_iotql.feedback.catalog import (
     FeedbackCatalog,
     episode_sha256,
 )
+from cvf_iotql.feedback.contexts import FEEDBACK_CONTEXT_BY_ID
 from cvf_iotql.feedback.policy import FeedbackPolicy
 from cvf_iotql.mutations import (
     FEEDBACK_PRINCIPLES,
@@ -399,6 +398,15 @@ def _catalog_issues(
                     episode_id=review.episode_id,
                 )
             )
+    for analyst_review in catalog.analyst_reviews:
+        if _contains_private_content(analyst_review.comments):
+            issues.append(
+                QualityIssue(
+                    gate=QualityGate.MACHINE,
+                    code=QualityCode.PRIVATE_CONTENT,
+                    message="analyst review comments contain private or sensitive content",
+                )
+            )
     for adjudication in catalog.adjudications:
         if _contains_private_content((adjudication.rationale,)):
             issues.append(
@@ -632,7 +640,7 @@ def _check_evidence(
         )
     mutation_ids = {mutation.code.value for mutation in MUTATION_CATALOG}
     fixture_ids = set(SOURCE_FIXTURE_BY_ID)
-    case_ids = {case.case_id for item in FEEDBACK_PRINCIPLES for case in item.cases}
+    case_ids = set(FEEDBACK_CONTEXT_BY_ID)
     allowed = {
         EvidenceKind.MUTATION: mutation_ids,
         EvidenceKind.QUERY_FIXTURE: fixture_ids,
@@ -746,64 +754,62 @@ def _check_release(
                 "episode provenance policy differs from the frozen catalog policy",
             )
         )
-    if (
-        policy.require_human_authored_scope
-        and episode.provenance.source is not AnnotationSource.HUMAN_AUTHORED
-    ):
+    digest = episode_sha256(episode)
+    attested_reviews = tuple(
+        (
+            review,
+            next(
+                attestation
+                for attestation in review.episode_attestations
+                if attestation.episode_id == episode.episode_id
+            ),
+        )
+        for review in catalog.analyst_reviews
+        if review.reviewer_kind is ReviewerKind.HUMAN
+        and review.reviewer_id != episode.provenance.author_id
+    )
+    human_scope_reviews = tuple(
+        (review, attestation)
+        for review, attestation in attested_reviews
+        if review.decision is ReviewDecision.ACCEPT and attestation.all_dimensions_agree
+    )
+    if policy.require_human_authored_scope and not human_scope_reviews:
         issues.append(
             _episode_issue(
                 episode,
                 QualityGate.RELEASE,
                 QualityCode.HUMAN_AUTHORSHIP_REQUIRED,
-                "release requires human-authored applicability and counter-scope",
+                "release requires a structured human attestation of the draft scope",
             )
         )
-    if episode.status is not AnnotationStatus.ACCEPTED:
-        issues.append(
-            _episode_issue(
-                episode,
-                QualityGate.RELEASE,
-                QualityCode.STATUS_NOT_ACCEPTED,
-                "episode status is not accepted",
-            )
-        )
-    if episode.annotation_confidence < policy.minimum_release_confidence:
+    if not human_scope_reviews or any(
+        attestation.approved_confidence < policy.minimum_release_confidence
+        for _, attestation in human_scope_reviews
+    ):
         issues.append(
             _episode_issue(
                 episode,
                 QualityGate.RELEASE,
                 QualityCode.CONFIDENCE_BELOW_MINIMUM,
-                "annotation confidence is below the frozen release threshold",
+                "human-approved confidence is absent or below the frozen release threshold",
             )
         )
-    digest = episode_sha256(episode)
-    linked_reviews = tuple(
-        review
-        for review in catalog.reviews
-        if review.episode_id == episode.episode_id
-        and review.episode_version == episode.episode_version
-        and review.episode_sha256 == digest
-    )
-    human_reviews = tuple(
-        review
-        for review in linked_reviews
-        if review.reviewer_kind is ReviewerKind.HUMAN
-        and review.reviewer_id != episode.provenance.author_id
-    )
-    distinct_reviewers = {review.reviewer_id for review in human_reviews}
-    accepting_reviewers = {
-        review.reviewer_id
-        for review in human_reviews
-        if review.decision is ReviewDecision.ACCEPT
-    }
+    distinct_reviewers = {review.reviewer_id for review, _ in attested_reviews}
+    accepting_reviewers = {review.reviewer_id for review, _ in human_scope_reviews}
     has_enough_accepts = (
         len(distinct_reviewers) >= policy.required_independent_reviews
         and len(accepting_reviewers) >= policy.required_independent_reviews
     )
     conflicts = any(
-        review.decision is not ReviewDecision.ACCEPT for review in human_reviews
+        review.decision is not ReviewDecision.ACCEPT
+        or not attestation.all_dimensions_agree
+        for review, attestation in attested_reviews
     )
-    if has_enough_accepts and not conflicts:
+    confidences_pass = bool(human_scope_reviews) and all(
+        attestation.approved_confidence >= policy.minimum_release_confidence
+        for _, attestation in human_scope_reviews
+    )
+    if has_enough_accepts and not conflicts and confidences_pass:
         return
     if len(distinct_reviewers) < policy.required_independent_reviews:
         issues.append(
@@ -828,8 +834,8 @@ def _check_release(
         if episode.target.kind is AnnotationTargetKind.ABSTAIN
         else AdjudicationDecision.ACCEPT
     )
-    human_review_ids = {review.review_id for review in human_reviews}
-    human_reviewer_ids = {review.reviewer_id for review in human_reviews}
+    human_review_ids = {review.review_id for review, _ in attested_reviews}
+    human_reviewer_ids = {review.reviewer_id for review, _ in attested_reviews}
     resolved = tuple(
         adjudication
         for adjudication in matching_adjudications

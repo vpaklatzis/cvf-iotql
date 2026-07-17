@@ -2,9 +2,12 @@
 
 from cvf_iotql.feedback.catalog import (
     DEFAULT_FEEDBACK_CATALOG,
+    FIRST_REVIEW_FEEDBACK_CATALOG,
     QD08_DECISION_ID,
     QD08_DEFERRAL_REASON,
     QD08_TRACKING_ISSUE,
+    REVIEW_CANDIDATE_FEEDBACK_CATALOG,
+    SOURCE_FEEDBACK_CATALOG,
     DeferredMutationCoverage,
     FeedbackCatalog,
     FeedbackCatalogError,
@@ -31,13 +34,20 @@ from cvf_iotql.feedback.quality import (
     evaluate_feedback_catalog,
     resolve_requested_mutations,
 )
+from cvf_iotql.feedback.review import (
+    analyst_review_payload,
+    build_analyst_catalog_review,
+)
 
 __all__ = [
     "DEFAULT_FEEDBACK_CATALOG",
     "DEFAULT_FEEDBACK_POLICY",
+    "FIRST_REVIEW_FEEDBACK_CATALOG",
     "QD08_DECISION_ID",
     "QD08_DEFERRAL_REASON",
     "QD08_TRACKING_ISSUE",
+    "REVIEW_CANDIDATE_FEEDBACK_CATALOG",
+    "SOURCE_FEEDBACK_CATALOG",
     "CatalogQualityReport",
     "DeferredMutationCoverage",
     "EpisodeQualityReport",
@@ -52,6 +62,8 @@ __all__ = [
     "QualityIssue",
     "RequestedMutationCoverageError",
     "RequestedMutationResolution",
+    "analyst_review_payload",
+    "build_analyst_catalog_review",
     "canonical_sha256",
     "episode_sha256",
     "evaluate_feedback_catalog",

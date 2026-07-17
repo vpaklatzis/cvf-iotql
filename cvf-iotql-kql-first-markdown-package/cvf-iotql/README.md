@@ -2,7 +2,7 @@
 
 **Version:** 0.1
 **Prepared:** 2026-07-17
-**Status:** Issues 006–008 implemented; Issue 009 machine workflow implemented with human review pending; experiments not started
+**Status:** Issues 006–009 implemented; Issue 009 human-review gate passed; experiments not started
 
 CVF-IoTQL studies whether a language model can learn from **contextualized analyst verbal feedback** to improve executable KQL queries for IoT and cyber-physical time-series analytics without overgeneralizing thresholds, windows, interpolation choices, exclusions, or device-specific assumptions.
 
@@ -52,7 +52,7 @@ make PYTHON=.venv/bin/python validate-data
 make PYTHON=.venv/bin/python generate-pilot
 ```
 
-Validate the committed Issue 009 feedback drafts without Docker or an external
+Validate the committed Issue 009 review state without Docker or an external
 service:
 
 ```bash
@@ -60,14 +60,20 @@ make PYTHON=.venv/bin/python validate-feedback
 ```
 
 The default command validates schema, deterministic mutation/query provenance,
-scoped implemented/deferred coverage, public evidence, abstention semantics,
-and private-content exclusions. The current catalog declares seven episodes
-across six mutation families, including one QD-07 abstention, and identifies
-QD-08 as deferred rather than absent or implemented.
-The separate `validate-feedback --require-release-ready` profile also requires
-human authorship, accepted confidence/status, and independent human review. It
-is expected to remain nonzero for the committed `llm_draft` records until real
-analyst review is recorded; machine validation is not training approval.
+scoped implemented/deferred coverage, hashed active contexts, native evidence
+bindings, abstention semantics, preserved v1 draft provenance, and
+private-content exclusions. The default review-state artifact derives from the
+immutable v2 candidate and contains two independent hash-bound analyst reviews.
+It declares seven episodes across six mutation families, including one QD-07
+abstention, and identifies QD-08 as deferred rather than absent or implemented.
+The rejected v1 catalog remains a hashed source artifact.
+
+The separate `validate-feedback --require-release-ready` profile requires two
+independent structured human reviews with complete per-episode attestations and
+human-approved confidence. Review does not rewrite the original `llm_draft`
+source, `0.4` draft confidence, or `needs_human_review` status. The profile
+now passes for all seven episodes. This authorizes Issue 010 compilation under
+the frozen policy; it does not rewrite the preserved draft provenance.
 
 The generator reads `configs/scenarios/pilot.toml`, creates all three pilot
 families, and reports actual row counts and SHA-256 hashes. Query-visible
@@ -161,7 +167,11 @@ performance benchmarks or experimental results.
 | `configs/scenarios/pilot.toml` | Versioned deterministic pilot parameters and root seed |
 | `configs/evaluation/pilot.toml` | Frozen causal, point-bin, and interval-matching policy |
 | `configs/feedback/pilot.toml` | Frozen annotation and human release policy |
-| `data/annotations/pilot-feedback-drafts-v1.json` | Versioned machine-valid feedback and abstention drafts; not human-approved |
+| `data/annotations/pilot-feedback-review-candidate-v2.json` | Canonical hash-bound seven-episode SOC review candidate; no reviews appended |
+| `data/annotations/pilot-feedback-review-state-v2-r1.json` | Candidate-derived state with one hash-bound SOC analyst review; not release-ready |
+| `data/annotations/pilot-feedback-review-state-v2-r2.json` | Release-ready state with two independent accepting analyst reviews |
+| `data/annotations/pilot-feedback-drafts-v1.json` | Rejected v1 source retained for immutable provenance |
+| `tests/fixtures/evaluation/pilot-feedback-native-evidence-v1.json` | Private native accepted/defective result evidence; never mounted into Kusto |
 | `src/cvf_iotql/` | Typed package, domain models, generator, Kusto harness, canonical KQL fixtures, mutations, evaluator, and CLI |
 | `tests/unit/` | Unit tests independent of Docker and Kusto |
 | `tests/kusto/` | Explicitly marked native emulator integration test |

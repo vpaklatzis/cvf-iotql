@@ -213,15 +213,36 @@ schema. In particular, `execution_evidence` and `expected_behavior` may contain
 private interval IDs and must never be copied wholesale into model-visible
 feedback.
 
-Issue 009 materializes only the public annotation slice in
-`data/annotations/pilot-feedback-drafts-v1.json`. Its evidence references are
+Issue 009 materializes only the public annotation slice in the canonical
+`data/annotations/pilot-feedback-review-candidate-v2.json`; the v1 drafts are
+retained as immutable source provenance. The first human decision is appended
+only in the candidate-derived
+`data/annotations/pilot-feedback-review-state-v2-r1.json`. The independent
+decision is appended in `pilot-feedback-review-state-v2-r2.json`; the candidate
+and r1 snapshot remain unchanged. Public evidence references remain
 limited to allowlisted mutation codes, canonical query fixture IDs, and public
 context-case IDs. Query text is represented by versioned fixture IDs and
-normalized hashes. Hidden interval IDs, anomaly boundaries, expected native
-rows, raw device IDs, and final-test outcomes remain in the private evaluator
-artifacts under `tests/fixtures/evaluation/` or generated `data/labels/` tree.
-The typed schema supports either a corrected-query reference or an abstention
-target with missing context, never both.
+normalized hashes. Each v2 episode also stores a hashed active context and
+three hashed references into the private native execution report for active,
+non-applicable, and malicious-preservation behavior. The report holds result
+IDs/hashes and evaluator behavior; those private outcomes are not copied into
+model-visible feedback.
+
+Hidden interval IDs, anomaly boundaries, raw device IDs, and final-test
+outcomes remain in private evaluator artifacts under
+`tests/fixtures/evaluation/` or generated `data/labels/`. Only `IoTTelemetry`
+is ingested by the feedback evidence harness. The typed schema supports either
+a corrected-query reference or an abstention target with missing context,
+never both. The QD-07 abstention active context is
+`case-state-missing-or-stale-abstention-v1` and its context hash incorporates
+`operating-mode-freshness-pilot-v1`.
+
+Analyst reviews are separate from episodes. They bind the complete candidate
+hash and every episode hash while retaining the source `llm_draft` provenance,
+draft confidence, and draft status. Human-approved confidence belongs to the
+review attestation, not the source episode. The current review state has two
+independent accepting analyst attestations at confidence `0.8`, satisfying the
+frozen release policy for all seven episodes.
 
 The catalog root also carries redundant, machine-validated scope metadata:
 

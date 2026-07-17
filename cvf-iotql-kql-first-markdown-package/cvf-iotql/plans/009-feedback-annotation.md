@@ -1,7 +1,7 @@
 # Build the Versioned Feedback Annotation Workflow
 
 **Issue or milestone:** 009 — Feedback annotation workflow
-**Status:** Active
+**Status:** Complete
 **Owner:** Codex
 **Created:** 2026-07-17
 **Last updated:** 2026-07-17
@@ -17,8 +17,8 @@ when missing context makes a safe query target impossible.
 The implementation will expose a local `cvf_iotql validate-feedback` command
 and Make target. The default validation profile will prove schema, provenance,
 catalog cross-reference, scope, evidence, and leakage invariants. A separate
-release-ready profile will additionally require human authorship and the frozen
-review policy.
+release-ready profile will additionally require structured human attestation
+and the frozen review policy without rewriting draft authorship.
 
 A follow-up amendment makes catalog scope explicit so downstream work cannot
 interpret an absent mutation as implemented. It records seven episodes across
@@ -26,11 +26,38 @@ six oracle-supported mutation families and one QD-07 abstention, carries the
 human-approved QD-08 deferral as structured metadata, and provides a reusable
 fail-closed resolution gate for Issue 010.
 
+A second review amendment follows the SOC analyst's explicit rejection of
+catalog
+`06ff3690a7ab71f1ae97f3ac158fe7c23614e9079f6cae4e70176cb2dcfaf724`.
+That rejection approves only the coverage declaration and QD-08 deferral, not
+the seven episode bodies. Before another approval request, the candidate must:
+
+- bind every episode to one immutable active context with a role, case ID, and
+  context hash;
+- give the QD-07 abstention a dedicated missing-or-stale-state context and an
+  observable OperatingMode freshness policy;
+- bind active, non-applicable, and malicious-preservation roles to immutable
+  native execution evidence for accepted and defective behavior; the
+  non-applicable executions are observational controls while source mutation
+  still fails closed;
+- incorporate the analyst's narrowed QD-01, interval-level QD-02,
+  missing-evidence QD-05, available-state QD-09, and causal-time QD-10
+  semantics;
+- preserve the original `llm_draft` provenance, confidence, status, complete
+  source catalog hash, and source episode hashes; and
+- produce an exact proposed human review record containing the complete
+  reviewed-catalog SHA-256, but append no acceptance before explicit approval.
+
+The QD-10 revision is also an implementation correction: causal execution must
+attribute behavior by `EventTime` while excluding rows whose `IngestionTime`
+is later than `analysis_end`. A native post-availability perturbation must
+prove the cutoff; prose alone is insufficient.
+
 Issue 009 cannot truthfully satisfy the human-review portion merely through
 repository automation. The initial committed episodes will therefore be
 labelled `llm_draft`, remain in `needs_human_review` status, and be excluded
 from training. Their machine-quality checks may pass, but release validation
-must fail until qualified humans review or replace the scope text. This gap is
+must fail until qualified humans review the exact candidate. This gap is
 an acceptance blocker, not a reason to weaken the quality gate or fabricate
 reviewer identities.
 
@@ -79,8 +106,9 @@ into human-authored annotations.
   precise anomaly timestamps, and unrecognized evidence references in
   model-visible annotation text.
 - Distinguish machine-quality success from release/training eligibility.
-- Require human-authored scope, frozen confidence, two independent accepting
-  reviews, or a resolved adjudication before release.
+- Require structured human agreement on every semantic and evidence dimension,
+  human-approved confidence, two independent accepting reviews, or a resolved
+  adjudication before release while preserving original draft provenance.
 - Commit one correction draft for each of the six pilot feedback principles
   and one explicit missing-state abstention draft.
 - Declare implemented and deferred mutation coverage with redundant episode,
@@ -106,8 +134,9 @@ into human-authored annotations.
 ## Research-integrity and safety analysis
 
 - **Authorship integrity:** `llm_draft` and `human_authored` are distinct enum
-  values. Release validation fails closed for drafts when the policy requires
-  human-authored scope. No placeholder reviewer ID counts as approval.
+  values. Review attestations satisfy the human scope gate without relabelling
+  a Codex draft as human-authored from inception. No placeholder reviewer ID
+  counts as approval.
 - **Hidden-label exposure:** annotation evidence may reference public mutation,
   fixture, and contextual-case IDs only. Private `label-*` IDs and private
   anomaly fields are forbidden in model-visible text.
@@ -138,6 +167,10 @@ into human-authored annotations.
 confidence `0.8`, two independent reviews, human-authored scope, malicious
 preservation evidence, and abstention support. The loader will reject unknown
 keys and record a canonical resolved hash.
+
+Under D-019, `human-authored scope` means explicit dimension-level human
+attestation of the candidate scope; it does not relabel the underlying
+`llm_draft` provenance.
 
 `domain.feedback` will define:
 
@@ -341,8 +374,24 @@ Baseline evidence before implementation:
   requested-mutation resolution boundary for Issue 010.
 - [x] 2026-07-17: Re-ran and recorded validation for the coverage amendment,
   including the expected nonzero release audit.
-- [ ] Qualified humans author or approve each episode and record the required
-  independent reviews/adjudications; Issue 009 remains Active until then.
+- [x] 2026-07-17: Recorded the analyst's rejection of catalog `06ff3690...f724`;
+  no episode was converted to human-authored or accepted and no training record
+  was produced.
+- [x] 2026-07-17: Added immutable active contexts, revised semantics, native
+  evidence bindings, causal availability enforcement, and provenance-preserving
+  review records.
+- [x] 2026-07-17: Prepared the revised candidate, full hash, per-episode
+  semantic diff, native evidence report, and deterministic review-record
+  renderer. No acceptance record was appended at that stage.
+- [x] 2026-07-17: Ran Docker-independent and native validation, corrected the
+  stale EventTime-only smoke-manifest contract from independently derived
+  timestamps, and recorded the initial failures and final passing rerun.
+- [x] 2026-07-17: Recorded `analyst-vpaklatzis-01`'s hash-bound acceptance of
+  all seven v2 episode versions at confidence `0.8` in a separate review-state
+  snapshot without modifying the immutable candidate or draft provenance.
+- [x] 2026-07-17: Recorded `analyst-dkoutras-01`'s independent acceptance at
+  confidence `0.8` in r2, verified two distinct human reviewers, and closed all
+  seven release gates without adjudication.
 
 ## Discoveries and surprises
 
@@ -366,6 +415,13 @@ Baseline evidence before implementation:
 - Human approval of a protocol deferral is independent from annotation review.
   The accepted QD-08 decision closes ambiguity about catalog scope but leaves
   all seven `llm_draft` episodes release-ineligible.
+- The original causal wrapper constrained only `EventTime`; native perturbation
+  review exposed that `IngestionTime <= analysis_end` was also required to
+  prevent post-cutoff availability leakage.
+- The dedicated missing-state database produced zero rows for the state-aware
+  diagnostic query and two rows for the state-blind defective query. The
+  annotation still abstains: an empty diagnostic result is not an accepted
+  correction when the required state is unavailable.
 
 ## Decision log
 
@@ -376,13 +432,20 @@ Baseline evidence before implementation:
 - 2026-07-17: Represent abstention as a first-class target with no corrected
   query, rather than manufacturing a target query for ambiguous context.
 - 2026-07-17: Require two independent accepting human reviews or explicit
-  adjudication before a human-authored episode can become release eligible.
+  adjudication before a reviewed draft can become release eligible.
 - 2026-07-17: Treat mutation coverage as a closed union of represented codes
   and explicit deferrals. Issue 010 must reject every requested code outside
   that union and every represented code without a release-eligible episode.
 - 2026-07-17: Record QD-08 as a human-approved deferral to issue 022, not an
   implemented mutation or feedback episode. Generate no QD-08 feedback or
   training content before native oracle validation and human annotation review.
+- 2026-07-17: Preserve the v1 catalog as immutable source provenance and make
+  schema-v2 the canonical review candidate. Store human decisions only in
+  catalog-level attestations bound to the complete review-basis hash and every
+  episode hash.
+- 2026-07-17: Treat non-applicable native executions as observational controls;
+  the mutation engine continues to reject unsupported near-twin source
+  identities before rewriting.
 
 ## Outcomes and retrospective
 
@@ -404,14 +467,44 @@ provider, compiler, training, external-service, or Kusto changes:
   decision to matching catalog, policy, coverage, episode IDs, and episode
   hashes.
 - Every draft is explicitly `llm_draft`, confidence `0.4`, and
-  `needs_human_review`. The catalog contains no review or adjudication records.
-  Public evidence is restricted to mutation, canonical-query, and contextual
-  case IDs; no private label ID, anomaly boundary, raw device ID, or query text
-  is stored in the annotations.
+  `needs_human_review`. Public evidence is restricted to mutation,
+  canonical-query, and contextual case IDs; no private label ID, anomaly
+  boundary, raw device ID, or query text is stored in the annotations.
 - D-011 is accepted. Machine quality and release eligibility are independent:
   automated checks and generated authorship can never count as human review.
   Conflicting reviews require an independent adjudicator bound to all exact
   review and episode hashes.
+
+Review-candidate and first-review amendment outcomes:
+
+- The rejected v1 catalog remains unchanged at SHA-256
+  `06ff3690a7ab71f1ae97f3ac158fe7c23614e9079f6cae4e70176cb2dcfaf724`.
+  The canonical v2 review candidate SHA-256 is
+  `45fb2f72c764e484044d2d34fba7a3fe4ea33f5d620bd9ae06b5e77d5bb26115`.
+- Every v2 episode stores the source v1 episode ID/hash, original
+  `llm_draft` provenance, original `0.4` confidence, and original
+  `needs_human_review` status. Human-approved confidence and semantic
+  agreements belong only to a separate analyst review record.
+- `pilot-feedback-native-evidence-v1` has SHA-256
+  `5ad5ccb35ee2f6ef59bf6b0b4802a35b13398ac1ba79a25eec79ebcf071b5d68`.
+  It contains 14 native executions and 20 case bindings, including a dedicated
+  missing-state QD-07 pair. It explicitly records `IoTTelemetry` as the only
+  query-visible table and `hidden_labels_ingested=false`.
+- The native availability audit kept the causal result hash unchanged after
+  adding rows whose EventTime was inside the window but IngestionTime was
+  after `analysis_end`; the retrospective control changed. No execution timing
+  is recorded or interpreted as a benchmark.
+- The immutable v2 candidate contains zero analyst reviews, zero legacy
+  reviews, and zero adjudications. Separate review state
+  `pilot-feedback-review-state-v2-r1` has canonical SHA-256
+  `77242ceaca2d6dd1d8a336482f52a0ec4a0a751aaa8333ce57230c63fa862d81`
+  and one accepting analyst review with seven confidence-`0.8` attestations.
+  It has no legacy reviews or adjudications and changes no episode field.
+  Review state `pilot-feedback-review-state-v2-r2` appends the independent
+  `analyst-dkoutras-01` acceptance and has canonical SHA-256
+  `0ce3657197f783b35a04564cad1a59be384b63ff00f875ae655d955e53933ffd`.
+  All seven episodes are release-eligible for Issue 010 compilation, no
+  adjudication was needed, and the candidate and r1 snapshot remain unchanged.
 
 Original Issue 009 validation evidence actually run on 2026-07-17, before the
 coverage amendment:
@@ -463,19 +556,122 @@ Coverage-amendment validation evidence actually run on 2026-07-17:
 - `.venv/bin/python -m pip check` — passed; no broken requirements.
 - `git diff --check` — passed with no whitespace errors.
 
-No native Kusto command was run because Issue 009 changes no query, expected
-native output, backend, evaluator, or ingestion interface. Existing expected
-outputs were not edited.
+Review-candidate amendment validation evidence actually run on 2026-07-17:
+
+- `ACCEPT_KUSTO_EULA=Y .venv/bin/python
+  scripts/capture_feedback_native_evidence.py` — passed and reproduced the
+  committed 34,397-byte report exactly. The report contains 14 native
+  executions, 20 contextual evidence bindings, and a passing availability
+  perturbation audit.
+- The first `ACCEPT_KUSTO_EULA=Y make PYTHON=.venv/bin/python
+  test-integration` run exposed two stale Issue 002 smoke expectations: the
+  committed CSV expected 3 causal rows but independently contains 2 rows under
+  the new two-timestamp predicate; the generated manifest expected 195 but
+  independently derives 181. The other 3 native tests passed.
+- The smoke manifest was versioned to schema 2 and now declares both
+  `[analysis_start, analysis_end)` and `IngestionTime <= analysis_end`. Static
+  fixture and generated counts are derived from those predicates, not copied
+  from the failing native output.
+- The second `ACCEPT_KUSTO_EULA=Y make PYTHON=.venv/bin/python
+  test-integration` run passed all 5 native tests.
+- `make PYTHON=.venv/bin/python format-check` — passed; 94 Python files were
+  already formatted.
+- `make PYTHON=.venv/bin/python lint` — passed; all checks passed across
+  `src`, `tests`, and `scripts`.
+- `make PYTHON=.venv/bin/python typecheck` — passed; strict mypy checked 91
+  source files.
+- `make PYTHON=.venv/bin/python test` — passed; all 250 Docker-independent unit
+  tests passed.
+- `make PYTHON=.venv/bin/python validate-feedback` — passed; 7 episodes, 6
+  mutation families, 1 abstention, 7 machine-quality passes, 0 release-ready,
+  and QD-08 explicitly deferred. The complete catalog SHA-256 was
+  `45fb2f72c764e484044d2d34fba7a3fe4ea33f5d620bd9ae06b5e77d5bb26115`.
+- `.venv/bin/python -m cvf_iotql validate-feedback
+  --require-release-ready` — exited 1 as required, reporting 7 findings each
+  for absent human-approved confidence, missing human scope attestation, and
+  missing independent reviews.
+- Regenerating the candidate with
+  `scripts/build_feedback_review_candidate.py` produced no diff.
+- `.venv/bin/python -m pip check` and `git diff --check` both passed.
+- Final cleanup audit observed zero Compose services and only `.gitkeep` under
+  `data/generated/` and `data/labels/`.
+
+First-review amendment validation evidence actually run on 2026-07-17:
+
+- `.venv/bin/python -m pytest -q tests/unit/test_feedback_catalog.py
+  tests/unit/test_feedback_quality.py tests/unit/test_cli.py` — passed; 34
+  focused tests.
+- `make PYTHON=.venv/bin/python format` — completed; 2 files reformatted and
+  92 files unchanged.
+- The first full lint run found one unused test import and one import-order
+  finding. Both were corrected; the final
+  `make PYTHON=.venv/bin/python lint` run passed.
+- `make PYTHON=.venv/bin/python format-check` — passed; all 94 Python files
+  were already formatted.
+- `make PYTHON=.venv/bin/python typecheck` — passed; strict mypy checked 91
+  source files.
+- `make PYTHON=.venv/bin/python test` — passed; all 252 Docker-independent
+  unit tests passed.
+- `make PYTHON=.venv/bin/python validate-feedback` — passed; 7 machine-quality
+  passes, 1 analyst review, 0 release-ready episodes, and canonical review-state
+  SHA-256
+  `77242ceaca2d6dd1d8a336482f52a0ec4a0a751aaa8333ce57230c63fa862d81`.
+- `.venv/bin/python -m cvf_iotql validate-feedback
+  --require-release-ready` — exited `1` as expected and reported only
+  `independent_reviews_missing=7`; human-scope and confidence findings were
+  absent.
+- `scripts/build_feedback_review_candidate.py` reproduced the immutable
+  candidate exactly. The stored review matched
+  `scripts/render_feedback_analyst_review.py`, and removing all review arrays
+  from the review state reproduced the candidate object exactly.
+- `.venv/bin/python -m pip check` and `git diff --check` both passed.
+
+Independent-review closure validation actually run on 2026-07-17:
+
+- `scripts/render_feedback_analyst_review.py` rendered
+  `review-analyst-dkoutras-01-pilot-feedback-v2-v1` with timestamp
+  `2026-07-17T09:47:05Z`, confidence `0.8`, and seven exact episode
+  attestations. The stored record matched the renderer output.
+- Removing the second review from r2 reproduced r1 exactly; both snapshots
+  retain candidate review-basis SHA-256
+  `45fb2f72c764e484044d2d34fba7a3fe4ea33f5d620bd9ae06b5e77d5bb26115`.
+- `.venv/bin/python -m pytest -q tests/unit/test_feedback_catalog.py
+  tests/unit/test_feedback_quality.py tests/unit/test_cli.py` — passed; 35
+  focused tests.
+- `make PYTHON=.venv/bin/python format` — completed; 1 file reformatted and 93
+  files unchanged. Final `format-check` passed for all 94 Python files.
+- `make PYTHON=.venv/bin/python lint` — passed; all checks passed.
+- `make PYTHON=.venv/bin/python typecheck` — passed; strict mypy checked 91
+  source files.
+- `make PYTHON=.venv/bin/python test` — passed; all 253 Docker-independent
+  unit tests passed.
+- `make PYTHON=.venv/bin/python validate-feedback` and
+  `.venv/bin/python -m cvf_iotql validate-feedback
+  --require-release-ready` both exited `0`; each reported 7 machine-quality
+  passes, 2 analyst reviews, and 7 release-ready episodes at r2 canonical
+  SHA-256
+  `0ce3657197f783b35a04564cad1a59be384b63ff00f875ae655d955e53933ffd`.
+- Fail-closed scope resolution returned approved episodes for QD-01, QD-02,
+  QD-05, QD-07, QD-09, and QD-10 and retained QD-08 as explicitly deferred.
+- `.venv/bin/python -m pip check` and `git diff --check` both passed.
+
+During the original coverage amendment, no native Kusto command was run
+because that amendment changed no query, expected native output, backend,
+evaluator, or ingestion interface. The review-candidate amendment above did
+run native Kusto because it corrected causal availability semantics and added
+immutable execution evidence. The first-review amendment did not rerun Kusto
+because it changed only review metadata, default validation selection, tests,
+and documentation; all native evidence hashes remained frozen. The second
+review amendment likewise did not rerun Kusto because it changes no query,
+native result, evidence binding, evaluator, or ingestion behavior.
 
 The coverage-amendment worktree contains only tracked source, tests, catalog,
 plan, and documentation changes. No generated telemetry, hidden-label artifact,
 emulator state, credential, temporary file, or expected-output fixture appears
 in the change set.
 
-The remaining blocker is social rather than technical: Codex cannot truthfully
-create human analyst authorship or independent approvals. The smallest next
-step is for qualified humans to replace or approve each scope and desired
-behavior, set calibrated confidence/status, then append two independent reviews
-for each exact episode hash and adjudicate any disagreement. Until that occurs,
-the first acceptance criterion is satisfied only at the machine-quality layer,
-not at the human release/training layer, and this plan remains Active.
+Issue 009 has no remaining acceptance blocker. Two independent humans accepted
+the same candidate and episode hashes at confidence `0.8`; machine validation
+and release validation both pass for all seven episodes. Issue 010 may now
+compile the approved scope through the fail-closed resolver, while QD-08
+remains deferred and prohibited until issue 022 completes.

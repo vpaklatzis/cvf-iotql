@@ -25,7 +25,9 @@ WRONG_GROUPING = LiteralKqlMutation(
         required_fragments=(RATE_GROUPING_FRAGMENT,),
         requirements=(
             "query computes a device-partitioned average publication rate",
-            "DeviceId occurs in the supported summarize grouping",
+            "DeviceId occurs alongside TimeBin in the supported summarize grouping",
+            "a correction may add DeviceId only while preserving the existing "
+            "aggregation and required grouping dimensions",
         ),
     ),
     expected_behavioral_failure=(

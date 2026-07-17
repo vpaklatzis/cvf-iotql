@@ -92,8 +92,10 @@ the `integration` and `kusto` pytest markers.
 The harness applies an explicit socket and server timeout to every query.
 Causal execution supplies UTC `analysis_start` and `analysis_end` parameters
 and shadows `IoTTelemetry` with a view filtered through
-`EventTime <= analysis_end`. Full post-cutoff leakage auditing remains an
-evaluator responsibility in issue 008.
+`analysis_start <= EventTime < analysis_end` and
+`IngestionTime <= analysis_end`. Issue 009's committed native perturbation
+evidence verifies that post-cutoff arrivals do not change the causal result
+while a retrospective control does change.
 
 Expected prerequisite failures are actionable: missing Docker, an unavailable
 daemon or Compose plugin, unsupported architecture/CPU flags, unavailable

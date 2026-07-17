@@ -133,8 +133,8 @@ def load_smoke_fixture(path: Path) -> SmokeFixture:
         "causal_window",
     }
     _check_keys(manifest, required, location="manifest")
-    if _integer(manifest, "schema_version", location="manifest") != 1:
-        raise _manifest_error("manifest.schema_version must be 1")
+    if _integer(manifest, "schema_version", location="manifest") != 2:
+        raise _manifest_error("manifest.schema_version must be 2")
     if _string(manifest, "source", location="manifest") != "synthetic":
         raise _manifest_error("manifest.source must be 'synthetic'")
     if _string(manifest, "format", location="manifest") != "csv":
@@ -160,9 +160,34 @@ def load_smoke_fixture(path: Path) -> SmokeFixture:
     causal_window = cast(Mapping[str, object], raw_causal_window)
     _check_keys(
         causal_window,
-        {"analysis_start", "analysis_end", "expected_rows", "expected_devices"},
+        {
+            "analysis_start",
+            "analysis_end",
+            "event_time_interval",
+            "availability_cutoff_field",
+            "expected_rows",
+            "expected_devices",
+        },
         location="manifest.causal_window",
     )
+    if (
+        _string(
+            causal_window,
+            "event_time_interval",
+            location="manifest.causal_window",
+        )
+        != "[analysis_start, analysis_end)"
+    ):
+        raise _manifest_error("causal event_time_interval must be half-open")
+    if (
+        _string(
+            causal_window,
+            "availability_cutoff_field",
+            location="manifest.causal_window",
+        )
+        != "IngestionTime <= analysis_end"
+    ):
+        raise _manifest_error("causal availability cutoff must use IngestionTime")
     analysis_start = _utc_datetime(
         _string(causal_window, "analysis_start", location="manifest.causal_window"),
         field_name="manifest.causal_window.analysis_start",

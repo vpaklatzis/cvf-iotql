@@ -311,6 +311,7 @@ def _run_validate_feedback(arguments: argparse.Namespace) -> int:
         f"abstentions={report.abstention_episode_count}, "
         f"implemented_mutations=[{','.join(report.implemented_mutation_codes)}], "
         f"deferred_mutations=[{','.join(report.deferred_mutation_codes)}], "
+        f"analyst_reviews={len(catalog.analyst_reviews)}, "
         f"machine_passed={report.machine_pass_count}, "
         f"release_ready={report.release_ready_count}"
     )

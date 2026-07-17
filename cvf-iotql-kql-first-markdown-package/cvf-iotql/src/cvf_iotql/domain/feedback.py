@@ -69,6 +69,22 @@ class EvidenceKind(StrEnum):
     CONTEXT_CASE = "context_case"
 
 
+class ActiveContextRole(StrEnum):
+    """Semantic role of the context in which an episode is reviewed."""
+
+    APPLICABLE = "applicable"
+    NON_APPLICABLE_NEAR_TWIN = "non_applicable_near_twin"
+    MALICIOUS_PRESERVATION = "malicious_preservation"
+
+
+class ExecutionEvidenceRole(StrEnum):
+    """Required case role within one episode's native evidence binding."""
+
+    ACTIVE_CONTEXT = "active_context"
+    NON_APPLICABLE = "non_applicable"
+    MALICIOUS_PRESERVATION = "malicious_preservation"
+
+
 class ReviewerKind(StrEnum):
     """Reviewer origin; automated checks never count as human review."""
 
@@ -103,6 +119,36 @@ class EvidenceReference:
 
     def __post_init__(self) -> None:
         require_non_empty(self.evidence_id, field_name="evidence_id")
+
+
+@dataclass(frozen=True, slots=True)
+class ActiveContextReference:
+    """Immutable public context selected as active for one episode."""
+
+    context_case_id: str
+    context_sha256: str
+    role: ActiveContextRole
+
+    def __post_init__(self) -> None:
+        require_non_empty(self.context_case_id, field_name="context_case_id")
+        _require_digest(self.context_sha256, field_name="context_sha256")
+
+
+@dataclass(frozen=True, slots=True)
+class NativeExecutionEvidenceReference:
+    """Opaque binding to one immutable native-evidence report entry."""
+
+    role: ExecutionEvidenceRole
+    context_case_id: str
+    context_sha256: str
+    evidence_id: str
+    evidence_sha256: str
+
+    def __post_init__(self) -> None:
+        for field_name in ("context_case_id", "evidence_id"):
+            require_non_empty(getattr(self, field_name), field_name=field_name)
+        _require_digest(self.context_sha256, field_name="context_sha256")
+        _require_digest(self.evidence_sha256, field_name="evidence_sha256")
 
 
 @dataclass(frozen=True, slots=True)
@@ -196,6 +242,8 @@ class FeedbackEpisode:
     schema_version: int
     episode_id: str
     episode_version: int
+    source_episode_id: str
+    source_episode_sha256: str
     principle_id: str
     diagnosis: tuple[FeedbackDiagnosis, ...]
     critique: str
@@ -208,17 +256,21 @@ class FeedbackEpisode:
     provenance: AnnotationProvenance
     query: QueryRevisionReference
     target: AnnotationTarget
+    active_context: ActiveContextReference
+    native_execution_evidence: tuple[NativeExecutionEvidenceReference, ...]
     applicable_case_id: str
     non_applicable_case_id: str
     malicious_preservation_case_id: str
 
     def __post_init__(self) -> None:
-        if self.schema_version != 1:
-            raise ValueError("feedback episode schema_version must be 1")
-        if self.episode_version <= 0:
-            raise ValueError("episode_version must be positive")
+        if self.schema_version != 2:
+            raise ValueError("feedback episode schema_version must be 2")
+        if self.episode_version != 2:
+            raise ValueError("review-candidate episode_version must be 2")
+        _require_digest(self.source_episode_sha256, field_name="source_episode_sha256")
         for field_name in (
             "episode_id",
+            "source_episode_id",
             "principle_id",
             "critique",
             "applicable_case_id",
@@ -239,6 +291,27 @@ class FeedbackEpisode:
             raise ValueError("diagnosis values must be unique")
         if len(set(self.evidence_references)) != len(self.evidence_references):
             raise ValueError("evidence references must be unique")
+        evidence_roles = tuple(
+            reference.role for reference in self.native_execution_evidence
+        )
+        if set(evidence_roles) != set(ExecutionEvidenceRole) or len(
+            evidence_roles
+        ) != len(ExecutionEvidenceRole):
+            raise ValueError(
+                "native execution evidence requires exactly one reference per role"
+            )
+        active_evidence = next(
+            reference
+            for reference in self.native_execution_evidence
+            if reference.role is ExecutionEvidenceRole.ACTIVE_CONTEXT
+        )
+        if (
+            active_evidence.context_case_id != self.active_context.context_case_id
+            or active_evidence.context_sha256 != self.active_context.context_sha256
+        ):
+            raise ValueError(
+                "active native evidence must bind the exact active context"
+            )
         if not 0.0 <= self.annotation_confidence <= 1.0:
             raise ValueError("annotation_confidence must be between 0.0 and 1.0")
         if self.target.kind is AnnotationTargetKind.CORRECTED_QUERY:
@@ -253,6 +326,99 @@ class FeedbackEpisode:
             AnnotationStatus.REJECTED,
         }:
             raise ValueError("LLM drafts cannot claim an adjudicated final status")
+
+
+@dataclass(frozen=True, slots=True)
+class AnalystEpisodeAttestation:
+    """Human SOC review dimensions for one immutable candidate episode."""
+
+    episode_id: str
+    episode_version: int
+    episode_sha256: str
+    diagnosis_agreement: bool
+    critique_agreement: bool
+    applicability_agreement: bool
+    non_applicability_agreement: bool
+    desired_changes_agreement: bool
+    evidence_binding_agreement: bool
+    active_context_agreement: bool
+    expected_behavior_agreement: bool
+    provenance_agreement: bool
+    approved_confidence: float
+
+    def __post_init__(self) -> None:
+        require_non_empty(self.episode_id, field_name="episode_id")
+        if self.episode_version != 2:
+            raise ValueError("analyst attestation requires episode_version 2")
+        _require_digest(self.episode_sha256, field_name="episode_sha256")
+        if not 0.0 <= self.approved_confidence <= 1.0:
+            raise ValueError("approved_confidence must be between 0.0 and 1.0")
+
+    @property
+    def all_dimensions_agree(self) -> bool:
+        """Return whether the analyst accepted every required review dimension."""
+        return all(
+            (
+                self.diagnosis_agreement,
+                self.critique_agreement,
+                self.applicability_agreement,
+                self.non_applicability_agreement,
+                self.desired_changes_agreement,
+                self.evidence_binding_agreement,
+                self.active_context_agreement,
+                self.expected_behavior_agreement,
+                self.provenance_agreement,
+            )
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class AnalystCatalogReview:
+    """One human decision over an exact immutable review-candidate catalog."""
+
+    schema_version: int
+    review_id: str
+    catalog_id: str
+    reviewed_catalog_sha256: str
+    reviewer_id: str
+    reviewer_kind: ReviewerKind
+    reviewer_role: str
+    decision: ReviewDecision
+    episode_attestations: tuple[AnalystEpisodeAttestation, ...]
+    comments: tuple[str, ...]
+    created_at: datetime
+
+    def __post_init__(self) -> None:
+        if self.schema_version != 1:
+            raise ValueError("analyst catalog review schema_version must be 1")
+        for field_name in (
+            "review_id",
+            "catalog_id",
+            "reviewer_id",
+            "reviewer_role",
+        ):
+            require_non_empty(getattr(self, field_name), field_name=field_name)
+        _require_digest(
+            self.reviewed_catalog_sha256,
+            field_name="reviewed_catalog_sha256",
+        )
+        if not self.episode_attestations:
+            raise ValueError("analyst review requires episode attestations")
+        episode_ids = tuple(item.episode_id for item in self.episode_attestations)
+        if len(set(episode_ids)) != len(episode_ids):
+            raise ValueError("analyst review episode attestations must be unique")
+        require_utc(self.created_at, field_name="created_at")
+        for index, comment in enumerate(self.comments):
+            require_non_empty(comment, field_name=f"comments[{index}]")
+        if self.decision is ReviewDecision.ACCEPT:
+            if self.reviewer_kind is not ReviewerKind.HUMAN:
+                raise ValueError("accepting analyst review must be human")
+            if not all(item.all_dimensions_agree for item in self.episode_attestations):
+                raise ValueError(
+                    "accepting analyst review requires agreement on every dimension"
+                )
+        elif not self.comments:
+            raise ValueError("non-accepting analyst review requires a comment")
 
 
 @dataclass(frozen=True, slots=True)

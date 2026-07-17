@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "source": "synthetic",
   "table": "IoTTelemetry",
   "host_path": "tests/fixtures/kusto/iot_telemetry.csv",
@@ -12,7 +12,9 @@
   "causal_window": {
     "analysis_start": "2026-01-14T10:00:00Z",
     "analysis_end": "2026-01-14T10:02:00Z",
-    "expected_rows": 3,
+    "event_time_interval": "[analysis_start, analysis_end)",
+    "availability_cutoff_field": "IngestionTime <= analysis_end",
+    "expected_rows": 2,
     "expected_devices": 2
   }
 }

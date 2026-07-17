@@ -29,8 +29,8 @@ MISSING_AS_ZERO = LiteralKqlMutation(
         ),
     ),
     expected_behavioral_failure=(
-        "zero coercion erases null outage slots so the communication gap query "
-        "returns no missing observations"
+        "zero coercion erases absent expected samples so the query loses "
+        "missing-observation evidence"
     ),
     variants=(
         ReplacementVariant(
