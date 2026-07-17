@@ -506,6 +506,47 @@ fail-closed resolver. No compilation occurs in this decision, the original
 draft provenance/confidence/status remain unchanged, and QD-08 remains
 deferred to issue 022.
 
+## D-022 — Freeze the pilot compiler split by source scenario family
+
+**Status:** Accepted
+**Date:** 2026-07-17
+
+**Context:** Issue 010 must assign release-eligible feedback derivatives to
+protected partitions before any model training or final model-output
+inspection. Random row-level assignment would leak canonical query families,
+contexts, and deterministic mutations across partitions. The pilot has only
+three source scenario families, so this is an engineering-scale holdout rather
+than evidence for model effectiveness.
+
+**Decision:** Freeze `pilot-scenario-family-split-v1` as:
+
+- `device_rate_fleet_aggregation` → `train`;
+- `state_dependent_temperature` → `validation`;
+- `missing_telemetry_vs_zero` → `test`.
+
+Assign split membership from the canonical source fixture's scenario family.
+Keep every derivative of a source episode, fixture, and scenario family in the
+same partition. Audit exact normalized content, approximate model-visible
+content, duplicate payloads, and protected group IDs before writing records.
+No final test result or model output was inspected when defining this mapping.
+
+**Rationale:** A scenario-family holdout is simple, deterministic, and stricter
+than random episode or telemetry-row assignment for the current three-family
+pilot. Binding the mapping in configuration and every record makes later drift
+or contamination observable.
+
+**Consequences:** The compiled pilot has 12 train, 11 validation, and 4 test
+records after one exact duplicate QD-07 transfer is collapsed. This small,
+imbalanced mapping is suitable for compiler and leakage validation only; it is
+not a substantive-study sample-size claim and must not be reported as an
+effectiveness result. Any later split amendment requires a new version and a
+record of whether model or test results had already been inspected.
+
+**Validation or revisit trigger:** Revisit before parameter adaptation if the
+training issue requires mutation-family coverage unavailable in the train
+partition, or when new scenario families are added. Do not silently rebalance
+the current version.
+
 ## ADR template
 
 ```markdown

@@ -259,17 +259,28 @@ convert `llm_draft` provenance into human authorship or overwrite the original
 draft confidence. Two independent accepting analyst reviews are recorded in
 the r2 state, satisfying the frozen policy without adjudication.
 
-Before Issue 010 compilation, every requested mutation code must resolve
+During Issue 010 compilation, every requested mutation code resolves
 against the exact machine-valid catalog and quality report to either a
 release-eligible episode or a structured deferral. An unresolved code fails
 closed. A deferred code is reported as deferred and produces no feedback,
 prompt, or training record.
 
-The eventual compiler must preserve semantic targets, evidence bindings,
-active and missing context, causal-time bounds, and immutable provenance.
-Prompt assembly must omit hidden labels, final-test outcomes, private evaluator
-evidence, and deferred content. This gate is implemented as reusable scope
-resolution in Issue 009; record compilation remains Issue 010.
+The implemented typed compiler preserves semantic targets, source feedback,
+public and opaque native-evidence bindings, active and missing context,
+causal-time bounds, original draft provenance, independent review attestations,
+and canonical query/mutation hashes. Prompt assembly omits hidden labels,
+final-test outcomes, private evaluator results, and deferred content. It emits
+strict SFT, preference, feedback-free transfer, and near-twin preservation
+records plus a hash-bound manifest.
+
+`pilot-scenario-family-split-v1` assigns device-rate, state-temperature, and
+missingness source fixtures to train, validation, and test respectively. The
+compiler audits seed, source-fixture, and scenario protected groups together
+with exact/approximate model-visible duplicates. The current seven episodes
+produce 27 non-duplicate records: the correction and abstention QD-07 seeds
+have the same feedback-free malicious-preservation transfer payload, so one
+copy is retained rather than disguised by provenance-only differences. No
+model provider, optimizer, or training loop is part of Issue 010.
 
 ## 9. Scenario generation
 

@@ -37,9 +37,11 @@ snapshots:
 - independent reviewer: `analyst-dkoutras-01` (`Independent Analyst Reviewer`)
 - independent review timestamp: `2026-07-17T09:47:05Z`
 
-No derived accepted episode object or training record exists. Both reviews
-accept at confidence `0.8`, so all seven episodes are release-eligible for
-Issue 010 compilation without adjudication.
+No derived accepted episode object was created by the review workflow. Both
+reviews accept at confidence `0.8`, so all seven episodes are release-eligible
+for Issue 010 compilation without adjudication. Issue 010 now provides a
+separate compiler that can create ignored local records while preserving these
+immutable review artifacts and provenance; it does not modify this package.
 
 ## Common schema and provenance changes
 

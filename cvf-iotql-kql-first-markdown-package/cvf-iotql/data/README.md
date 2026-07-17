@@ -38,3 +38,14 @@ training record may be generated before issue 022 completes its native
 behavioral oracle and human annotation review. Run
 `make PYTHON=.venv/bin/python validate-feedback` to check the machine-quality
 and release gates against the current review state.
+
+`compiled/` is the ignored local output root for Issue 010. Running
+`make PYTHON=.venv/bin/python compile-feedback` writes deterministic
+`records.jsonl` and `manifest.json` under a dataset-ID directory. The manifest
+records source catalog and policy hashes, the frozen scenario-family split,
+requested mutation resolutions (including the QD-08 deferral), the exact
+records hash, and counts by record type, scenario, mutation, and split.
+Compiled records retain source feedback, draft and human-review provenance, and
+opaque native-evidence bindings as metadata; model-visible prompts exclude
+private evaluator evidence and hidden labels. These artifacts are compiler
+outputs, not model-training or experimental results.

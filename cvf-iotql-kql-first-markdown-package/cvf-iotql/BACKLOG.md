@@ -272,6 +272,18 @@ Acceptance criteria:
   evaluator evidence, and deferred mutation content.
 - Rejected queries are plausible and behaviorally wrong, not merely malformed.
 
+Implementation record: `plans/010-feedback-compiler.md`. The compiler reads the
+exact release-ready Issue 009 review state, resolves all requested mutation
+codes fail closed, and emits strict SFT, preference, transfer, and preservation
+JSONL plus a hash-bound manifest. The frozen scenario-family split, duplicate
+and private-content audits, source-feedback links, behavioral rejected-query
+checks, and local CLI are implemented without model or training code. The
+current pilot contains 27 non-duplicate records: seven SFT, seven preference,
+six feedback-free transfer, and seven preservation records. The two QD-07
+seeds share one semantically identical transfer example, so the duplicate is
+collapsed deterministically rather than counted twice. QD-08 remains visible
+as deferred and emits no record.
+
 ### 011 — Frozen and prompt-only baselines
 
 **Priority:** P1  

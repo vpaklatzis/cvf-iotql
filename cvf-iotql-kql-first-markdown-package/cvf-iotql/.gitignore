@@ -21,6 +21,8 @@ data/generated/*
 !data/generated/.gitkeep
 data/labels/*
 !data/labels/.gitkeep
+data/compiled/*
+!data/compiled/.gitkeep
 experiments/outputs/*
 !experiments/outputs/.gitkeep
 reports/figures/*

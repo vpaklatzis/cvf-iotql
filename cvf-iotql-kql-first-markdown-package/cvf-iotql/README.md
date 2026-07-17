@@ -2,7 +2,7 @@
 
 **Version:** 0.1
 **Prepared:** 2026-07-17
-**Status:** Issues 006–009 implemented; Issue 009 human-review gate passed; experiments not started
+**Status:** Issues 006–010 implemented; reviewed feedback compiled; experiments not started
 
 CVF-IoTQL studies whether a language model can learn from **contextualized analyst verbal feedback** to improve executable KQL queries for IoT and cyber-physical time-series analytics without overgeneralizing thresholds, windows, interpolation choices, exclusions, or device-specific assumptions.
 
@@ -74,6 +74,31 @@ human-approved confidence. Review does not rewrite the original `llm_draft`
 source, `0.4` draft confidence, or `needs_human_review` status. The profile
 now passes for all seven episodes. This authorizes Issue 010 compilation under
 the frozen policy; it does not rewrite the preserved draft provenance.
+
+Compile the reviewed episodes into deterministic, audited local records without
+Docker, Kusto, a model provider, or a training dependency:
+
+```bash
+make PYTHON=.venv/bin/python compile-feedback
+```
+
+The command writes ignored local artifacts under
+`data/compiled/pilot-feedback-compiled-v1/`. Its manifest binds the exact
+catalog, policy, compiler configuration, split policy, records SHA-256, and
+counts by record type, source scenario, mutation, and split. The current pilot
+has 27 non-duplicate records: seven SFT, seven preference, six transfer, and
+seven preservation. Two QD-07 source episodes lead to the same feedback-free
+transfer payload, so one deterministic copy is retained. Every seed still has
+SFT, preference, and preservation supervision. QD-08 appears as explicitly
+deferred and generates no record.
+
+`pilot-scenario-family-split-v1` assigns device-rate records to train,
+state-temperature records to validation, and missingness records to test. The
+compiler rejects protected-group crossings, exact or approximate cross-split
+duplicates, duplicate payloads, private-label/final-test prompt content,
+ineligible feedback, and rejected KQL that violates the repository's static
+native-query policy. These records are data artifacts only; no model has been
+trained or evaluated.
 
 The generator reads `configs/scenarios/pilot.toml`, creates all three pilot
 families, and reports actual row counts and SHA-256 hashes. Query-visible
@@ -158,7 +183,8 @@ performance benchmarks or experimental results.
 | `plans/006-handwritten-kql-fixtures.md` | Living implementation record for canonical native-KQL fixtures |
 | `plans/007-kql-mutation-engine.md` | Living implementation record for issue 007 |
 | `plans/008-interval-evaluator.md` | Living implementation record for issue 008 |
-| `plans/009-feedback-annotation.md` | Living implementation record for issue 009 and its open human-review gate |
+| `plans/009-feedback-annotation.md` | Living implementation record for issue 009 and its completed human-review gate |
+| `plans/010-feedback-compiler.md` | Living implementation record for issue 010 compilation and leakage controls |
 | `pyproject.toml` | Python packaging and development-tool configuration |
 | `Makefile` | Development checks and local Kusto lifecycle entry points |
 | `docker-compose.yml` | Loopback-only correctness-test emulator service |
@@ -167,6 +193,7 @@ performance benchmarks or experimental results.
 | `configs/scenarios/pilot.toml` | Versioned deterministic pilot parameters and root seed |
 | `configs/evaluation/pilot.toml` | Frozen causal, point-bin, and interval-matching policy |
 | `configs/feedback/pilot.toml` | Frozen annotation and human release policy |
+| `configs/feedback/compiler-pilot.toml` | Pinned compiler inputs, record types, and protected scenario split |
 | `data/annotations/pilot-feedback-review-candidate-v2.json` | Canonical hash-bound seven-episode SOC review candidate; no reviews appended |
 | `data/annotations/pilot-feedback-review-state-v2-r1.json` | Candidate-derived state with one hash-bound SOC analyst review; not release-ready |
 | `data/annotations/pilot-feedback-review-state-v2-r2.json` | Release-ready state with two independent accepting analyst reviews |
@@ -261,14 +288,14 @@ The repository now contains development tooling, typed domain and generator
 models, a deterministic three-family synthetic scenario oracle, physically
 separate hidden labels, local configuration validation, and a correctness-only
 Kusto emulator harness, canonical issue-006 KQL fixtures, controlled mutations,
-validity-first point/interval evaluator, and a strict feedback annotation
-workflow. It still does not contain:
+validity-first point/interval evaluator, a strict feedback annotation workflow,
+and an audited local feedback compiler. It still does not contain:
 
 - RAG, SFT, DPO, model-provider, adapter, or training code.
 - Azure Data Explorer credentials or cloud integration.
 - Model checkpoints.
 - API credentials.
-- Human-approved or training-eligible pilot feedback episodes.
+- A trained or adapted model produced from the compiled feedback records.
 - Completed experimental results.
 
 Those artifacts should be created through the milestones in [`BACKLOG.md`](BACKLOG.md).

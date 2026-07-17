@@ -1,0 +1,22 @@
+schema_version = 1
+compiler_id = "pilot-feedback-compiler-v1"
+compiler_version = 1
+dataset_id = "pilot-feedback-compiled-v1"
+dataset_version = 1
+feedback_catalog_path = "data/annotations/pilot-feedback-review-state-v2-r2.json"
+feedback_catalog_id = "pilot-feedback-review-candidate-v2"
+feedback_catalog_sha256 = "0ce3657197f783b35a04564cad1a59be384b63ff00f875ae655d955e53933ffd"
+feedback_policy_path = "configs/feedback/pilot.toml"
+feedback_policy_id = "pilot-feedback-v1"
+feedback_policy_sha256 = "46330e2c2f107a1ce3fed43fa44d5032b9d61640a2040bf71f1151d9a36f376c"
+split_policy_id = "pilot-scenario-family-split-v1"
+split_policy_version = 1
+requested_mutation_codes = ["QD-01", "QD-02", "QD-05", "QD-07", "QD-08", "QD-09", "QD-10"]
+record_types = ["sft", "preference", "transfer", "preservation"]
+cross_split_similarity_threshold = 0.98
+syntax_repair_study = false
+
+[scenario_splits]
+device_rate_fleet_aggregation = "train"
+state_dependent_temperature = "validation"
+missing_telemetry_vs_zero = "test"

@@ -5,8 +5,10 @@ GENERATED_ROOT ?= data/generated
 HIDDEN_LABEL_ROOT ?= data/labels
 FEEDBACK_POLICY ?= configs/feedback/pilot.toml
 FEEDBACK_CATALOG ?= data/annotations/pilot-feedback-review-state-v2-r2.json
+COMPILER_CONFIG ?= configs/feedback/compiler-pilot.toml
+COMPILED_ROOT ?= data/compiled
 
-.PHONY: format format-check lint typecheck test test-integration validate-data validate-feedback generate-pilot kusto-health kusto-up kusto-down kusto-initialize smoke-kusto
+.PHONY: format format-check lint typecheck test test-integration validate-data validate-feedback compile-feedback generate-pilot kusto-health kusto-up kusto-down kusto-initialize smoke-kusto
 
 format:
 	$(PYTHON) -m ruff format src tests scripts
@@ -31,6 +33,9 @@ validate-data:
 
 validate-feedback:
 	$(PYTHON) -m cvf_iotql validate-feedback --policy $(FEEDBACK_POLICY) --catalog $(FEEDBACK_CATALOG)
+
+compile-feedback:
+	$(PYTHON) -m cvf_iotql compile-feedback --config $(COMPILER_CONFIG) --output-root $(COMPILED_ROOT)
 
 generate-pilot:
 	$(PYTHON) -m cvf_iotql generate-pilot --config $(GENERATOR_CONFIG) --generated-root $(GENERATED_ROOT) --hidden-label-root $(HIDDEN_LABEL_ROOT)

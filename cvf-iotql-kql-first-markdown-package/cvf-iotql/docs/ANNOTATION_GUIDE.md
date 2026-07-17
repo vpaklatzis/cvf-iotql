@@ -89,9 +89,9 @@ under the human-approved decision `adr-defer-qd-08-v1`; QD-08 is not an
 implemented seventh family.
 
 An implemented code means only that the catalog contains an episode for that
-family. It does not mean that any episode is human-approved. Before Issue 010
-can compile a requested mutation, the exact catalog and quality report must
-resolve that code to either:
+family. It does not mean that any episode is human-approved. The Issue 010
+compiler requires the exact catalog and quality report to resolve every
+requested mutation to either:
 
 1. at least one release-eligible, human-approved episode; or
 2. an explicit structured deferral.

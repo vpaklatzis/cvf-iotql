@@ -207,6 +207,25 @@ Recommended evaluation splits:
 
 Run exact and approximate duplicate checks over normalized query text, context metadata, and generator configuration.
 
+### Frozen Issue 010 engineering split
+
+Before model training or final model-output inspection, Issue 010 freezes
+`pilot-scenario-family-split-v1` as follows:
+
+| Source scenario family | Split |
+|---|---|
+| `device_rate_fleet_aggregation` | train |
+| `state_dependent_temperature` | validation |
+| `missing_telemetry_vs_zero` | test |
+
+All SFT, preference, transfer, and preservation derivatives inherit the split
+of their canonical source fixture. Seed, source-fixture, and scenario protected
+groups may not cross partitions. This three-family mapping validates compiler
+and leakage behavior; its small and imbalanced partitions are not sufficient
+for substantive effectiveness claims. A later split version must be frozen
+before its final evaluation and record whether prior model or test results were
+inspected.
+
 ## 9. Pilot scale
 
 Suggested smoke study:

@@ -273,17 +273,18 @@ The catalog root also carries redundant, machine-validated scope metadata:
 ```
 
 The loader rejects mismatches between these counts/codes and the episode
-records. “Implemented” here means represented in the current draft catalog,
-not human-approved or training-eligible. A downstream Issue 010 request must
-resolve each mutation code to at least one release-eligible episode or to an
+records. “Implemented” here means represented by an episode body; it does not
+by itself imply human approval or release eligibility. The r2 review state
+separately satisfies those gates. The Issue 010 compiler resolves each
+requested mutation code to at least one release-eligible episode or to an
 explicit deferral. Codes in neither category fail closed; deferred codes
 produce no feedback, prompt, or training records.
 
-Compilation must preserve the episode's semantic target, public evidence
-bindings, active or missing context, explicit causal-time bounds, and immutable
-provenance. Prompt construction must exclude hidden labels, final-test outcomes,
-private evaluator evidence, and deferred mutation content. These are Issue 010
-requirements; this schema declaration does not claim that a compiler exists.
+The Issue 010 compiler preserves the episode's semantic target, public and
+opaque native-evidence bindings, active or missing context, explicit
+causal-time bounds, original draft provenance, human review attestations, and
+canonical query/mutation hashes. Prompt construction excludes hidden labels,
+final-test outcomes, private evaluator results, and deferred mutation content.
 
 ## 7. Model input envelope
 
@@ -329,13 +330,21 @@ The query is evaluated independently from the rationale.
 
 ## 9. Feedback compiler outputs
 
+Every JSONL object uses schema version 1 and includes `record_id`,
+`record_type`, `dataset_id`, `dataset_version`, `split`, source scenario and
+mutation identities, `source_feedback_episode_id`, protected group IDs, an
+exact typed `source_feedback` snapshot, the model-visible `prompt`, structured
+chosen/rejected outputs, and immutable compiler provenance. Transfer prompts
+omit analyst feedback while retaining its source episode and provenance in
+metadata.
+
 ### SFT record
 
 ```json
 {
   "prompt": "<context + defective query + evidence + critique>",
-  "target": "<accepted corrected output envelope>",
-  "episode_id": "episode-000042",
+  "chosen": "<accepted corrected output envelope>",
+  "source_feedback_episode_id": "episode-000042",
   "split": "train"
 }
 ```
@@ -348,7 +357,18 @@ The query is evaluated independently from the rationale.
   "chosen": "<correct contextual revision>",
   "rejected": "<plausible unsafe or ineffective revision>",
   "rejection_reason": "global_threshold_overgeneralization",
-  "episode_id": "episode-000042"
+  "source_feedback_episode_id": "episode-000042"
+}
+```
+
+### Transfer record
+
+```json
+{
+  "prompt": "<malicious-preservation context without analyst feedback>",
+  "chosen": "<contextually correct native-KQL output>",
+  "rejected": "<deterministic behaviorally defective native-KQL output>",
+  "source_feedback_episode_id": "episode-000042"
 }
 ```
 
@@ -362,6 +382,20 @@ The query is evaluated independently from the rationale.
   "source_feedback_episode_id": "episode-000042"
 }
 ```
+
+The frozen pilot compiles 27 non-duplicate records: seven SFT, seven
+preference, six transfer, and seven preservation. The QD-07 correction and
+abstention seeds produce the same feedback-free transfer prompt and outputs,
+so only the first deterministic copy is retained. No synthetic metadata is
+added merely to make identical examples look distinct.
+
+`manifest.json` binds the exact compiler configuration, release-ready catalog,
+feedback policy, native-evidence report, split policy, records filename and
+SHA-256, duplicate-similarity threshold, requested-code resolutions, total
+record count, and counts by record type, source scenario, mutation code, and
+split. Every count dimension must sum to the record total. `records.jsonl` and
+the manifest round-trip through strict typed schemas before publication to the
+local output directory.
 
 ## 10. Identifier policy
 

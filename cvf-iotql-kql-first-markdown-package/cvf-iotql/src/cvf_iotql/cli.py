@@ -28,6 +28,17 @@ from cvf_iotql.backends.kql.smoke import (
     run_managed_smoke,
     wait_until_healthy,
 )
+from cvf_iotql.compiler import (
+    DEFAULT_COMPILED_ROOT,
+    DEFAULT_COMPILER_CONFIG,
+    CompilerArtifactError,
+    CompilerAuditError,
+    CompilerConfigurationError,
+    FeedbackCompilerError,
+    compile_feedback_dataset,
+    load_compiler_config,
+    write_compiled_artifacts,
+)
 from cvf_iotql.config import DEFAULT_CONFIG_PATH, ConfigurationError, load_config
 from cvf_iotql.feedback import (
     DEFAULT_FEEDBACK_CATALOG,
@@ -126,6 +137,23 @@ def build_parser() -> argparse.ArgumentParser:
         help="also require human authorship, confidence, review, and adjudication gates",
     )
 
+    compile_feedback = commands.add_parser(
+        "compile-feedback",
+        help="compile release-ready analyst feedback into audited local records",
+    )
+    compile_feedback.add_argument(
+        "--config",
+        type=Path,
+        default=DEFAULT_COMPILER_CONFIG,
+        help=f"compiler configuration path (default: {DEFAULT_COMPILER_CONFIG})",
+    )
+    compile_feedback.add_argument(
+        "--output-root",
+        type=Path,
+        default=DEFAULT_COMPILED_ROOT,
+        help=f"compiled dataset root (default: {DEFAULT_COMPILED_ROOT})",
+    )
+
     kusto = commands.add_parser(
         "kusto",
         help="manage the local correctness-only Kusto emulator harness",
@@ -184,6 +212,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     if command == "validate-feedback":
         return _run_validate_feedback(arguments)
 
+    if command == "compile-feedback":
+        return _run_compile_feedback(arguments)
+
     if command == "kusto":
         return _run_kusto_command(arguments)
 
@@ -241,6 +272,40 @@ def _run_generate_pilot(arguments: argparse.Namespace) -> int:
         f"Private label artifacts: {artifacts.hidden_label_directory} "
         f"(labels_sha256={artifacts.hashes.hidden_labels})"
     )
+    return 0
+
+
+def _run_compile_feedback(arguments: argparse.Namespace) -> int:
+    config_path = cast(Path, arguments.config)
+    output_root = cast(Path, arguments.output_root)
+    try:
+        config = load_compiler_config(config_path)
+        dataset = compile_feedback_dataset(config)
+        artifacts = write_compiled_artifacts(dataset, output_root=output_root)
+    except (
+        CompilerArtifactError,
+        CompilerAuditError,
+        CompilerConfigurationError,
+        FeedbackCatalogError,
+        FeedbackCompilerError,
+        FeedbackPolicyError,
+    ) as error:
+        print(f"Feedback compilation failed: {error}", file=sys.stderr)
+        return 1
+
+    deferred = tuple(
+        item.mutation_code
+        for item in dataset.manifest.requested_mutations
+        if item.disposition.value == "explicitly_deferred"
+    )
+    print(
+        f"Compiled feedback dataset {dataset.manifest.dataset_id}: "
+        f"records={artifacts.record_count}, "
+        f"source_episodes={len({record.source_feedback_episode_id for record in dataset.records})}, "
+        f"deferred_mutations=[{','.join(deferred)}]"
+    )
+    print(f"Records: {artifacts.records_path} (sha256={artifacts.records_sha256})")
+    print(f"Manifest: {artifacts.manifest_path}")
     return 0
 
 
