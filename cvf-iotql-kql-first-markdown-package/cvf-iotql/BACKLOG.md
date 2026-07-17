@@ -365,6 +365,26 @@ Acceptance criteria:
 - Adapter training and reload are reproducible.
 - Training manifests record dataset and base-model hashes.
 
+Implementation record: `plans/013-sft-adapter.md`. D-025 freezes the pinned
+Gemma 4 E4B development and 12B primary profiles, official templates,
+thinking-disabled inference, completion-only NF4/double-quantized QLoRA, and
+train-only D-022 data boundary. D-026 records the narrow PEFT compatibility
+path required by the 12B `gemma4_unified` type; it reuses only PEFT's exact
+Gemma 4 language-scoped q/v expression and still inspects every trainable name.
+
+Both profiles completed real ten-step backward smokes on the local GPU and
+produced identical adapter tree hashes on deterministic repeats. Immutable
+manifests bind the exact base/processor revisions, template/vocabulary,
+compiler records and projected training dataset, resolved configuration,
+seed, trainable scope, optimizer steps, adapter hash, environment, and measured
+peak memory. E4B adapter reload produced a strict envelope whose KQL executed
+under explicit causal bounds in the loopback emulator. The 12B adapters reload
+but their fixed smoke outputs remain Markdown-fenced and therefore visible
+strict parse failures with no execution credit. These runs validate mechanics
+only: the train partition has three records from one scenario family, no full
+SFT or preference training was run, and no model-quality improvement or
+performance benchmark is claimed.
+
 ### 014 — Standard preference adapter
 
 **Priority:** P1  

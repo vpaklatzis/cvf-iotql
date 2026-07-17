@@ -8,6 +8,7 @@ import tempfile
 import time
 from collections import Counter
 from collections.abc import Sequence
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import cast
 
@@ -32,6 +33,7 @@ from cvf_iotql.baselines import (
     DEFAULT_BASELINE_CONFIG,
     BaselineCaseError,
     BaselineConfigurationError,
+    NativeCandidateEvaluator,
     build_baseline_cases,
     load_baseline_config,
 )
@@ -77,6 +79,20 @@ from cvf_iotql.retrieval import (
     RetrievalConfigurationError,
     build_feedback_index,
     load_retrieval_policy,
+)
+from cvf_iotql.training import (
+    DEFAULT_12B_SFT_CONFIG,
+    DEFAULT_E4B_SFT_CONFIG,
+    AdapterVerificationStatus,
+    ManifestError,
+    RunStatus,
+    SFTConfigurationError,
+    SFTDatasetError,
+    build_sft_dataset,
+    load_sft_training_config,
+    run_gemma4_preflight,
+    run_sft_smoke,
+    verify_adapter,
 )
 
 
@@ -193,6 +209,87 @@ def build_parser() -> argparse.ArgumentParser:
         help=f"compiled dataset root (default: {DEFAULT_COMPILED_ROOT})",
     )
 
+    validate_sft = commands.add_parser(
+        "validate-sft-configs",
+        help="validate pinned Gemma SFT profiles and train-only data without a model",
+    )
+    validate_sft.add_argument(
+        "--config",
+        type=Path,
+        action="append",
+        dest="configs",
+        help="SFT profile to validate; may be repeated",
+    )
+
+    model = commands.add_parser(
+        "model",
+        help="run explicit local Gemma model preflight or adapter verification",
+    )
+    model_commands = model.add_subparsers(dest="model_command", required=True)
+    preflight = model_commands.add_parser(
+        "preflight",
+        help="load and inspect one pinned Gemma QLoRA profile",
+    )
+    _add_sft_config_argument(preflight)
+    preflight.add_argument("--run-id", required=True, help="immutable run identifier")
+    preflight.add_argument(
+        "--output-root",
+        type=Path,
+        default=Path("experiments/outputs/preflight"),
+        help="repository-local ignored preflight artifact root",
+    )
+    verify = model_commands.add_parser(
+        "verify-adapter",
+        help="reload an adapter and record raw output before strict parsing",
+    )
+    _add_sft_config_argument(verify)
+    verify.add_argument("--adapter", type=Path, required=True)
+    verify.add_argument("--run-id", required=True, help="immutable run identifier")
+    verify.add_argument(
+        "--output-root",
+        type=Path,
+        default=Path("experiments/outputs/verification"),
+        help="repository-local ignored verification artifact root",
+    )
+    verify.add_argument(
+        "--kusto-config",
+        type=Path,
+        help="optional local Kusto config for causal native execution",
+    )
+    verify.add_argument(
+        "--analysis-start",
+        type=_utc_datetime_argument,
+        help="required UTC lower bound when --kusto-config is supplied",
+    )
+    verify.add_argument(
+        "--analysis-end",
+        type=_utc_datetime_argument,
+        help="required UTC upper bound when --kusto-config is supplied",
+    )
+    verify.add_argument(
+        "--execution-timeout-seconds",
+        type=float,
+        default=30.0,
+        help="explicit correctness-only native query timeout (default: 30)",
+    )
+
+    train = commands.add_parser(
+        "train",
+        help="run an explicit bounded local adapter-training command",
+    )
+    train_commands = train.add_subparsers(dest="train_command", required=True)
+    sft = train_commands.add_parser(
+        "sft",
+        help="run completion-only Gemma QLoRA SFT",
+    )
+    _add_sft_config_argument(sft)
+    sft.add_argument("--run-id", required=True, help="immutable run identifier")
+    sft.add_argument(
+        "--max-steps",
+        type=int,
+        help="positive smoke override no larger than the committed profile",
+    )
+
     kusto = commands.add_parser(
         "kusto",
         help="manage the local correctness-only Kusto emulator harness",
@@ -257,6 +354,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     if command == "validate-baselines":
         return _run_validate_baselines(arguments)
 
+    if command == "validate-sft-configs":
+        return _run_validate_sft_configs(arguments)
+
+    if command == "model":
+        return _run_model_command(arguments)
+
+    if command == "train":
+        return _run_train_command(arguments)
+
     if command == "kusto":
         return _run_kusto_command(arguments)
 
@@ -281,6 +387,25 @@ def _add_generator_config_argument(parser: argparse.ArgumentParser) -> None:
             f"pilot generator configuration path (default: {DEFAULT_GENERATOR_CONFIG})"
         ),
     )
+
+
+def _add_sft_config_argument(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--config",
+        type=Path,
+        default=DEFAULT_E4B_SFT_CONFIG,
+        help=f"SFT configuration path (default: {DEFAULT_E4B_SFT_CONFIG})",
+    )
+
+
+def _utc_datetime_argument(value: str) -> datetime:
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as error:
+        raise argparse.ArgumentTypeError(f"invalid UTC datetime: {error}") from error
+    if parsed.utcoffset() != timedelta(0):
+        raise argparse.ArgumentTypeError("datetime must use the UTC offset")
+    return parsed
 
 
 def _run_generate_pilot(arguments: argparse.Namespace) -> int:
@@ -395,6 +520,159 @@ def _run_validate_baselines(arguments: argparse.Namespace) -> int:
         "methods=[frozen,prompt_only,rag], model_contacted=false"
     )
     return 0
+
+
+def _run_validate_sft_configs(arguments: argparse.Namespace) -> int:
+    requested = cast(list[Path] | None, arguments.configs)
+    config_paths = (
+        tuple(requested)
+        if requested
+        else (DEFAULT_E4B_SFT_CONFIG, DEFAULT_12B_SFT_CONFIG)
+    )
+    reports: list[str] = []
+    try:
+        for path in config_paths:
+            config = load_sft_training_config(path)
+            dataset = build_sft_dataset(config)
+            reports.append(
+                f"{config.training_id}:model={config.model.model_id}@"
+                f"{config.model.model_revision},records={len(dataset.conversations)},"
+                f"split=train,record_type=sft,dataset_sha256="
+                f"{dataset.training_dataset_sha256},config_sha256="
+                f"{config.config_sha256}"
+            )
+    except (SFTConfigurationError, SFTDatasetError, ValueError) as error:
+        print(f"SFT configuration validation failed: {error}", file=sys.stderr)
+        return 1
+    print("SFT configurations valid: " + "; ".join(reports) + ", model_contacted=false")
+    return 0
+
+
+def _run_model_command(arguments: argparse.Namespace) -> int:
+    action = cast(str, arguments.model_command)
+    config_path = cast(Path, arguments.config)
+    run_id = cast(str, arguments.run_id)
+    try:
+        config = load_sft_training_config(config_path)
+        if action == "preflight":
+            output_root = cast(Path, arguments.output_root)
+            manifest, written = run_gemma4_preflight(
+                config,
+                run_id=run_id,
+                output_root=output_root,
+            )
+            allocated = manifest.memory.peak_allocated_bytes
+            reserved = manifest.memory.peak_reserved_bytes
+            print(
+                f"Gemma preflight {manifest.status.value}: "
+                f"model={manifest.model.model_id}@{manifest.model.model_revision}, "
+                f"manifest={written.path}, peak_allocated_bytes={allocated}, "
+                f"peak_reserved_bytes={reserved}, research_result=false"
+            )
+            if manifest.failure is not None:
+                print(
+                    f"Gemma preflight failure: stage={manifest.failure.stage}, "
+                    f"type={manifest.failure.error_type}, "
+                    f"message={manifest.failure.message}",
+                    file=sys.stderr,
+                )
+            return 0 if manifest.status is RunStatus.COMPLETED else 1
+
+        if action == "verify-adapter":
+            adapter_path = cast(Path, arguments.adapter)
+            output_root = cast(Path, arguments.output_root)
+            kusto_config = cast(Path | None, arguments.kusto_config)
+            analysis_start = cast(datetime | None, arguments.analysis_start)
+            analysis_end = cast(datetime | None, arguments.analysis_end)
+            timeout_seconds = cast(float, arguments.execution_timeout_seconds)
+            native_values = (kusto_config, analysis_start, analysis_end)
+            if any(value is not None for value in native_values) and any(
+                value is None for value in native_values
+            ):
+                raise ValueError(
+                    "--kusto-config, --analysis-start, and --analysis-end "
+                    "must be supplied together"
+                )
+            evaluator = None
+            if kusto_config is not None:
+                assert analysis_start is not None and analysis_end is not None
+                settings = load_kusto_settings(kusto_config)
+                evaluator = NativeCandidateEvaluator(
+                    KustoBackend(settings),
+                    backend_id="kusto-emulator-v1",
+                    database=settings.database,
+                    analysis_start=analysis_start,
+                    analysis_end=analysis_end,
+                )
+            outcome = verify_adapter(
+                config,
+                adapter_path=adapter_path,
+                run_id=run_id,
+                evaluator=evaluator,
+                execution_timeout_seconds=timeout_seconds,
+                output_root=output_root,
+            )
+            print(
+                f"Adapter verification {outcome.status.value}: "
+                f"adapter_sha256={outcome.adapter_sha256}, "
+                f"record={outcome.verification.path}, "
+                f"native_execution={outcome.status is AdapterVerificationStatus.EXECUTED}, "
+                "research_result=false"
+            )
+            return (
+                0
+                if outcome.status
+                in {
+                    AdapterVerificationStatus.STATIC_VALID_NOT_EXECUTED,
+                    AdapterVerificationStatus.EXECUTED,
+                }
+                else 1
+            )
+    except (
+        KustoConfigurationError,
+        ManifestError,
+        SFTConfigurationError,
+        SFTDatasetError,
+        ValueError,
+    ) as error:
+        print(f"Gemma model {action} failed: {error}", file=sys.stderr)
+        return 1
+    raise AssertionError(f"unhandled model command: {action}")
+
+
+def _run_train_command(arguments: argparse.Namespace) -> int:
+    action = cast(str, arguments.train_command)
+    if action != "sft":
+        raise AssertionError(f"unhandled train command: {action}")
+    config_path = cast(Path, arguments.config)
+    run_id = cast(str, arguments.run_id)
+    max_steps = cast(int | None, arguments.max_steps)
+    try:
+        config = load_sft_training_config(config_path)
+        manifest, written = run_sft_smoke(
+            config,
+            run_id=run_id,
+            max_steps=max_steps,
+        )
+    except (ManifestError, SFTConfigurationError, SFTDatasetError, ValueError) as error:
+        print(f"SFT training failed before manifest creation: {error}", file=sys.stderr)
+        return 1
+    print(
+        f"SFT smoke {manifest.status.value}: "
+        f"model={manifest.model.model_id}@{manifest.model.model_revision}, "
+        f"optimizer_steps={manifest.completed_optimizer_steps}, "
+        f"adapter_sha256={manifest.adapter_sha256}, manifest={written.path}, "
+        f"peak_allocated_bytes={manifest.memory.peak_allocated_bytes}, "
+        f"peak_reserved_bytes={manifest.memory.peak_reserved_bytes}, "
+        "research_result=false"
+    )
+    if manifest.failure is not None:
+        print(
+            f"SFT smoke failure: stage={manifest.failure.stage}, "
+            f"type={manifest.failure.error_type}, message={manifest.failure.message}",
+            file=sys.stderr,
+        )
+    return 0 if manifest.status is RunStatus.COMPLETED else 1
 
 
 def _run_validate_data(arguments: argparse.Namespace) -> int:

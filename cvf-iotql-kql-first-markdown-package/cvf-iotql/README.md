@@ -2,7 +2,7 @@
 
 **Version:** 0.1
 **Prepared:** 2026-07-17
-**Status:** Issues 006–012 implemented; three-method baseline harness ready; experiments not started
+**Status:** Issue 013 SFT mechanics implemented; substantive experiments not started
 
 CVF-IoTQL studies whether a language model can learn from **contextualized analyst verbal feedback** to improve executable KQL queries for IoT and cyber-physical time-series analytics without overgeneralizing thresholds, windows, interpolation choices, exclusions, or device-specific assumptions.
 
@@ -134,12 +134,64 @@ provider, abstention, and execution failures remain explicit.
 The shared native evaluator applies static validation and explicit UTC
 `analysis_start`/`analysis_end` bounds, propagates the fixed timeout, normalizes
 backend failures, and never returns result rows or hidden labels to the model.
-The repository supplies deterministic provider/backend doubles only: no
-checkpoint was loaded, no model was invoked, no generated KQL was scored, and
-no baseline result is claimed.
-Provider credentials are not part of either committed baseline policy; local
-`.env*` files and `secrets/` are ignored and any future concrete provider must
-load credentials from outside the repository.
+The Issue 011–012 baseline tests use deterministic provider/backend doubles:
+those issues loaded no checkpoint, invoked no model, scored no generated KQL,
+and claim no baseline result. Issue 013 adds the concrete local Gemma provider
+described below. Provider credentials are not part of any committed policy;
+local `.env*` files and `secrets/` are ignored, and any optional external
+credential must remain outside the repository.
+
+Issue 013 applies the pinned Gemma 4 foundation in
+`docs/GEMMA4_MODEL_STRATEGY.md`. It uses
+`google/gemma-4-E4B-it@fa62d88df2e6df5efa9d26ad6b3beaea2765f0cd` for
+development smoke checks and
+`google/gemma-4-12B-it@12ace6d648d72bd41519e140f1185f34d38c7e3d` for the
+primary SFT profile. Target IDs ending in `-assistant`, thinking-enabled
+profiles, mutable revisions, tokenizer resizing, embedding/output-head
+training, validation/test training records, and public Hub publication fail
+closed.
+
+Install the optional, exactly pinned local training stack and validate both
+configurations without contacting a model:
+
+```bash
+.venv/bin/python -m pip install -e '.[training]'
+make PYTHON=.venv/bin/python validate-sft-configs
+```
+
+`requirements/issue-013-cu130-py313.txt` freezes the complete environment
+actually used on the local CPython 3.13/Linux/CUDA 13.0 host. It is explicitly
+platform-specific; the optional dependency group remains the portable entry
+point for another supported host.
+
+On a CUDA host, the following commands run model preflight and bounded QLoRA
+engineering smokes. They are not research experiments or evidence of improved
+KQL behavior:
+
+```bash
+make PYTHON=.venv/bin/python preflight-gemma4-e4b
+make PYTHON=.venv/bin/python SFT_MAX_STEPS=1 smoke-sft-gemma4-e4b
+make PYTHON=.venv/bin/python preflight-gemma4-12b
+make PYTHON=.venv/bin/python SFT_MAX_STEPS=1 smoke-sft-gemma4-12b
+make PYTHON=.venv/bin/python \
+  ADAPTER=experiments/outputs/training/<run-id>/adapter \
+  verify-gemma4-adapter
+```
+
+To include correctness-only native execution, also set
+`ADAPTER_VERIFY_NATIVE_ARGS` to the loopback Kusto config and explicit UTC
+`--analysis-start`/`--analysis-end` bounds. The planned causal context and
+timeout are persisted in the raw artifact before parsing or execution.
+
+Preflight records the official chat-template hash, unchanged vocabulary,
+framework/CUDA identity, quantization/dtype, inspected trainable names, and
+peak allocated/reserved CUDA memory. SFT selects only the three D-022
+train-split SFT records and masks prompt/template/padding tokens. Every run
+writes an immutable success or normalized failure manifest under ignored
+`experiments/outputs/`; adapters remain local, raw verification output is
+stored before parsing, and no credential is committed. The three-record pilot
+train partition validates mechanics only and cannot support a substantive
+training or effectiveness claim.
 
 The generator reads `configs/scenarios/pilot.toml`, creates all three pilot
 families, and reports actual row counts and SHA-256 hashes. Query-visible
@@ -333,17 +385,17 @@ The repository now contains development tooling, typed domain and generator
 models, a deterministic three-family synthetic scenario oracle, physically
 separate hidden labels, local configuration validation, and a correctness-only
 Kusto emulator harness, canonical issue-006 KQL fixtures, controlled mutations,
-validity-first point/interval evaluator, a strict feedback annotation workflow,
-an audited local feedback compiler, a model-provider protocol, strict response
-parser, and record-first frozen/prompt-only/RAG orchestration. It still does not
-contain:
+validity-first point/interval evaluation, a strict feedback annotation workflow,
+an audited local feedback compiler, strict model-output parsing, record-first
+frozen/prompt-only/RAG orchestration, and concrete local Gemma 4
+completion-only QLoRA smoke mechanics. It still does not contain:
 
-- A concrete model-provider adapter or completed model baseline run.
-- SFT training, DPO, adapter, or optimizer code.
+- A completed model baseline run.
+- Full research SFT, DPO, contextual-preference, or preservation training.
 - Azure Data Explorer credentials or cloud integration.
-- Model checkpoints.
+- Committed model checkpoints or adapters; local smoke artifacts are ignored.
 - API credentials.
-- A trained or adapted model produced from the compiled feedback records.
+- A research adapter selected for behavioral evaluation.
 - Completed experimental results.
 
 Those artifacts should be created through the milestones in [`BACKLOG.md`](BACKLOG.md).

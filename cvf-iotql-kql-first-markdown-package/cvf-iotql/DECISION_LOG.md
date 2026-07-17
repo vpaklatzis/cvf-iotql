@@ -668,6 +668,129 @@ evaluation if provider token counting shows that two retrieved examples exceed
 the fixed input ceiling. Do not tune retrieval settings against final-test
 outputs or hidden-label behavior.
 
+## D-025 — Freeze the Issue 013 Gemma 4 SFT foundation
+
+**Status:** Accepted
+**Date:** 2026-07-17
+
+**Context:** Issue 013 introduces the first parameter-adaptation path. The
+repository already freezes compiler split D-022 and generation policy D-023,
+while `docs/GEMMA4_MODEL_STRATEGY.md` explicitly supplies the model and local
+RTX 5090 plan for Issues 011–017. Model, template, quantization, trainability,
+and smoke-data choices must be fixed before generated model behavior or final
+test outcomes can influence them.
+
+**Decision:** Use
+`google/gemma-4-E4B-it@fa62d88df2e6df5efa9d26ad6b3beaea2765f0cd` as the
+development/smoke target and
+`google/gemma-4-12B-it@12ace6d648d72bd41519e140f1185f34d38c7e3d` as the
+primary SFT target. Use the official Gemma 4 processor and chat template with
+thinking disabled. Do not use `-assistant` speculative-decoding checkpoints,
+add special tokens, resize the tokenizer, or train `embed_tokens`, `lm_head`,
+vision, projector, or other non-language-model parameters.
+
+Use completion-only QLoRA with NF4, double quantization, BF16 when the runtime
+supports it, PEFT's inspected Gemma 4 language-model defaults, LoRA rank and
+alpha 16, dropout `0.05`, gradient checkpointing, and disabled cache. Keep
+model dependencies optional and exactly pinned, model/adapters local, and Hub
+publication disabled. Preflight and smoke manifests must bind exact model,
+processor, template, vocabulary, dataset, compiler, configuration,
+environment, trainable-parameter, step, adapter, and peak-memory identities.
+
+Training may consume only Issue 010 SFT records assigned to D-022 `train`.
+The current three records from one scenario family are sufficient only for
+mechanical backward/save/reload checks. They do not justify a full research
+SFT run, and validation or final-test records may not be borrowed to increase
+coverage. Preserve raw adapter-verification output before parsing or optional
+native execution. No preference, contextual-preservation, or DPO objective is
+part of this decision.
+
+**Rationale:** Reversible low-rank adapters preserve the frozen base model and
+support controlled later comparisons. Exact revisions and fail-closed
+trainability inspection prevent checkpoint drift, speculative drafter misuse,
+template mismatch, vocabulary-side effects, and accidental multimodal
+training. A train-only smoke establishes mechanics without contaminating held
+out scenario families.
+
+**Alternatives considered:**
+
+- Start directly with 26B or 31B training — rejected by the frozen local
+  strategy and unnecessary for validating the pipeline.
+- Use a mutable Hub revision — rejected because the base artifact would not be
+  reproducible.
+- Expand smoke data with validation/test records — rejected because it would
+  violate D-022 protected boundaries.
+- Add custom response tokens and train embeddings/head — rejected because the
+  official template already represents the response and the extra trainable
+  surface is not justified.
+
+**Consequences:** E4B is an engineering/capacity condition and 12B is the
+configured primary SFT condition. An optimizer step, training loss, generated
+query, latency, or memory observation from Issue 013 is not an effectiveness
+or performance benchmark. Full SFT remains gated on both model smokes,
+adapter reload, raw-first parseable/executable development output, and the
+remaining strategy gates. Any model/revision, tokenizer, template,
+trainability, data-split, or primary-condition change requires a new decision
+record stating whether validation/model/final-test behavior had been
+inspected.
+
+**Validation or revisit trigger:** Revisit only if an actual preflight or
+backward pass fails after the documented mitigation ladder, official Gemma 4
+interfaces materially change, or a separately reviewed protocol amendment
+changes the model or data condition. At acceptance time no model generation or
+final-test result had been inspected; two dependency preflights had failed
+before model download/load and were retained as engineering failure evidence.
+
+## D-026 — Allowlist PEFT's Gemma 4 target default for `gemma4_unified`
+
+**Status:** Accepted
+**Date:** 2026-07-17
+
+**Context:** The pinned E4B model reports model type `gemma4`, for which PEFT
+`0.19.1` registers the language-scoped target expression
+`.*language_model\..*\.(q_proj|v_proj)`. The pinned 12B model reports
+`gemma4_unified`, which PEFT does not register. The initial 12B preflight
+therefore loaded and quantized the exact checkpoint but failed before LoRA
+attachment with a request for explicit target modules. Immutable weight keys
+confirmed that the 12B q/v projections selected by PEFT's Gemma expression are
+under `model.language_model`.
+
+**Decision:** Resolve the target from PEFT's installed Gemma 4 registry entry,
+require it to equal the audited language-scoped q/v expression, and apply it
+explicitly only when the exact root model type is `gemma4` or
+`gemma4_unified`. Record a distinct resolved policy ID and the expression in
+the parameter inspection. Continue to reject every trainable name containing
+`embed_tokens` or `lm_head`, every non-LoRA name, and every name outside
+`language_model`. Any PEFT mapping drift or different model type fails closed.
+
+**Rationale:** This uses the pinned framework's Gemma 4 default rather than a
+module list borrowed from another model family. The language-prefix constraint
+and post-attachment inspection prevent a broad q/v suffix match from reaching
+multimodal components. It preserves the exact dependency/model pins while
+making their known naming mismatch explicit and machine-readable.
+
+**Alternatives considered:**
+
+- Hardcode `q_proj` and `v_proj` suffixes — rejected because unscoped suffixes
+  could reach unintended multimodal modules.
+- Upgrade PEFT until `gemma4_unified` is registered — rejected because it would
+  change the already pinned/tested environment and still require inspection.
+- Drop the 12B smoke — rejected because the exact inspected Gemma default
+  provides a narrow, testable compatibility path.
+
+**Consequences:** The corrected 12B preflight and backward smokes pass while
+recording `peft-gemma4-default-for-gemma4-unified-v1`, the exact expression,
+and all 176 trainable tensor names. The E4B path records
+`peft-gemma4-default-v1` and produces the same deterministic adapter hash as
+the earlier default-resolved runs. This is framework compatibility evidence,
+not a model-quality change. E4B smoke output had been inspected before this
+decision; no 12B generated output or final-test result had been inspected.
+
+**Validation or revisit trigger:** Remove the compatibility path only after a
+separately pinned PEFT release natively registers the exact 12B model type and
+produces the same inspected language-only scope. Reject rather than adapt if
+the registry expression, model type, or trainable names change.
+
 ## ADR template
 
 ```markdown

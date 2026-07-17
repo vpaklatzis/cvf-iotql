@@ -471,9 +471,52 @@ result, and parameter adaptation remain separate work.
 
 ## 15. Adaptation boundary
 
-Training components consume compiled records and produce versioned adapters. They must not have access to final-test hidden labels.
+Training components consume compiled records and produce versioned adapters.
+They must not have access to final-test hidden labels.
 
-The first implementation should prefer reversible adapters and separate checkpoints by method and seed.
+Issue 013 implements the first reversible path as completion-only Gemma 4
+QLoRA. The development and primary targets are exact E4B and 12B instruction
+checkpoint revisions. Model configuration rejects mutable revisions,
+`-assistant` speculative-decoding targets, thinking-enabled profiles,
+tokenizer mutation, public publication, and trainable embedding/output-head or
+non-language-model modules. The official processor and chat template are used
+with `enable_thinking=false`; their identities and unchanged vocabulary size
+are recorded.
+
+The SFT dataset builder recompiles the Issue 010 records, verifies the
+compiler/config/source hashes, and selects only `record_type=sft` records in
+the D-022 `train` split. It creates canonical system/user/assistant
+conversations from model-visible fields. Prompt, template-header, and padding
+tokens receive labels of `-100`; a truncated example with no supervised
+completion fails closed. Native evidence, expected hidden behavior, anomaly
+interval IDs, and validation/test records are unavailable to tokenization.
+
+Preflight performs no optimizer step. It loads NF4 double-quantized weights,
+selects BF16 only when the CUDA runtime reports support, prepares k-bit
+training, applies PEFT's Gemma 4 language-model defaults, and inspects every
+trainable parameter. SFT writes only local adapter weights. Both successful
+and failed runs receive immutable manifests binding the base/processor
+revision, model and training configuration hashes, exact training dataset and
+source records, template/vocabulary identity, framework/CUDA environment,
+trainable names/counts, optimizer steps, adapter tree hash, and measured peak
+allocated/reserved memory.
+
+PEFT `0.19.1` does not register the 12B checkpoint's `gemma4_unified` root
+type. D-026 permits only PEFT's exact installed Gemma 4 language-scoped q/v
+expression for that allowlisted type. The resolved policy/expression and every
+trainable name are recorded; registry drift, another model type, broad
+unscoped suffixes, and any non-language-model target fail closed.
+
+Adapter verification reloads the exact base/adapter pair, writes raw model
+output before strict response parsing, and records parse, static KQL, and
+optional native-execution dispositions separately. A smoke optimizer step or
+loss is engineering evidence only; it is not a model-quality result. The
+current three-record, one-family train partition is too small for substantive
+SFT and must not be enlarged with validation or final-test records.
+
+Preference optimization, contextual preservation objectives, and their
+checkpoint branches remain Issues 014 and 015. Every later method must start
+from a frozen SFT adapter and retain separate artifacts by method and seed.
 
 ## 16. SPL replication architecture
 
@@ -497,6 +540,12 @@ validate-data
 validate-feedback
 compile-feedback
 validate-baselines
+validate-sft-configs
+preflight-gemma4-e4b
+preflight-gemma4-12b
+smoke-sft-gemma4-e4b
+smoke-sft-gemma4-12b
+verify-gemma4-adapter
 kusto-up
 kusto-down
 smoke-kusto

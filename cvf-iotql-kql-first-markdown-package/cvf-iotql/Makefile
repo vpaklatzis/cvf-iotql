@@ -9,8 +9,17 @@ COMPILER_CONFIG ?= configs/feedback/compiler-pilot.toml
 COMPILED_ROOT ?= data/compiled
 BASELINE_CONFIG ?= configs/baselines/pilot.toml
 RETRIEVAL_CONFIG ?= configs/baselines/rag-pilot.toml
+E4B_SFT_CONFIG ?= configs/training/gemma4_e4b_sft_smoke.toml
+GEMMA4_12B_SFT_CONFIG ?= configs/training/gemma4_12b_sft.toml
+SFT_MAX_STEPS ?= 1
+E4B_PREFLIGHT_RUN_ID ?= issue-013-e4b-preflight
+GEMMA4_12B_PREFLIGHT_RUN_ID ?= issue-013-12b-preflight
+E4B_SFT_RUN_ID ?= issue-013-e4b-sft-smoke
+GEMMA4_12B_SFT_RUN_ID ?= issue-013-12b-sft-smoke
+ADAPTER_VERIFY_RUN_ID ?= issue-013-adapter-verification
+ADAPTER_VERIFY_NATIVE_ARGS ?=
 
-.PHONY: format format-check lint typecheck test test-integration validate-data validate-feedback compile-feedback validate-baselines generate-pilot kusto-health kusto-up kusto-down kusto-initialize smoke-kusto
+.PHONY: format format-check lint typecheck test test-integration validate-data validate-feedback compile-feedback validate-baselines validate-sft-configs generate-pilot kusto-health kusto-up kusto-down kusto-initialize smoke-kusto preflight-gemma4-e4b preflight-gemma4-12b smoke-sft-gemma4-e4b smoke-sft-gemma4-12b verify-gemma4-adapter
 
 format:
 	$(PYTHON) -m ruff format src tests scripts
@@ -41,6 +50,25 @@ compile-feedback:
 
 validate-baselines:
 	$(PYTHON) -m cvf_iotql validate-baselines --config $(BASELINE_CONFIG) --retrieval-config $(RETRIEVAL_CONFIG) --compiler-config $(COMPILER_CONFIG)
+
+validate-sft-configs:
+	$(PYTHON) -m cvf_iotql validate-sft-configs --config $(E4B_SFT_CONFIG) --config $(GEMMA4_12B_SFT_CONFIG)
+
+preflight-gemma4-e4b:
+	$(PYTHON) -m cvf_iotql model preflight --config $(E4B_SFT_CONFIG) --run-id $(E4B_PREFLIGHT_RUN_ID)
+
+preflight-gemma4-12b:
+	$(PYTHON) -m cvf_iotql model preflight --config $(GEMMA4_12B_SFT_CONFIG) --run-id $(GEMMA4_12B_PREFLIGHT_RUN_ID)
+
+smoke-sft-gemma4-e4b:
+	$(PYTHON) -m cvf_iotql train sft --config $(E4B_SFT_CONFIG) --run-id $(E4B_SFT_RUN_ID) --max-steps $(SFT_MAX_STEPS)
+
+smoke-sft-gemma4-12b:
+	$(PYTHON) -m cvf_iotql train sft --config $(GEMMA4_12B_SFT_CONFIG) --run-id $(GEMMA4_12B_SFT_RUN_ID) --max-steps $(SFT_MAX_STEPS)
+
+verify-gemma4-adapter:
+	test -n "$(ADAPTER)" || { echo "ADAPTER=<local adapter path> is required" >&2; exit 2; }
+	$(PYTHON) -m cvf_iotql model verify-adapter --config $(E4B_SFT_CONFIG) --adapter $(ADAPTER) --run-id $(ADAPTER_VERIFY_RUN_ID) $(ADAPTER_VERIFY_NATIVE_ARGS)
 
 generate-pilot:
 	$(PYTHON) -m cvf_iotql generate-pilot --config $(GENERATOR_CONFIG) --generated-root $(GENERATED_ROOT) --hidden-label-root $(HIDDEN_LABEL_ROOT)

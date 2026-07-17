@@ -1,0 +1,413 @@
+"""Canonical immutable records for Gemma preflight, SFT, and reload checks."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import subprocess
+from collections.abc import Mapping
+from dataclasses import asdict, dataclass, is_dataclass
+from datetime import UTC, datetime
+from enum import Enum, StrEnum
+from pathlib import Path, PurePosixPath
+from typing import cast
+
+from cvf_iotql.models import ModelDescriptor
+from cvf_iotql.training.runtime import (
+    CudaMemory,
+    ParameterInspection,
+    RuntimeEnvironment,
+)
+
+
+class RunStatus(StrEnum):
+    """Terminal status retained by every model-engineering record."""
+
+    COMPLETED = "completed"
+    FAILED = "failed"
+
+
+@dataclass(frozen=True, slots=True)
+class FailureRecord:
+    """Normalized failure without credentials or unrestricted trace content."""
+
+    stage: str
+    error_type: str
+    message: str
+    mitigation_attempts: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        if (
+            not self.stage.strip()
+            or not self.error_type.strip()
+            or not self.message.strip()
+        ):
+            raise ValueError("failure stage, type, and message must be non-empty")
+
+
+@dataclass(frozen=True, slots=True)
+class RepositoryIdentity:
+    """Local source identity captured without making model runs depend on Git."""
+
+    git_commit: str
+    git_branch: str
+    git_dirty: bool | None
+
+
+@dataclass(frozen=True, slots=True)
+class ModelInspection:
+    """Measured processor, template, vocabulary, dtype, and parameter scope."""
+
+    chat_template_sha256: str
+    vocabulary_size_before: int
+    vocabulary_size_after: int
+    compute_dtype: str
+    parameters: ParameterInspection
+
+    def __post_init__(self) -> None:
+        _require_digest(self.chat_template_sha256, field_name="chat_template_sha256")
+        if self.vocabulary_size_before <= 0:
+            raise ValueError("vocabulary size must be positive")
+        if self.vocabulary_size_after != self.vocabulary_size_before:
+            raise ValueError("tokenizer vocabulary changed during model preparation")
+        if self.compute_dtype not in {"bfloat16", "float16"}:
+            raise ValueError("unsupported measured compute dtype")
+
+
+@dataclass(frozen=True, slots=True)
+class PreflightManifest:
+    """One completed or failed Gemma 4 preflight observation."""
+
+    schema_version: int
+    artifact_kind: str
+    run_id: str
+    created_at_utc: str
+    completed_at_utc: str
+    status: RunStatus
+    smoke_only: bool
+    research_result: bool
+    final_test_records_used: bool
+    model: ModelDescriptor
+    model_config_sha256: str
+    repository: RepositoryIdentity
+    environment: RuntimeEnvironment | None
+    inspection: ModelInspection | None
+    memory: CudaMemory
+    failure: FailureRecord | None
+
+    def __post_init__(self) -> None:
+        if self.schema_version != 1 or self.artifact_kind != "gemma4_preflight":
+            raise ValueError("preflight manifest identity is unsupported")
+        _validate_common(
+            run_id=self.run_id,
+            created_at=self.created_at_utc,
+            completed_at=self.completed_at_utc,
+            smoke_only=self.smoke_only,
+            research_result=self.research_result,
+            final_test_records_used=self.final_test_records_used,
+        )
+        _require_digest(self.model_config_sha256, field_name="model_config_sha256")
+        if self.status is RunStatus.COMPLETED:
+            if self.environment is None or self.inspection is None or self.failure:
+                raise ValueError(
+                    "completed preflight requires inspection and no failure"
+                )
+        elif self.failure is None:
+            raise ValueError("failed preflight requires a failure record")
+
+
+@dataclass(frozen=True, slots=True)
+class SFTManifest:
+    """One completed or failed adapter-only SFT smoke run."""
+
+    schema_version: int
+    artifact_kind: str
+    run_id: str
+    created_at_utc: str
+    completed_at_utc: str
+    status: RunStatus
+    smoke_only: bool
+    research_result: bool
+    final_test_records_used: bool
+    model: ModelDescriptor
+    model_config_sha256: str
+    training_config_sha256: str
+    repository: RepositoryIdentity
+    environment: RuntimeEnvironment | None
+    inspection: ModelInspection | None
+    memory: CudaMemory
+    dataset_id: str
+    dataset_version: int
+    source_records_sha256: str
+    training_dataset_sha256: str | None
+    compiler_config_sha256: str
+    source_record_ids: tuple[str, ...]
+    protected_group_ids: tuple[str, ...]
+    training_seed: int
+    configured_max_steps: int
+    completed_optimizer_steps: int
+    max_length: int
+    per_device_train_batch_size: int
+    gradient_accumulation_steps: int
+    learning_rate: float
+    lora_rank: int
+    lora_alpha: int
+    lora_dropout: float
+    adapter_path: PurePosixPath | None
+    adapter_sha256: str | None
+    final_training_loss: float | None
+    failure: FailureRecord | None
+
+    def __post_init__(self) -> None:
+        if self.schema_version != 1 or self.artifact_kind != "sft_training":
+            raise ValueError("SFT manifest identity is unsupported")
+        _validate_common(
+            run_id=self.run_id,
+            created_at=self.created_at_utc,
+            completed_at=self.completed_at_utc,
+            smoke_only=self.smoke_only,
+            research_result=self.research_result,
+            final_test_records_used=self.final_test_records_used,
+        )
+        for field_name in (
+            "model_config_sha256",
+            "training_config_sha256",
+            "source_records_sha256",
+            "compiler_config_sha256",
+        ):
+            _require_digest(getattr(self, field_name), field_name=field_name)
+        if self.training_dataset_sha256 is not None:
+            _require_digest(
+                self.training_dataset_sha256,
+                field_name="training_dataset_sha256",
+            )
+        if self.dataset_version <= 0 or not self.dataset_id.strip():
+            raise ValueError("dataset identity is invalid")
+        if len(set(self.source_record_ids)) != len(self.source_record_ids):
+            raise ValueError("source_record_ids must be unique")
+        if len(set(self.protected_group_ids)) != len(self.protected_group_ids):
+            raise ValueError("protected_group_ids must be unique")
+        if self.training_seed < 0 or self.configured_max_steps <= 0:
+            raise ValueError("training seed or configured steps are invalid")
+        if not 0 <= self.completed_optimizer_steps <= self.configured_max_steps:
+            raise ValueError("completed optimizer steps are invalid")
+        if self.status is RunStatus.COMPLETED:
+            if (
+                self.environment is None
+                or self.inspection is None
+                or not self.source_record_ids
+                or not self.protected_group_ids
+                or self.training_dataset_sha256 is None
+                or self.adapter_path is None
+                or self.adapter_sha256 is None
+                or self.completed_optimizer_steps <= 0
+                or self.failure is not None
+            ):
+                raise ValueError("completed SFT run lacks required measured outputs")
+            _require_digest(self.adapter_sha256, field_name="adapter_sha256")
+        elif self.failure is None:
+            raise ValueError("failed SFT run requires a failure record")
+
+
+@dataclass(frozen=True, slots=True)
+class WrittenRecord:
+    """Path and exact content hash of one immutable canonical JSON record."""
+
+    path: Path
+    sha256: str
+
+
+class ManifestError(ValueError):
+    """Raised when an immutable model-engineering record cannot be written."""
+
+
+def utc_now_text() -> str:
+    """Return a second-precision canonical UTC timestamp."""
+    return datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+
+def collect_repository_identity(root: Path | None = None) -> RepositoryIdentity:
+    """Collect Git commit/branch/dirty state without requiring Git at runtime."""
+    cwd = root or Path.cwd()
+    try:
+        commit = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            cwd=cwd,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        branch = subprocess.run(
+            ["git", "branch", "--show-current"],
+            cwd=cwd,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        dirty = bool(
+            subprocess.run(
+                ["git", "status", "--porcelain"],
+                cwd=cwd,
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.strip()
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return RepositoryIdentity("unavailable", "unavailable", None)
+    return RepositoryIdentity(commit or "unavailable", branch or "detached", dirty)
+
+
+def write_manifest(
+    path: Path, manifest: PreflightManifest | SFTManifest
+) -> WrittenRecord:
+    """Write one canonical manifest atomically and refuse every overwrite."""
+    core = _machine_value(manifest)
+    if not isinstance(core, dict):
+        raise ManifestError("manifest did not serialize to an object")
+    core_bytes = _canonical_json_bytes(core)
+    content_hash = hashlib.sha256(core_bytes).hexdigest()
+    payload = dict(core)
+    payload["manifest_sha256"] = content_hash
+    data = _canonical_json_bytes(payload) + b"\n"
+    _write_once(path, data)
+    verify_manifest_bytes(data)
+    return WrittenRecord(path=path, sha256=hashlib.sha256(data).hexdigest())
+
+
+def write_canonical_record(path: Path, payload: Mapping[str, object]) -> WrittenRecord:
+    """Write and reload one arbitrary canonical machine record exactly once."""
+    data = _canonical_json_bytes(dict(payload)) + b"\n"
+    _write_once(path, data)
+    try:
+        reloaded = json.loads(path.read_bytes())
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise ManifestError(f"cannot reload canonical record: {error}") from error
+    if reloaded != dict(payload):
+        raise ManifestError("canonical record changed during write/reload")
+    return WrittenRecord(path=path, sha256=hashlib.sha256(data).hexdigest())
+
+
+def verify_manifest_bytes(data: bytes) -> str:
+    """Verify the complete stored digest and return its semantic content hash."""
+    if not data.endswith(b"\n"):
+        raise ManifestError("manifest JSON must be newline terminated")
+    try:
+        decoded = json.loads(data)
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise ManifestError(f"invalid manifest JSON: {error}") from error
+    if not isinstance(decoded, dict) or "manifest_sha256" not in decoded:
+        raise ManifestError("manifest must contain manifest_sha256")
+    payload = cast(dict[str, object], decoded)
+    observed = payload.pop("manifest_sha256")
+    expected = hashlib.sha256(_canonical_json_bytes(payload)).hexdigest()
+    if observed != expected:
+        raise ManifestError("manifest_sha256 does not match canonical content")
+    return expected
+
+
+def hash_directory(directory: Path) -> str:
+    """Hash relative paths and exact bytes for one immutable adapter tree."""
+    if not directory.is_dir():
+        raise ManifestError(f"adapter directory does not exist: {directory}")
+    digest = hashlib.sha256()
+    files = tuple(sorted(path for path in directory.rglob("*") if path.is_file()))
+    if not files:
+        raise ManifestError("adapter directory contains no files")
+    for path in files:
+        relative = path.relative_to(directory).as_posix().encode("utf-8")
+        digest.update(len(relative).to_bytes(8, "big"))
+        digest.update(relative)
+        data = path.read_bytes()
+        digest.update(len(data).to_bytes(8, "big"))
+        digest.update(data)
+    return digest.hexdigest()
+
+
+def safe_run_directory(output_root: Path, run_id: str) -> Path:
+    """Return a repository-local ignored output path after strict checks."""
+    if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", run_id) is None:
+        raise ManifestError("run_id must be path-safe")
+    if output_root.is_absolute():
+        raise ManifestError("model output root must be repository-relative")
+    allowed = Path("experiments/outputs").resolve()
+    resolved_root = output_root.resolve()
+    if resolved_root != allowed and allowed not in resolved_root.parents:
+        raise ManifestError("model artifacts must remain under experiments/outputs")
+    return output_root / run_id
+
+
+def _write_once(path: Path, data: bytes) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except FileExistsError as error:
+        raise ManifestError(
+            f"refusing to overwrite immutable artifact: {path}"
+        ) from error
+    try:
+        with os.fdopen(descriptor, "wb") as stream:
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+    except Exception:
+        path.unlink(missing_ok=True)
+        raise
+
+
+def _machine_value(value: object) -> object:
+    if is_dataclass(value) and not isinstance(value, type):
+        return {key: _machine_value(item) for key, item in asdict(value).items()}
+    if isinstance(value, Enum):
+        return value.value
+    if isinstance(value, PurePosixPath):
+        return value.as_posix()
+    if isinstance(value, tuple):
+        return [_machine_value(item) for item in value]
+    if isinstance(value, list):
+        return [_machine_value(item) for item in value]
+    if isinstance(value, dict):
+        return {str(key): _machine_value(item) for key, item in value.items()}
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    raise TypeError(f"unsupported manifest value: {type(value).__name__}")
+
+
+def _canonical_json_bytes(value: object) -> bytes:
+    return json.dumps(
+        value, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    ).encode("utf-8")
+
+
+def _validate_common(
+    *,
+    run_id: str,
+    created_at: str,
+    completed_at: str,
+    smoke_only: bool,
+    research_result: bool,
+    final_test_records_used: bool,
+) -> None:
+    if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", run_id) is None:
+        raise ValueError("run_id must be path-safe")
+    for field_name, value in (
+        ("created_at_utc", created_at),
+        ("completed_at_utc", completed_at),
+    ):
+        try:
+            parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError as error:
+            raise ValueError(f"invalid {field_name}: {error}") from error
+        if parsed.utcoffset() != UTC.utcoffset(parsed):
+            raise ValueError(f"{field_name} must be UTC")
+    if not smoke_only or research_result or final_test_records_used:
+        raise ValueError("Issue 013 records must be smoke-only and use no final test")
+
+
+def _require_digest(value: str, *, field_name: str) -> None:
+    if len(value) != 64 or any(
+        character not in "0123456789abcdef" for character in value
+    ):
+        raise ValueError(f"{field_name} must be a lowercase SHA-256 digest")

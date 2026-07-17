@@ -1,0 +1,20 @@
+schema_version = 1
+profile_id = "gemma4-12b-primary-v1"
+profile_version = 1
+provider_id = "local-gemma4-transformers"
+model_id = "google/gemma-4-12B-it"
+model_revision = "12ace6d648d72bd41519e140f1185f34d38c7e3d"
+processor_id = "google/gemma-4-12B-it"
+processor_revision = "12ace6d648d72bd41519e140f1185f34d38c7e3d"
+context_window_tokens = 4096
+thinking_enabled = false
+trust_remote_code = false
+local_files_only = false
+device_map = "auto"
+
+[quantization]
+load_in_4bit = true
+quant_type = "nf4"
+use_double_quant = true
+compute_dtype_policy = "bf16_if_supported_else_fp16"
+quant_storage_policy = "same_as_compute_dtype"

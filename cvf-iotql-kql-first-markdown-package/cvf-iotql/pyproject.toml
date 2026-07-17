@@ -16,6 +16,23 @@ dev = [
     "pytest>=8.3",
     "ruff>=0.8",
 ]
+training = [
+    "accelerate==1.14.0",
+    "bitsandbytes==0.49.2",
+    "datasets==5.0.0",
+    "evaluate==0.4.6",
+    "huggingface-hub==1.24.0",
+    "numpy==2.3.5",
+    "peft==0.19.1",
+    "pillow==12.3.0",
+    "protobuf==7.35.1",
+    "safetensors==0.8.0",
+    "sentencepiece==0.2.2",
+    "torch==2.13.0",
+    "torchvision==0.28.0",
+    "transformers==5.14.1",
+    "trl==1.8.0",
+]
 
 [project.scripts]
 cvf_iotql = "cvf_iotql.cli:main"
