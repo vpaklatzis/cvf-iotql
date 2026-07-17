@@ -236,7 +236,27 @@ Static checks should reject or flag:
 
 Static checks are guardrails, not substitutes for execution.
 
-## 8. Scenario generation
+## 8. Feedback coverage and compiler boundary
+
+Feedback catalogs declare both represented and explicitly deferred mutation
+codes. The current pilot scope is seven episodes across six oracle-supported
+mutation families, with one QD-07 abstention; QD-08 is deferred to issue 022 by
+the human-approved decision `adr-defer-qd-08-v1`. This is scoped coverage, not
+the complete planned mutation taxonomy.
+
+Before Issue 010 compilation, every requested mutation code must resolve
+against the exact machine-valid catalog and quality report to either a
+release-eligible episode or a structured deferral. An unresolved code fails
+closed. A deferred code is reported as deferred and produces no feedback,
+prompt, or training record.
+
+The eventual compiler must preserve semantic targets, evidence bindings,
+active and missing context, causal-time bounds, and immutable provenance.
+Prompt assembly must omit hidden labels, final-test outcomes, private evaluator
+evidence, and deferred content. This gate is implemented as reusable scope
+resolution in Issue 009; record compilation remains Issue 010.
+
+## 9. Scenario generation
 
 The generator should combine:
 
@@ -260,7 +280,7 @@ Scenario metadata
 Content hashes
 ```
 
-## 9. Testing strategy
+## 10. Testing strategy
 
 ### Unit tests
 
@@ -298,7 +318,7 @@ A single command should exercise the smallest end-to-end path:
 generate → ingest → execute → evaluate → write manifest
 ```
 
-## 10. Configuration
+## 11. Configuration
 
 All experiment-affecting values should be configuration-driven:
 
@@ -314,7 +334,7 @@ All experiment-affecting values should be configuration-driven:
 
 Resolved configuration should be saved with every run.
 
-## 11. Logging and artifacts
+## 12. Logging and artifacts
 
 Log:
 
@@ -339,7 +359,7 @@ metrics.json
 logs/
 ```
 
-## 12. Reproducibility
+## 13. Reproducibility
 
 Record:
 
@@ -352,19 +372,19 @@ Record:
 - Seeds.
 - Evaluator version.
 
-## 13. Model-provider boundary
+## 14. Model-provider boundary
 
 Model code must not be embedded in the evaluator. Define a provider-neutral interface that accepts a structured request and returns the raw output plus usage metadata.
 
 Store model output before parsing or execution to preserve an audit trail.
 
-## 14. Adaptation boundary
+## 15. Adaptation boundary
 
 Training components consume compiled records and produce versioned adapters. They must not have access to final-test hidden labels.
 
 The first implementation should prefer reversible adapters and separate checkpoints by method and seed.
 
-## 15. SPL replication architecture
+## 16. SPL replication architecture
 
 After KQL completion:
 
@@ -374,7 +394,7 @@ After KQL completion:
 - Do not translate every KQL query mechanically.
 - Record which feedback principle is backend-neutral versus KQL-specific.
 
-## 16. Expected Make targets
+## 17. Expected Make targets
 
 ```make
 format-check
@@ -393,7 +413,7 @@ reproduce-pilot
 
 Targets must fail loudly and return nonzero status on failure.
 
-## 17. CI sequence
+## 18. CI sequence
 
 Recommended CI stages:
 

@@ -97,6 +97,12 @@ def test_validate_feedback_accepts_machine_valid_drafts(
     assert exit_code == 0
     assert "Feedback catalog pilot-feedback-drafts-v1 evaluated" in captured.out
     assert "episodes=7" in captured.out
+    assert "mutation_families=6" in captured.out
+    assert "abstentions=1" in captured.out
+    assert "implemented_mutations=[QD-01,QD-02,QD-05,QD-07,QD-09,QD-10]" in (
+        captured.out
+    )
+    assert "deferred_mutations=[QD-08]" in captured.out
     assert "machine_passed=7" in captured.out
     assert "release_ready=0" in captured.out
     assert captured.err == ""

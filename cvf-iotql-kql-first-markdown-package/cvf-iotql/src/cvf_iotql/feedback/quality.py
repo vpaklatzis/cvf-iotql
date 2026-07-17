@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -16,7 +17,14 @@ from cvf_iotql.domain import (
     ReviewDecision,
     ReviewerKind,
 )
-from cvf_iotql.feedback.catalog import FeedbackCatalog, episode_sha256
+from cvf_iotql.feedback.catalog import (
+    QD08_DECISION_ID,
+    QD08_DEFERRAL_REASON,
+    QD08_TRACKING_ISSUE,
+    DeferredMutationCoverage,
+    FeedbackCatalog,
+    episode_sha256,
+)
 from cvf_iotql.feedback.policy import FeedbackPolicy
 from cvf_iotql.mutations import (
     FEEDBACK_PRINCIPLES,
@@ -36,10 +44,22 @@ class QualityGate(StrEnum):
     RELEASE = "release"
 
 
+class MutationCoverageDisposition(StrEnum):
+    """Fail-closed disposition for one downstream-requested mutation code."""
+
+    APPROVED_EPISODE = "approved_episode"
+    EXPLICITLY_DEFERRED = "explicitly_deferred"
+
+
+class RequestedMutationCoverageError(ValueError):
+    """Raised when compilation scope is invalid, ambiguous, or unapproved."""
+
+
 class QualityCode(StrEnum):
     """Stable annotation-quality failure codes."""
 
     CATALOG_POLICY_MISMATCH = "catalog_policy_mismatch"
+    CATALOG_COVERAGE_MISMATCH = "catalog_coverage_mismatch"
     PILOT_COVERAGE = "pilot_coverage"
     UNKNOWN_PRINCIPLE = "unknown_principle"
     MUTATION_MISMATCH = "mutation_mismatch"
@@ -74,6 +94,35 @@ class QualityIssue:
 
 
 @dataclass(frozen=True, slots=True)
+class RequestedMutationResolution:
+    """Approved episode IDs or an explicit deferral for one requested code."""
+
+    mutation_code: str
+    disposition: MutationCoverageDisposition
+    approved_episode_ids: tuple[str, ...] = ()
+    deferral: DeferredMutationCoverage | None = None
+
+    def __post_init__(self) -> None:
+        if re.fullmatch(r"QD-[0-9]{2}", self.mutation_code) is None:
+            raise ValueError("mutation_code must use QD-NN format")
+        if self.disposition is MutationCoverageDisposition.APPROVED_EPISODE:
+            if not self.approved_episode_ids or self.deferral is not None:
+                raise ValueError(
+                    "approved resolution requires episode IDs and no deferral"
+                )
+            if any(not item.strip() for item in self.approved_episode_ids):
+                raise ValueError("approved episode IDs must be non-empty")
+            if len(set(self.approved_episode_ids)) != len(self.approved_episode_ids):
+                raise ValueError("approved episode IDs must be unique")
+        elif self.approved_episode_ids or self.deferral is None:
+            raise ValueError(
+                "deferred resolution requires one deferral and no episode IDs"
+            )
+        elif self.deferral.mutation_code != self.mutation_code:
+            raise ValueError("deferred resolution mutation code must match deferral")
+
+
+@dataclass(frozen=True, slots=True)
 class EpisodeQualityReport:
     """Machine and release outcomes for one immutable episode."""
 
@@ -92,6 +141,9 @@ class CatalogQualityReport:
     catalog_sha256: str
     policy_id: str
     policy_sha256: str
+    implemented_mutation_codes: tuple[str, ...]
+    deferred_mutation_codes: tuple[str, ...]
+    abstention_episode_count: int
     episode_reports: tuple[EpisodeQualityReport, ...]
     catalog_issues: tuple[QualityIssue, ...]
 
@@ -160,9 +212,104 @@ def evaluate_feedback_catalog(
         catalog_sha256=catalog.catalog_sha256,
         policy_id=policy.policy_id,
         policy_sha256=policy.config_sha256,
+        implemented_mutation_codes=catalog.coverage.implemented_mutation_codes,
+        deferred_mutation_codes=catalog.coverage.deferred_codes,
+        abstention_episode_count=catalog.coverage.abstention_episode_count,
         episode_reports=reports,
         catalog_issues=tuple(catalog_issues),
     )
+
+
+def resolve_requested_mutations(
+    catalog: FeedbackCatalog,
+    report: CatalogQualityReport,
+    requested_mutation_codes: Iterable[str],
+) -> tuple[RequestedMutationResolution, ...]:
+    """Resolve compilation scope without treating absence as implementation."""
+    if (
+        report.catalog_id != catalog.catalog_id
+        or report.catalog_sha256 != catalog.catalog_sha256
+        or report.policy_id != catalog.policy_id
+        or report.policy_sha256 != catalog.policy_sha256
+        or report.implemented_mutation_codes
+        != catalog.coverage.implemented_mutation_codes
+        or report.deferred_mutation_codes != catalog.coverage.deferred_codes
+        or report.abstention_episode_count != catalog.coverage.abstention_episode_count
+    ):
+        raise RequestedMutationCoverageError(
+            "quality report identity or coverage does not match the feedback catalog"
+        )
+    expected_episode_hashes = {
+        episode.episode_id: episode_sha256(episode) for episode in catalog.episodes
+    }
+    reported_episode_hashes = {
+        episode_report.episode_id: episode_report.episode_sha256
+        for episode_report in report.episode_reports
+    }
+    if (
+        len(reported_episode_hashes) != len(report.episode_reports)
+        or reported_episode_hashes != expected_episode_hashes
+    ):
+        raise RequestedMutationCoverageError(
+            "quality report episode evidence does not match the feedback catalog"
+        )
+    if not report.all_machine_quality_passed:
+        raise RequestedMutationCoverageError(
+            "feedback catalog must pass machine quality before scope resolution"
+        )
+    requested = tuple(requested_mutation_codes)
+    if len(requested) != len(set(requested)):
+        raise RequestedMutationCoverageError("requested mutation codes must be unique")
+    if any(re.fullmatch(r"QD-[0-9]{2}", item) is None for item in requested):
+        raise RequestedMutationCoverageError(
+            "requested mutation codes must use QD-NN format"
+        )
+    reports_by_episode = {
+        episode_report.episode_id: episode_report
+        for episode_report in report.episode_reports
+    }
+    deferred_by_code = {
+        item.mutation_code: item for item in catalog.coverage.deferred_mutation_codes
+    }
+    implemented = set(catalog.coverage.implemented_mutation_codes)
+    resolutions: list[RequestedMutationResolution] = []
+    for mutation_code in requested:
+        approved_episode_ids = tuple(
+            episode.episode_id
+            for episode in catalog.episodes
+            if episode.query.mutation_code == mutation_code
+            and reports_by_episode[episode.episode_id].release_eligible
+        )
+        if approved_episode_ids:
+            resolutions.append(
+                RequestedMutationResolution(
+                    mutation_code=mutation_code,
+                    disposition=MutationCoverageDisposition.APPROVED_EPISODE,
+                    approved_episode_ids=approved_episode_ids,
+                )
+            )
+            continue
+        deferral = deferred_by_code.get(mutation_code)
+        if deferral is not None:
+            resolutions.append(
+                RequestedMutationResolution(
+                    mutation_code=mutation_code,
+                    disposition=MutationCoverageDisposition.EXPLICITLY_DEFERRED,
+                    deferral=deferral,
+                )
+            )
+            continue
+        if mutation_code in implemented:
+            detail = "is implemented but has no release-eligible feedback episode"
+        else:
+            detail = (
+                "is neither represented by an approved episode nor explicitly "
+                "listed as deferred"
+            )
+        raise RequestedMutationCoverageError(
+            f"requested mutation {mutation_code} {detail}"
+        )
+    return tuple(resolutions)
 
 
 def _catalog_issues(
@@ -179,6 +326,26 @@ def _catalog_issues(
                 QualityGate.MACHINE,
                 QualityCode.CATALOG_POLICY_MISMATCH,
                 "catalog policy identity or hash differs from the frozen policy",
+            )
+        )
+    expected_implemented = tuple(mutation.code.value for mutation in MUTATION_CATALOG)
+    expected_deferrals = (
+        DeferredMutationCoverage(
+            mutation_code="QD-08",
+            reason=QD08_DEFERRAL_REASON,
+            tracking_issue=QD08_TRACKING_ISSUE,
+            decision_id=QD08_DECISION_ID,
+        ),
+    )
+    if (
+        catalog.coverage.implemented_mutation_codes != expected_implemented
+        or catalog.coverage.deferred_mutation_codes != expected_deferrals
+    ):
+        issues.append(
+            _issue(
+                QualityGate.MACHINE,
+                QualityCode.CATALOG_COVERAGE_MISMATCH,
+                "catalog coverage differs from the frozen pilot implementation and deferral scope",
             )
         )
     expected_principles = {principle.principle_id for principle in FEEDBACK_PRINCIPLES}

@@ -312,7 +312,7 @@ def get_mutation(code: MutationCode) -> LiteralKqlMutation:
 def render_mutation_catalog_markdown() -> str:
     """Render the exact documentation block enforced by unit tests."""
     lines = [
-        "### Implemented controlled mutation catalog",
+        "### Oracle-supported pilot mutation catalog",
         "",
         "| Code | Diagnosis | Canonical source fixture | Normalized source SHA-256 | Source preconditions | Intended failure |",
         "|---|---|---|---|---|---|",

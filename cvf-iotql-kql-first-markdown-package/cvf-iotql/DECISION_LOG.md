@@ -286,8 +286,11 @@ metric implementation planned for issue 008.
 
 ## D-017 — Defer QD-08 until a maintenance-positive oracle exists
 
+**Decision ID:** `adr-defer-qd-08-v1`
 **Status:** Accepted
 **Date:** 2026-07-17
+**Human reviewer:** `analyst-vpaklatzis-01` (SOC Analyst)
+**Approval timestamp:** `2026-07-17T06:58:47Z`
 
 **Context:** The issue-007 backlog lists QD-08 unsafe maintenance exclusion,
 but all three pilot families currently generate
@@ -300,7 +303,10 @@ positive behavioral test.
 deterministic maintenance-window scenario, hidden normal and malicious
 preservation intervals, canonical good/defective KQL, and native expected
 outputs. Do not mark QD-08 implemented from source text or empty-result
-behavior alone.
+behavior alone. The oracle must distinguish benign approved-maintenance,
+matched outside-window, matched out-of-scope, and malicious-during-maintenance
+cases. No QD-08 feedback or training record may be generated until the native
+oracle and subsequent human annotation review are complete.
 
 **Rationale:** The repository requires every exclusion to have a malicious
 preservation case and every mutation to be behaviorally demonstrated. Adding
@@ -317,10 +323,14 @@ pattern and weaken the issue-007 acceptance gate.
   contextualization is already cataloged as an extended family and should be
   versioned separately.
 
-**Consequences:** Revised issue 007 covers the six operators with valid pilot
-oracles. M3 cannot claim QD-08 coverage until issue 022 passes its own native
-normal and malicious-preservation checks. This is a scope deferral, not a claim
-that unsafe maintenance exclusion is unimportant.
+**Consequences:** Revised issue 007 covers six oracle-supported pilot operators,
+not the complete planned mutation taxonomy. M3 and downstream reports must
+show QD-08 as deferred rather than implemented until issue 022 passes native
+classification of all four required cases and its feedback passes human review.
+The feedback catalog must expose this deferral as structured coverage metadata,
+and Issue 010 must fail closed for requested codes that are neither represented
+by a release-eligible episode nor explicitly deferred. This is a scope deferral,
+not a claim that unsafe maintenance exclusion is unimportant.
 
 ## D-018 — Freeze the pilot interval-matching and empty-set policy
 

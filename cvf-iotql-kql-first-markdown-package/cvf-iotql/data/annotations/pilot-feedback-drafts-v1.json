@@ -5,6 +5,27 @@
   "policy_id": "pilot-feedback-v1",
   "policy_version": 1,
   "policy_sha256": "46330e2c2f107a1ce3fed43fa44d5032b9d61640a2040bf71f1151d9a36f376c",
+  "coverage": {
+    "implemented_mutation_codes": [
+      "QD-01",
+      "QD-02",
+      "QD-05",
+      "QD-07",
+      "QD-09",
+      "QD-10"
+    ],
+    "deferred_mutation_codes": [
+      {
+        "mutation_code": "QD-08",
+        "reason": "No maintenance-aware behavioral oracle exists in the frozen pilot dataset.",
+        "tracking_issue": "022",
+        "decision_id": "adr-defer-qd-08-v1"
+      }
+    ],
+    "episode_count": 7,
+    "unique_mutation_family_count": 6,
+    "abstention_episode_count": 1
+  },
   "episodes": [
     {
       "schema_version": 1,

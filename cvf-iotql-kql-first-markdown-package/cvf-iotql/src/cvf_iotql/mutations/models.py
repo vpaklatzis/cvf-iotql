@@ -12,7 +12,7 @@ from cvf_iotql.query_fixtures.normalization import normalized_kql_sha256
 
 
 class MutationCode(StrEnum):
-    """Implemented codes from the frozen query-defect taxonomy."""
+    """Six oracle-supported pilot codes, not the complete planned taxonomy."""
 
     WRONG_GROUPING = "QD-01"
     WRONG_TIME_BIN = "QD-02"

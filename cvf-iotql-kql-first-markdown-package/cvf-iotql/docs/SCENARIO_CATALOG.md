@@ -280,7 +280,7 @@ configuration. They are not model results, general evaluator metrics, or
 production recommendations.
 
 <!-- BEGIN IMPLEMENTED MUTATION CATALOG -->
-### Implemented controlled mutation catalog
+### Oracle-supported pilot mutation catalog
 
 | Code | Diagnosis | Canonical source fixture | Normalized source SHA-256 | Source preconditions | Intended failure |
 |---|---|---|---|---|---|
@@ -303,17 +303,22 @@ production recommendations.
 | `QD-10` | `kql-device-rate-good-v1` | Device-rate detection uses observation time | Pipeline arrival-latency analysis uses ingestion time | Delayed malicious events retain their device occurrence bins |
 <!-- END IMPLEMENTED MUTATION CATALOG -->
 
-The six implemented operators accept only the listed canonical fixture ID and
+These six oracle-supported pilot operators are not the complete planned
+mutation taxonomy. They accept only the listed canonical fixture ID and
 normalized source hash. A source with an unsupported ID or any normalized KQL
 change fails closed even if its literal anchor is still present. Arbitrary KQL
 rewriting, mutation composition, and a general KQL parser are intentionally
 unsupported in issue 007.
 
-QD-08 unsafe maintenance exclusion is not implemented. Decision D-017 defers
-it to backlog issue 022 because the three pilot families contain no
-maintenance-positive normal interval or safety-critical malicious preservation
-interval. An inert source transformation is not accepted as behavioral
-evidence.
+QD-08 unsafe maintenance exclusion is not implemented. Human reviewer
+`analyst-vpaklatzis-01` approved decision `adr-defer-qd-08-v1` at
+`2026-07-17T06:58:47Z`, deferring it to backlog issue 022 because the three
+pilot families contain no maintenance-positive normal interval or
+safety-critical malicious preservation interval. Issue 022 must add benign
+approved-maintenance, matched outside-window, matched out-of-scope, and
+malicious-during-maintenance cases. An inert source transformation is not
+accepted as behavioral evidence, and no QD-08 feedback or training record may
+be generated before the native oracle and human annotation review complete.
 
 ## 10. Scenario identifier policy
 

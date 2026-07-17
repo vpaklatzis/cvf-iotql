@@ -56,6 +56,27 @@ The committed records are explicitly `llm_draft` artifacts at confidence
 `0.4` and status `needs_human_review`. Passing the machine gate does not make
 them analyst-authored, accepted, release-ready, or eligible for training.
 
+### Catalog coverage and downstream scope
+
+The catalog root must declare mutation coverage explicitly. The current pilot
+contains seven episodes across six oracle-supported mutation families,
+including one QD-07 abstention episode. It lists QD-08 as deferred to issue 022
+under the human-approved decision `adr-defer-qd-08-v1`; QD-08 is not an
+implemented seventh family.
+
+An implemented code means only that the catalog contains an episode for that
+family. It does not mean that any episode is human-approved. Before Issue 010
+can compile a requested mutation, the exact catalog and quality report must
+resolve that code to either:
+
+1. at least one release-eligible, human-approved episode; or
+2. an explicit structured deferral.
+
+Any other requested code fails closed. A deferred code remains visible in
+coverage and milestone reports but produces no feedback, prompt, or training
+record. In particular, no QD-08 record may be created before issue 022 has a
+native behavioral oracle and completed human annotation review.
+
 Validate the machine gate locally with:
 
 ```bash
@@ -265,3 +286,5 @@ Before marking an episode complete:
 - [ ] Corrected query passes execution and behavior checks.
 - [ ] No sensitive operational details are included.
 - [ ] Two independent human reviews or a valid human adjudication are recorded.
+- [ ] Catalog coverage identifies every requested mutation as represented or
+  explicitly deferred.

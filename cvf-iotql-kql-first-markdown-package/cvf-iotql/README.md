@@ -60,7 +60,10 @@ make PYTHON=.venv/bin/python validate-feedback
 ```
 
 The default command validates schema, deterministic mutation/query provenance,
-scope, public evidence, abstention semantics, and private-content exclusions.
+scoped implemented/deferred coverage, public evidence, abstention semantics,
+and private-content exclusions. The current catalog declares seven episodes
+across six mutation families, including one QD-07 abstention, and identifies
+QD-08 as deferred rather than absent or implemented.
 The separate `validate-feedback --require-release-ready` profile also requires
 human authorship, accepted confidence/status, and independent human review. It
 is expected to remain nonzero for the committed `llm_draft` records until real
@@ -79,16 +82,20 @@ pilot families. The good queries emit normalized anomaly intervals. Exact
 native outputs and hidden-label associations are committed separately under
 `tests/fixtures/evaluation/`; that directory is not mounted into Kusto.
 
-The revised mutation catalog preserves six deterministic operators and binds
-each one to an exact canonical fixture ID and normalized source hash. Native
-tests compare their interval outputs with private generated anomaly labels and
-named normal cases; non-applicable near twins fail closed and preserve their
-source output.
+The revised mutation catalog preserves six deterministic, oracle-supported
+pilot operators and binds each one to an exact canonical fixture ID and
+normalized source hash. These are not the complete planned mutation taxonomy.
+Native tests compare their interval outputs with private generated anomaly
+labels and named normal cases; non-applicable near twins fail closed and
+preserve their source output.
 
 The revised boundary is intentionally narrow: arbitrary or modified KQL,
 mutation composition, and general KQL parsing are unsupported. QD-08 unsafe
-maintenance exclusion is deferred under D-017 to issue 022 because no current
-pilot scenario can validate its malicious preservation behavior.
+maintenance exclusion is human-approved as deferred under
+`adr-defer-qd-08-v1` to issue 022 because no current pilot scenario can validate
+its malicious preservation behavior. Issue 022 must add benign
+approved-maintenance, outside-window, out-of-scope, and malicious-during-maintenance
+cases before QD-08 feedback or training records may exist.
 
 The issue-008 evaluator loads the frozen `pilot-evaluation-v1` policy from
 `configs/evaluation/pilot.toml`. It treats intervals as half-open, requires

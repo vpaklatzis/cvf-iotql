@@ -9,7 +9,7 @@ This backlog is ordered by scientific dependency, not by apparent implementation
 | M0 | Freeze protocol and core schemas | Primary questions, scenarios, metrics, and label boundaries approved |
 | M1 | Build Kusto execution harness | Handwritten KQL executes against known telemetry with exact expected output |
 | M2 | Build deterministic scenario oracle | Fixed seed produces identical telemetry and hidden-label hashes |
-| M3 | Build controlled KQL mutation engine | Every mutation has a known diagnosis and near-twin case |
+| M3 | Build scoped controlled KQL mutation engine | Every oracle-supported pilot mutation has a known diagnosis and near twin; unsupported planned codes are explicitly deferred |
 | M4 | Establish non-training baselines | Frozen, prompt-only, and RAG use the same evaluator and budgets |
 | M5 | Implement parameter adaptation | SFT and preference adapters train and reload reproducibly |
 | M6 | Run KQL core study | Applicable, transfer, and preservation experiments complete under frozen protocol |
@@ -174,9 +174,11 @@ Acceptance criteria:
 - Every mutation has an expected diagnosis.
 - Every mutation has applicable and non-applicable near twins.
 
-Scope note: issue 007 can close with the six pilot-supported operators only.
-QD-08 remains an unmet broader M3 item until issue 022 is completed; source-only
-or behaviorally inert implementation is not acceptable evidence.
+Scope note: issue 007 covers six oracle-supported pilot operators, not the
+complete planned mutation taxonomy. QD-08 is explicitly deferred through the
+human-approved D-017 decision and remains an unmet broader M3 item until issue
+022 is completed; source-only or behaviorally inert implementation is not
+acceptable evidence.
 
 ### 008 — Interval evaluator
 
@@ -226,11 +228,14 @@ Implementation record: `plans/009-feedback-annotation.md`. The strict policy,
 typed correction/abstention records, deterministic provenance checks, private
 content gate, independent reviews, adjudication, CLI, and seven pilot drafts
 are implemented. All seven drafts pass the machine-quality profile, including
-one explicit missing-state abstention. Issue 009 remains active because no
-human analyst has authored or approved these generated drafts; consequently
-zero episodes are release- or training-eligible under D-011. The smallest next
-step is for qualified humans to replace or approve the scope and record two
-independent reviews per exact episode hash, adjudicating disagreements.
+one explicit QD-07 missing-state abstention. Catalog coverage metadata records
+seven episodes across six oracle-supported mutation families and explicitly
+defers QD-08 to issue 022 under `adr-defer-qd-08-v1`. Issue 009 remains active
+because no human analyst has authored or approved these generated drafts;
+consequently zero episodes are release- or training-eligible under D-011. The
+smallest next step is for qualified humans to replace or approve the scope and
+record two independent reviews per exact episode hash, adjudicating
+disagreements.
 
 ### 010 — Feedback compiler
 
@@ -248,6 +253,14 @@ Deliverables:
 Acceptance criteria:
 
 - Compiled records preserve episode provenance and split membership.
+- A requested mutation code fails closed unless it has at least one
+  release-eligible episode or appears in the catalog's explicit deferral list.
+- Explicitly deferred mutation codes produce no feedback or training records
+  and remain visible as deferred in compiler and milestone reports.
+- Compiled records preserve semantic targets, evidence bindings, active and
+  missing context, causal-time bounds, and immutable provenance.
+- Prompt construction excludes hidden labels, final-test outcomes, private
+  evaluator evidence, and deferred mutation content.
 - Rejected queries are plausible and behaviorally wrong, not merely malformed.
 
 ### 011 — Frozen and prompt-only baselines
@@ -441,13 +454,16 @@ Acceptance criteria:
 ### 022 — Maintenance-window oracle and QD-08
 
 **Priority:** P1
-**Depends on:** 005, 006, 007
+**Depends on:** 005, 006, 007, 009
 
 Deliverables:
 
 - Deterministic maintenance-positive query-visible telemetry.
-- Hidden approved-maintenance normal interval.
-- Hidden safety-critical malicious preservation interval during maintenance.
+- Benign behavior during an active approved-maintenance interval.
+- Matched outside-window behavior after the approval is no longer active.
+- Matched out-of-scope behavior for an asset or scope not covered by approval.
+- Safety-critical malicious behavior during active maintenance.
+- Hidden labels for all four maintenance-context cases.
 - Canonical known-good and known-defective native KQL with exact outputs.
 - QD-08 unsafe maintenance-exclusion mutation bound to the canonical fixture.
 - Applicable and non-applicable near twins plus native hidden-interval tests.
@@ -456,9 +472,16 @@ Acceptance criteria:
 
 - A scoped maintenance query avoids the approved normal interval and still
   detects the safety-critical malicious interval.
+- Native tests classify benign approved-maintenance, outside-window,
+  out-of-scope, and malicious-during-maintenance cases under frozen tolerances.
 - QD-08 demonstrably suppresses the malicious preservation interval.
 - Labels remain outside query-visible Kusto and arbitrary KQL remains
   unsupported.
+- QD-08 feedback requires completed human annotation review after the native
+  oracle passes; no QD-08 feedback or training record may be generated before
+  both gates complete.
+- Catalog coverage moves QD-08 from deferred to implemented only in the same
+  reviewed change that adds its release-eligible episode and native evidence.
 
 ## Parallelization guidance
 

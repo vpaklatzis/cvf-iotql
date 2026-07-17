@@ -22,7 +22,7 @@ BEGIN_MARKER = "<!-- BEGIN IMPLEMENTED MUTATION CATALOG -->"
 END_MARKER = "<!-- END IMPLEMENTED MUTATION CATALOG -->"
 
 
-def test_catalog_covers_exactly_the_six_requested_mutations() -> None:
+def test_catalog_covers_exactly_six_oracle_supported_pilot_mutations() -> None:
     assert {mutation.code for mutation in MUTATION_CATALOG} == set(MutationCode)
     assert len(MUTATION_CATALOG) == len(MutationCode) == 6
     assert len({mutation.operator_id for mutation in MUTATION_CATALOG}) == 6

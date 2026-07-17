@@ -223,6 +223,47 @@ artifacts under `tests/fixtures/evaluation/` or generated `data/labels/` tree.
 The typed schema supports either a corrected-query reference or an abstention
 target with missing context, never both.
 
+The catalog root also carries redundant, machine-validated scope metadata:
+
+```json
+{
+  "coverage": {
+    "implemented_mutation_codes": [
+      "QD-01",
+      "QD-02",
+      "QD-05",
+      "QD-07",
+      "QD-09",
+      "QD-10"
+    ],
+    "deferred_mutation_codes": [
+      {
+        "mutation_code": "QD-08",
+        "reason": "No maintenance-aware behavioral oracle exists in the frozen pilot dataset.",
+        "tracking_issue": "022",
+        "decision_id": "adr-defer-qd-08-v1"
+      }
+    ],
+    "episode_count": 7,
+    "unique_mutation_family_count": 6,
+    "abstention_episode_count": 1
+  }
+}
+```
+
+The loader rejects mismatches between these counts/codes and the episode
+records. “Implemented” here means represented in the current draft catalog,
+not human-approved or training-eligible. A downstream Issue 010 request must
+resolve each mutation code to at least one release-eligible episode or to an
+explicit deferral. Codes in neither category fail closed; deferred codes
+produce no feedback, prompt, or training records.
+
+Compilation must preserve the episode's semantic target, public evidence
+bindings, active or missing context, explicit causal-time bounds, and immutable
+provenance. Prompt construction must exclude hidden labels, final-test outcomes,
+private evaluator evidence, and deferred mutation content. These are Issue 010
+requirements; this schema declaration does not claim that a compiler exists.
+
 ## 7. Model input envelope
 
 A model prompt should contain only the information needed for the task:

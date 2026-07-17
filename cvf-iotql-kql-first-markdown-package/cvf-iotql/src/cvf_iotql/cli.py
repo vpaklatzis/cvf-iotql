@@ -307,6 +307,10 @@ def _run_validate_feedback(arguments: argparse.Namespace) -> int:
         f"catalog_sha256={report.catalog_sha256}, "
         f"policy_sha256={report.policy_sha256}, "
         f"episodes={report.episode_count}, "
+        f"mutation_families={len(report.implemented_mutation_codes)}, "
+        f"abstentions={report.abstention_episode_count}, "
+        f"implemented_mutations=[{','.join(report.implemented_mutation_codes)}], "
+        f"deferred_mutations=[{','.join(report.deferred_mutation_codes)}], "
         f"machine_passed={report.machine_pass_count}, "
         f"release_ready={report.release_ready_count}"
     )

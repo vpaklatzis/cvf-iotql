@@ -20,12 +20,14 @@ from cvf_iotql.domain import (
 from cvf_iotql.feedback import (
     EpisodeQualityReport,
     FeedbackCatalog,
+    MutationCoverageDisposition,
     QualityCode,
     QualityGate,
     episode_sha256,
     evaluate_feedback_catalog,
     load_feedback_catalog,
     load_feedback_policy,
+    resolve_requested_mutations,
 )
 
 NOW = datetime(2026, 7, 17, 13, 0, tzinfo=UTC)
@@ -131,13 +133,23 @@ def test_two_independent_accepting_human_reviews_make_episode_release_eligible()
         ),
     )
 
-    report = _episode_report(
-        _catalog_with(episode, reviews=reviews), episode.episode_id
+    catalog = _catalog_with(episode, reviews=reviews)
+    catalog_report = evaluate_feedback_catalog(catalog, load_feedback_policy())
+    report = next(
+        item
+        for item in catalog_report.episode_reports
+        if item.episode_id == episode.episode_id
+    )
+    resolution = resolve_requested_mutations(
+        catalog, catalog_report, (episode.query.mutation_code,)
     )
 
     assert report.machine_quality_passed
     assert report.release_eligible
     assert report.issues == ()
+    assert resolution[0].disposition is (MutationCoverageDisposition.APPROVED_EPISODE)
+    assert resolution[0].approved_episode_ids == (episode.episode_id,)
+    assert resolution[0].deferral is None
 
 
 def test_automated_reviews_never_satisfy_human_release_gate() -> None:
@@ -345,3 +357,23 @@ def test_machine_gate_rejects_private_review_comments() -> None:
         and issue.episode_id == episode.episode_id
         for issue in report.catalog_issues
     )
+
+
+def test_machine_gate_rejects_modified_deferral_metadata() -> None:
+    catalog = load_feedback_catalog()
+    deferred = catalog.coverage.deferred_mutation_codes[0]
+    coverage = replace(
+        catalog.coverage,
+        deferred_mutation_codes=(
+            replace(deferred, reason="An unapproved replacement rationale."),
+        ),
+    )
+
+    report = evaluate_feedback_catalog(
+        replace(catalog, coverage=coverage), load_feedback_policy()
+    )
+
+    assert not report.all_machine_quality_passed
+    assert QualityCode.CATALOG_COVERAGE_MISMATCH in {
+        issue.code for issue in report.catalog_issues
+    }

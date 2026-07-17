@@ -30,10 +30,11 @@ modes, and bins but intentionally did not classify predictions against hidden
 labels.
 
 Issue 006 is now completed in `plans/006-handwritten-kql-fixtures.md`. This
-reopened pass preserves the six deterministic operators while requiring each
-one to accept only an exact named/versioned canonical source, record that
-fixture ID and normalized source hash, reject any modified source, and prove
-the resulting behavior against generated private anomaly intervals. Existing
+reopened pass preserves the six deterministic, oracle-supported pilot
+operators while requiring each one to accept only an exact named/versioned
+canonical source, record that fixture ID and normalized source hash, reject any
+modified source, and prove the resulting behavior against generated private
+anomaly intervals. Existing
 applicable, non-applicable near-twin, and malicious-preservation records remain
 part of the catalog and will be tied to canonical fixture identities where the
 mutation applies.
@@ -42,7 +43,9 @@ QD-08 unsafe maintenance exclusion is explicitly deferred rather than
 implemented without a valid oracle. Every current pilot row has
 `MaintenanceWindowActive == false`, and no hidden maintenance-positive or
 safety-critical preservation interval exists. `BACKLOG.md` and
-`DECISION_LOG.md` will record the approved follow-up dependency.
+`DECISION_LOG.md` record the human-approved follow-up dependency under
+`adr-defer-qd-08-v1`. These six operators are not the complete planned mutation
+taxonomy.
 
 ## Background and repository context
 
@@ -231,7 +234,7 @@ Files:
 
 Behavior:
 
-- Register exactly the six requested mutation definitions.
+- Register exactly the six oracle-supported pilot mutation definitions.
 - Register exactly one applicable, one near-twin, and one malicious
   preservation case for every correction principle.
 - Associate the applicable source identity with a named/versioned canonical
@@ -433,7 +436,8 @@ Reopened-pass validation evidence:
 - [x] 2026-07-17: Proved modified canonical source text fails closed for every mutation.
 - [x] 2026-07-17: Executed all six mutated interval queries and classified results against
   hidden labels plus normal/preservation cases.
-- [x] 2026-07-17: Recorded and approved QD-08 deferral in `BACKLOG.md` and `DECISION_LOG.md`.
+- [x] 2026-07-17: Recorded the human-approved QD-08 deferral in `BACKLOG.md`
+  and `DECISION_LOG.md` under `adr-defer-qd-08-v1`.
 - [x] 2026-07-17: Re-ran static, unit, data, native, leakage, and cleanup validation and
   closed the amended plan.
 
@@ -492,9 +496,11 @@ Reopened-pass validation evidence:
 - 2026-07-17 reopening: retain literal anchors but bind them to the issue-006
   fixture ID and normalized source hash. Arbitrary KQL and composition remain
   unsupported without adding a parser.
-- 2026-07-17 reopening: approve D-017 and backlog issue 022 for QD-08. All
-  current maintenance flags are false, so implementing an exclusion now would
-  be behaviorally inert and lack the required malicious preservation oracle.
+- 2026-07-17 reopening: human reviewer `analyst-vpaklatzis-01` approved D-017
+  (`adr-defer-qd-08-v1`) and backlog issue 022 for QD-08 at
+  `2026-07-17T06:58:47Z`. All current maintenance flags are false, so
+  implementing an exclusion now would be behaviorally inert and lack the
+  required malicious preservation oracle.
 
 ## Outcomes and retrospective
 
@@ -504,7 +510,7 @@ and the reopened-pass outcome below.
 
 Delivered immutable mutation metadata/provenance models, a fail-closed
 literal-anchor engine, four analyst-authored diagnostic native-KQL sources,
-six requested deterministic operators, six contextual feedback principles,
+six oracle-supported pilot operators, six contextual feedback principles,
 18 applicable/near-twin/preservation cases, exact catalog rendering, 46 new
 unit-test cases, and one marked native behavior workflow covering all six
 defects.
@@ -562,7 +568,10 @@ but introduced a normal-state alert; wrong timestamp shifted the interval by
 ten minutes and missed the event-time label. Every named non-applicable twin
 was rejected and its unmodified native source output preserved.
 
-QD-08 is explicitly deferred under D-017 and issue 022, not silently omitted.
-Arbitrary KQL rewriting, mutation composition, a general parser, context routing,
-and issue-008 metrics remain unsupported. No model, training, RAG, SFT, DPO,
-SPL, credential, cloud endpoint, or emulator performance claim was added.
+QD-08 is explicitly deferred under the human-approved D-017 decision and issue
+022, not silently omitted or implemented. Issue 007 therefore covers six
+oracle-supported pilot operators, not the complete planned mutation taxonomy.
+Arbitrary KQL rewriting, mutation composition, a general parser, context
+routing, and issue-008 metrics remain unsupported. No model, training, RAG,
+SFT, DPO, SPL, credential, cloud endpoint, or emulator performance claim was
+added.

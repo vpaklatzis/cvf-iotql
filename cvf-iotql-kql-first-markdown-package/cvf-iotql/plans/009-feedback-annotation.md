@@ -20,6 +20,12 @@ catalog cross-reference, scope, evidence, and leakage invariants. A separate
 release-ready profile will additionally require human authorship and the frozen
 review policy.
 
+A follow-up amendment makes catalog scope explicit so downstream work cannot
+interpret an absent mutation as implemented. It records seven episodes across
+six oracle-supported mutation families and one QD-07 abstention, carries the
+human-approved QD-08 deferral as structured metadata, and provides a reusable
+fail-closed resolution gate for Issue 010.
+
 Issue 009 cannot truthfully satisfy the human-review portion merely through
 repository automation. The initial committed episodes will therefore be
 labelled `llm_draft`, remain in `needs_human_review` status, and be excluded
@@ -77,6 +83,10 @@ into human-authored annotations.
   reviews, or a resolved adjudication before release.
 - Commit one correction draft for each of the six pilot feedback principles
   and one explicit missing-state abstention draft.
+- Declare implemented and deferred mutation coverage with redundant episode,
+  mutation-family, and abstention counts.
+- Fail closed when a downstream-requested mutation has neither a
+  release-eligible episode nor an explicit structured deferral.
 - Add CLI and Make validation commands plus Docker-independent unit tests.
 - Document the review/adjudication workflow and the unresolved human gate.
 
@@ -90,6 +100,8 @@ into human-authored annotations.
 - Copying hidden label IDs, anomaly boundaries, or raw expected results into
   model-visible annotations.
 - Treating draft machine validation as permission to train.
+- Generating QD-08 feedback or training records before Issue 022's native
+  behavioral oracle and human annotation review are complete.
 
 ## Research-integrity and safety analysis
 
@@ -114,6 +126,11 @@ into human-authored annotations.
   and public contextual cases. No live service or external data is used.
 - **Reproducibility:** policy and catalog canonical SHA-256 values, source query
   hashes, mutation seeds/hashes, schema versions, and timestamps are recorded.
+- **Coverage ambiguity:** explicit implemented/deferred metadata and redundant
+  counts prevent absence from being interpreted as implementation. Deferral
+  approval does not approve any feedback episode.
+- **Deferred-content leakage:** QD-08 remains reportable as deferred but cannot
+  produce feedback, prompt, or training content before both Issue 022 gates.
 
 ## Proposed design
 
@@ -136,6 +153,12 @@ The catalog will contain exact source data, not generated training prompts.
 Correction drafts will point from a deterministic mutated query back to the
 known-good canonical source fixture. The abstention draft will reference the
 missing/stale operating-state near twin and omit an accepted query.
+
+The catalog root will also contain typed coverage metadata. Its implemented
+codes must equal the mutation codes represented by episodes; its episode and
+abstention counts must equal the records; and implemented/deferred codes must
+be disjoint. The frozen pilot deferral is QD-08, issue 022, decision
+`adr-defer-qd-08-v1`.
 
 `feedback.quality` will return issue-coded reports with two independent flags:
 
@@ -193,12 +216,16 @@ Behavior:
 - Cross-check diagnosis, principle, accepted query, and contextual cases.
 - Detect hidden/private/sensitive content and incomplete evidence.
 - Compute machine and release gates without silently dropping episodes.
+- Validate the exact six-family pilot scope and QD-08 deferral metadata.
+- Resolve each downstream-requested mutation to release-eligible episode IDs
+  or an explicit deferral, failing closed otherwise.
 
 Tests:
 
 - Complete catalog, modified source/hash, unknown evidence, missing near twin,
   missing preservation, hidden label, duplicate IDs, low confidence, LLM draft,
-  review disagreement, adjudicated resolution, and explicit abstention.
+  review disagreement, adjudicated resolution, explicit abstention, coverage
+  mismatch, approved/deferred resolution, and unresolved mutation rejection.
 
 Exit condition:
 
@@ -222,8 +249,9 @@ Files:
 
 Behavior:
 
-- `validate-feedback` reports catalog ID/hash, episode count, machine pass
-  count, release-ready count, and issue summaries.
+- `validate-feedback` reports catalog ID/hash, episode, mutation-family, and
+  abstention counts, implemented/deferred mutation codes, machine pass count,
+  release-ready count, and issue summaries.
 - `validate-feedback --require-release-ready` fails with the human-review gap.
 - Documentation gives an exact review/adjudication sequence and never labels
   committed drafts as analyst-reviewed.
@@ -306,6 +334,13 @@ Baseline evidence before implementation:
   documentation.
 - [x] 2026-07-17: Ran the final Docker-independent validation sequence and
   recorded the exact passing results and expected nonzero human-release audit.
+- [x] 2026-07-17: Recorded SOC analyst `analyst-vpaklatzis-01`'s approval of
+  the QD-08 deferral under `adr-defer-qd-08-v1`; this approval applies to the
+  deferral only, not the seven feedback drafts.
+- [x] 2026-07-17: Added typed catalog coverage metadata and the fail-closed
+  requested-mutation resolution boundary for Issue 010.
+- [x] 2026-07-17: Re-ran and recorded validation for the coverage amendment,
+  including the expected nonzero release audit.
 - [ ] Qualified humans author or approve each episode and record the required
   independent reviews/adjudications; Issue 009 remains Active until then.
 
@@ -328,6 +363,9 @@ Baseline evidence before implementation:
 - The first static pass found an export-order lint failure and a mypy variable
   shadowing error in adjudication link validation. Both were corrected; the
   final lint and strict typecheck passes are recorded below.
+- Human approval of a protocol deferral is independent from annotation review.
+  The accepted QD-08 decision closes ambiguity about catalog scope but leaves
+  all seven `llm_draft` episodes release-ineligible.
 
 ## Decision log
 
@@ -339,6 +377,12 @@ Baseline evidence before implementation:
   query, rather than manufacturing a target query for ambiguous context.
 - 2026-07-17: Require two independent accepting human reviews or explicit
   adjudication before a human-authored episode can become release eligible.
+- 2026-07-17: Treat mutation coverage as a closed union of represented codes
+  and explicit deferrals. Issue 010 must reject every requested code outside
+  that union and every represented code without a release-eligible episode.
+- 2026-07-17: Record QD-08 as a human-approved deferral to issue 022, not an
+  implemented mutation or feedback episode. Generate no QD-08 feedback or
+  training content before native oracle validation and human annotation review.
 
 ## Outcomes and retrospective
 
@@ -352,7 +396,13 @@ provider, compiler, training, external-service, or Kusto changes:
 - `pilot-feedback-drafts-v1` contains one correction for each of QD-01, QD-02,
   QD-05, QD-07, QD-09, and QD-10 plus one QD-07 missing-state abstention. Its
   canonical SHA-256 is
-  `c6880129c519dc20842eae9f1757e6f89fd6da4172dd3ea3694373dd16bdd485`.
+  `06ff3690a7ab71f1ae97f3ac158fe7c23614e9079f6cae4e70176cb2dcfaf724`.
+- Structured coverage records seven episodes, six represented mutation
+  families, one abstention, and the QD-08 deferral to issue 022 under
+  `adr-defer-qd-08-v1`. Requested-mutation resolution accepts only
+  release-eligible episode coverage or an explicit deferral and binds the
+  decision to matching catalog, policy, coverage, episode IDs, and episode
+  hashes.
 - Every draft is explicitly `llm_draft`, confidence `0.4`, and
   `needs_human_review`. The catalog contains no review or adjudication records.
   Public evidence is restricted to mutation, canonical-query, and contextual
@@ -363,7 +413,8 @@ provider, compiler, training, external-service, or Kusto changes:
   Conflicting reviews require an independent adjudicator bound to all exact
   review and episode hashes.
 
-Validation evidence actually run on 2026-07-17:
+Original Issue 009 validation evidence actually run on 2026-07-17, before the
+coverage amendment:
 
 - `make PYTHON=.venv/bin/python format` — passed; 87 files unchanged by the
   final formatter run.
@@ -377,33 +428,49 @@ Validation evidence actually run on 2026-07-17:
   of Docker and Kusto.
 - `make PYTHON=.venv/bin/python validate-feedback` — passed; 7 episodes, 7
   machine-quality passes, 0 release-ready; policy and catalog hashes matched
-  the values above.
+  the then-current committed values.
 - `.venv/bin/python -m cvf_iotql validate-feedback
-  --require-release-ready` — exited `1` as required while the gap is open. It
-  reported 7 each of `human_authorship_required`, `status_not_accepted`,
-  `confidence_below_minimum`, and `independent_reviews_missing`.
-- `make PYTHON=.venv/bin/python validate-data` — passed with the unchanged
-  committed generator expectations: 368 telemetry rows, 3 private labels,
-  telemetry SHA-256
-  `b8f95858a3c5425ff06f3f68dbdc991628f7fa135663bae8a436481c1c0f67b8`,
-  and label SHA-256
-  `a5f30854958f1dca0dc132c68abad569078335888487c15f2c00ce44e6b20aa9`.
+  --require-release-ready` — exited `1` as required while the human gate was
+  open.
+- `make PYTHON=.venv/bin/python validate-data` — passed with 368 telemetry
+  rows, 3 private labels, and the generator hashes repeated below.
 - `.venv/bin/python -m pip check` — passed; no broken requirements.
-- Issue-009-scoped `git diff --check` — passed. The full-worktree check exited
-  `2` only for trailing Markdown line-break spaces in the pre-existing,
-  unrelated `docs/REFERENCES.md` Gemma edits. Those user changes were present
-  at baseline and were intentionally left untouched.
+
+Coverage-amendment validation evidence actually run on 2026-07-17:
+
+- `make PYTHON=.venv/bin/python format-check` — passed; 87 files already
+  formatted.
+- `make PYTHON=.venv/bin/python lint` — two intermediate runs surfaced one
+  RUF022 export-order finding and one RUF005 tuple-construction finding; both
+  were corrected, and the final run passed.
+- `make PYTHON=.venv/bin/python typecheck` — passed; strict mypy checked 87
+  source files.
+- `make PYTHON=.venv/bin/python test` — passed; 243 Docker-independent unit
+  tests.
+- `make PYTHON=.venv/bin/python validate-data` — passed with 368 telemetry
+  rows, 3 hidden labels, telemetry SHA-256
+  `b8f95858a3c5425ff06f3f68dbdc991628f7fa135663bae8a436481c1c0f67b8`, and
+  labels SHA-256
+  `a5f30854958f1dca0dc132c68abad569078335888487c15f2c00ce44e6b20aa9`.
+- `make PYTHON=.venv/bin/python validate-feedback` — passed; 7 episodes, 6
+  mutation families, 1 abstention, QD-08 deferred, 7 machine-quality passes,
+  and 0 release-ready episodes. The catalog SHA-256 was
+  `06ff3690a7ab71f1ae97f3ac158fe7c23614e9079f6cae4e70176cb2dcfaf724`.
+- `.venv/bin/python -m cvf_iotql validate-feedback
+  --require-release-ready` — exited 1 as required, reporting 7 findings each
+  for low confidence, missing human authorship, missing independent reviews,
+  and non-accepted status.
+- `.venv/bin/python -m pip check` — passed; no broken requirements.
+- `git diff --check` — passed with no whitespace errors.
 
 No native Kusto command was run because Issue 009 changes no query, expected
 native output, backend, evaluator, or ingestion interface. Existing expected
 outputs were not edited.
 
-The final worktree audit also confirmed that the pre-existing
-`PACKAGE_MANIFEST.md`, `docs/REFERENCES.md`, and untracked
-`docs/GEMMA4_MODEL_STRATEGY.md` changes remain separate from Issue 009. No
-generated telemetry, hidden-label artifact, emulator state, credential,
-temporary file, or expected-output fixture appears in the Issue 009 change
-set.
+The coverage-amendment worktree contains only tracked source, tests, catalog,
+plan, and documentation changes. No generated telemetry, hidden-label artifact,
+emulator state, credential, temporary file, or expected-output fixture appears
+in the change set.
 
 The remaining blocker is social rather than technical: Codex cannot truthfully
 create human analyst authorship or independent approvals. The smallest next

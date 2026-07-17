@@ -69,8 +69,10 @@ general interval evaluator planned for issue 008.
   those remain issue 008.
 - Automatic query generation, query repair, a KQL parser, arbitrary query
   rewriting, or mutation composition.
-- Maintenance-window generation or QD-08; issue 007 will either implement it
-  against valid scenario support or record an explicit approved deferral.
+- Maintenance-window generation or QD-08. Issue 007 covers six
+  oracle-supported pilot operators; QD-08 is human-approved as explicitly
+  deferred to issue 022 under `adr-defer-qd-08-v1` because valid scenario
+  support does not yet exist.
 - Model providers, prompting, RAG, SFT, DPO, preference training, adapters,
   SPL, or any model code.
 - Cloud Kusto, credentials, private telemetry, live systems, actuation, or

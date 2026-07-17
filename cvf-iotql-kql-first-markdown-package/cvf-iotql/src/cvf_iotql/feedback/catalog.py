@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, fields, is_dataclass
 from datetime import datetime
@@ -31,10 +32,79 @@ from cvf_iotql.domain import (
 from cvf_iotql.domain._validation import require_non_empty
 
 DEFAULT_FEEDBACK_CATALOG: Final = Path("data/annotations/pilot-feedback-drafts-v1.json")
+QD08_DEFERRAL_REASON: Final = (
+    "No maintenance-aware behavioral oracle exists in the frozen pilot dataset."
+)
+QD08_TRACKING_ISSUE: Final = "022"
+QD08_DECISION_ID: Final = "adr-defer-qd-08-v1"
+
+_MUTATION_CODE_PATTERN = re.compile(r"QD-[0-9]{2}\Z")
 
 
 class FeedbackCatalogError(ValueError):
     """Raised when an annotation catalog is missing, malformed, or inconsistent."""
+
+
+@dataclass(frozen=True, slots=True)
+class DeferredMutationCoverage:
+    """One planned mutation explicitly excluded from the current catalog scope."""
+
+    mutation_code: str
+    reason: str
+    tracking_issue: str
+    decision_id: str
+
+    def __post_init__(self) -> None:
+        _require_mutation_code(self.mutation_code)
+        for field_name in ("reason", "tracking_issue", "decision_id"):
+            require_non_empty(getattr(self, field_name), field_name=field_name)
+
+
+@dataclass(frozen=True, slots=True)
+class FeedbackCoverage:
+    """Explicit implemented/deferred boundary and redundant scope counts."""
+
+    implemented_mutation_codes: tuple[str, ...]
+    deferred_mutation_codes: tuple[DeferredMutationCoverage, ...]
+    episode_count: int
+    unique_mutation_family_count: int
+    abstention_episode_count: int
+
+    def __post_init__(self) -> None:
+        if not self.implemented_mutation_codes:
+            raise ValueError("coverage must list implemented mutation codes")
+        for mutation_code in self.implemented_mutation_codes:
+            _require_mutation_code(mutation_code)
+        _require_unique(
+            self.implemented_mutation_codes,
+            field_name="implemented mutation code",
+        )
+        deferred_codes = tuple(
+            item.mutation_code for item in self.deferred_mutation_codes
+        )
+        _require_unique(deferred_codes, field_name="deferred mutation code")
+        overlap = set(self.implemented_mutation_codes) & set(deferred_codes)
+        if overlap:
+            raise ValueError(
+                "implemented and deferred mutation codes must be disjoint: "
+                f"{sorted(overlap)}"
+            )
+        if self.episode_count <= 0:
+            raise ValueError("coverage episode_count must be positive")
+        if self.unique_mutation_family_count != len(self.implemented_mutation_codes):
+            raise ValueError(
+                "coverage unique_mutation_family_count must equal the number "
+                "of implemented mutation codes"
+            )
+        if not 0 <= self.abstention_episode_count <= self.episode_count:
+            raise ValueError(
+                "coverage abstention_episode_count must be within episode_count"
+            )
+
+    @property
+    def deferred_codes(self) -> tuple[str, ...]:
+        """Return only deferred mutation identifiers in declared order."""
+        return tuple(item.mutation_code for item in self.deferred_mutation_codes)
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,6 +117,7 @@ class FeedbackCatalog:
     policy_id: str
     policy_version: int
     policy_sha256: str
+    coverage: FeedbackCoverage
     episodes: tuple[FeedbackEpisode, ...]
     reviews: tuple[AnnotationReview, ...]
     adjudications: tuple[AdjudicationRecord, ...]
@@ -65,6 +136,22 @@ class FeedbackCatalog:
         _require_digest(self.catalog_sha256, field_name="catalog_sha256")
         if not self.episodes:
             raise ValueError("feedback catalog must contain at least one episode")
+        observed_codes = {episode.query.mutation_code for episode in self.episodes}
+        implemented_codes = set(self.coverage.implemented_mutation_codes)
+        if observed_codes != implemented_codes:
+            raise ValueError(
+                "coverage implemented mutation codes must equal episode mutation codes"
+            )
+        if self.coverage.episode_count != len(self.episodes):
+            raise ValueError("coverage episode_count differs from catalog episodes")
+        abstention_count = sum(
+            episode.target.kind is AnnotationTargetKind.ABSTAIN
+            for episode in self.episodes
+        )
+        if self.coverage.abstention_episode_count != abstention_count:
+            raise ValueError(
+                "coverage abstention_episode_count differs from catalog episodes"
+            )
         _require_unique(
             (episode.episode_id for episode in self.episodes),
             field_name="episode_id",
@@ -100,6 +187,7 @@ def load_feedback_catalog(path: Path = DEFAULT_FEEDBACK_CATALOG) -> FeedbackCata
             "policy_id",
             "policy_version",
             "policy_sha256",
+            "coverage",
             "episodes",
             "reviews",
             "adjudications",
@@ -115,6 +203,7 @@ def load_feedback_catalog(path: Path = DEFAULT_FEEDBACK_CATALOG) -> FeedbackCata
             policy_id=_string(root, "policy_id", location="catalog"),
             policy_version=_integer(root, "policy_version", location="catalog"),
             policy_sha256=_digest(root, "policy_sha256", location="catalog"),
+            coverage=_parse_coverage(root["coverage"]),
             episodes=_parse_episodes(root["episodes"]),
             reviews=_parse_reviews(root["reviews"]),
             adjudications=_parse_adjudications(root["adjudications"]),
@@ -140,6 +229,69 @@ def canonical_sha256(value: object) -> str:
         ensure_ascii=False,
     ).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()
+
+
+def _parse_coverage(value: object) -> FeedbackCoverage:
+    location = "coverage"
+    raw = _mapping(value, location=location)
+    _require_keys(
+        raw,
+        {
+            "implemented_mutation_codes",
+            "deferred_mutation_codes",
+            "episode_count",
+            "unique_mutation_family_count",
+            "abstention_episode_count",
+        },
+        location=location,
+    )
+    deferred: list[DeferredMutationCoverage] = []
+    for index, item in enumerate(
+        _list(
+            raw["deferred_mutation_codes"], location="coverage.deferred_mutation_codes"
+        )
+    ):
+        item_location = f"coverage.deferred_mutation_codes[{index}]"
+        item_raw = _mapping(item, location=item_location)
+        _require_keys(
+            item_raw,
+            {"mutation_code", "reason", "tracking_issue", "decision_id"},
+            location=item_location,
+        )
+        try:
+            deferred.append(
+                DeferredMutationCoverage(
+                    mutation_code=_string(
+                        item_raw, "mutation_code", location=item_location
+                    ),
+                    reason=_string(item_raw, "reason", location=item_location),
+                    tracking_issue=_string(
+                        item_raw, "tracking_issue", location=item_location
+                    ),
+                    decision_id=_string(
+                        item_raw, "decision_id", location=item_location
+                    ),
+                )
+            )
+        except ValueError as error:
+            raise FeedbackCatalogError(f"invalid {item_location}: {error}") from error
+    try:
+        return FeedbackCoverage(
+            implemented_mutation_codes=_string_tuple(
+                raw["implemented_mutation_codes"],
+                location="coverage.implemented_mutation_codes",
+            ),
+            deferred_mutation_codes=tuple(deferred),
+            episode_count=_integer(raw, "episode_count", location=location),
+            unique_mutation_family_count=_integer(
+                raw, "unique_mutation_family_count", location=location
+            ),
+            abstention_episode_count=_integer(
+                raw, "abstention_episode_count", location=location
+            ),
+        )
+    except ValueError as error:
+        raise FeedbackCatalogError(f"invalid coverage: {error}") from error
 
 
 def _parse_episodes(value: object) -> tuple[FeedbackEpisode, ...]:
@@ -594,6 +746,11 @@ def _require_digest(value: str, *, field_name: str) -> None:
         character not in "0123456789abcdef" for character in value
     ):
         raise ValueError(f"{field_name} must be a lowercase SHA-256 digest")
+
+
+def _require_mutation_code(value: str) -> None:
+    if _MUTATION_CODE_PATTERN.fullmatch(value) is None:
+        raise ValueError("mutation_code must use QD-NN format")
 
 
 def _require_unique(values: Iterable[str], *, field_name: str) -> None:
