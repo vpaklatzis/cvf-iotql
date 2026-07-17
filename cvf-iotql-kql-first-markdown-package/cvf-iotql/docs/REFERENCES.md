@@ -47,6 +47,31 @@ Use primary documentation for implementation decisions. Recheck these sources be
 5. **Build Codex skills**  
    https://developers.openai.com/codex/build-skills
 
+## Google: Gemma 4 model and tuning guidance
+
+1. **Gemma 4 model overview and inference-memory estimates**  
+   https://ai.google.dev/gemma/docs/core
+
+2. **Gemma 4 model card and architecture table**  
+   https://ai.google.dev/gemma/docs/core/model_card_4
+
+3. **Fine-tune Gemma with Hugging Face Transformers and QLoRA**  
+   https://ai.google.dev/gemma/docs/core/huggingface_text_finetune_qlora
+
+4. **Gemma 4 thinking mode**  
+   https://ai.google.dev/gemma/docs/capabilities/thinking
+
+5. **Gemma 4 Multi-Token Prediction and assistant drafters**  
+   https://ai.google.dev/gemma/docs/mtp/mtp
+
+6. **Primary Gemma 4 12B instruction checkpoint**  
+   https://huggingface.co/google/gemma-4-12B-it
+
+## Hugging Face: preference training
+
+1. **TRL DPO Trainer documentation**  
+   https://huggingface.co/docs/trl/dpo_trainer
+
 ## Methodological references to add during literature review
 
 The implementation package intentionally does not lock a bibliography for model adaptation. Before the research paper is drafted, add primary sources for:
