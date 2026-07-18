@@ -1,0 +1,64 @@
+{
+  "approval_payload_sha256": "7f6bde876eeb3bad3e7141e536ce41077746ae7b9a2a6b8e9e2a32cc99b6e4df",
+  "approval_record_id": "pilot-operational-projection-review-approval-v1",
+  "approval_record_version": 1,
+  "attestations": {
+    "approved_annotation_semantics_preserved": {
+      "abstention_requirement": true,
+      "apply_when": true,
+      "desired_changes": true,
+      "diagnosis": true,
+      "do_not_apply_when": true,
+      "operational_critique": true
+    },
+    "faithful_model_visible_rendering": true,
+    "model_visible_exclusions_verified": {
+      "benchmark_specific_tolerances": true,
+      "context_role_labels": true,
+      "evaluator_contracts": true,
+      "evidence_identifiers": true,
+      "fixture_identifiers": true,
+      "hidden_label_terminology": true,
+      "internal_pilot_policy_identifiers": true,
+      "mutation_identifiers": true,
+      "split_metadata": true
+    }
+  },
+  "decision": "approve",
+  "final_test_access_authorized": false,
+  "performance_claim_authorized": false,
+  "review_scope": {
+    "applies_only_to_exact_artifact_sha256": true,
+    "approves": [
+      "operational_projection_model_visible_rendering"
+    ],
+    "does_not_approve": [
+      "adapter",
+      "experiment_result",
+      "model_output",
+      "performance_claim",
+      "rendered_prompt"
+    ]
+  },
+  "review_source": {
+    "captured_at_utc": "2026-07-18T19:14:16Z",
+    "kind": "explicit_user_instruction"
+  },
+  "reviewed_artifact": {
+    "artifact_id": "pilot-operational-projection-review-candidate-v2",
+    "artifact_version": 2,
+    "file_sha256": "641eb558411a0a406bb71e990149ba5d6201e5bafb9f08eba32e7d5279145489",
+    "path": "experiments/reviews/issue-015-operational-projection-review-candidate-v2.json",
+    "payload_sha256": "1ca5ed9920034de6011d462c16e76694a95f7bf6fb0546fed76e523aa22010c7",
+    "preserved_unchanged": true
+  },
+  "reviewed_at_utc": "2026-07-18T19:14:16Z",
+  "reviewer": {
+    "reviewer_id": "analyst-vpaklatzis-01",
+    "reviewer_role": "SOC Analyst"
+  },
+  "reviewer_confidence": null,
+  "reviewer_confidence_status": "not_stated_in_approval",
+  "schema_version": 1,
+  "scientific_training_authorized": false
+}

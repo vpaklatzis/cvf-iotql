@@ -1,0 +1,121 @@
+{
+  "approval_payload_sha256": "1ee3e56496416ff6b9a959522ce7be43b2c88c406ab2f896a951318f6030ba9b",
+  "approval_record_id": "pilot-operational-prompt-review-approval-v1",
+  "approval_record_version": 1,
+  "attestations": {
+    "all_nine_selected_train_prompts_approved": true,
+    "feedback_conditioned": {
+      "faithful_operational_projection_renderings": true,
+      "record_count": 6
+    },
+    "feedback_free_transfer": {
+      "analyst_feedback_omission_is_intentional": true,
+      "analyst_feedback_omission_is_not_missing_data": true,
+      "analyst_feedback_omission_must_not_be_silently_changed": true,
+      "record_count": 3
+    },
+    "identical_prompts_have_compatible_targets": true,
+    "model_visible_checks": {
+      "applicability_roles_absent": true,
+      "construction_roles_absent": true,
+      "evaluator_roles_absent": true,
+      "evidence_identifiers_absent": true,
+      "fixture_identifiers_absent": true,
+      "mutation_identifiers_absent": true,
+      "near_twin_roles_absent": true,
+      "operationally_neutral_scenario_descriptions": true,
+      "preservation_roles_absent": true,
+      "raw_scenario_family_absent": true,
+      "split_metadata_absent": true
+    },
+    "prompt_coverage_matches_frozen_grouped_split": true,
+    "query_text_unchanged": true,
+    "same_nine_framework_rows_selected": true,
+    "three_exclusions_are_deterministic_and_documented": true,
+    "time_semantics_unchanged": {
+      "event_time_behavioral_attribution": true,
+      "ingestion_time_availability_cutoff": true
+    }
+  },
+  "decision": "approve",
+  "excluded_train_records": [
+    {
+      "reason": "record_type_not_contextual_pair",
+      "record_id": "compiled-sft-1691572ce255a2b90244"
+    },
+    {
+      "reason": "record_type_not_contextual_pair",
+      "record_id": "compiled-sft-91f4bd037fc33de2e035"
+    },
+    {
+      "reason": "record_type_not_contextual_pair",
+      "record_id": "compiled-sft-c95a5f851b1973eebe83"
+    }
+  ],
+  "final_test_access_authorized": false,
+  "measurement_scope": {
+    "final_test_principles": [
+      "QD-05"
+    ],
+    "held_out_cross_principle_generalization": true,
+    "held_out_within_principle_transfer": false,
+    "train_principles": [
+      "QD-01",
+      "QD-02",
+      "QD-10"
+    ],
+    "validation_principles": [
+      "QD-07",
+      "QD-09"
+    ]
+  },
+  "performance_claim_authorized": false,
+  "review_scope": {
+    "applies_only_to_exact_artifact_sha256": true,
+    "approves": [
+      "nine_selected_train_prompt_renderings"
+    ],
+    "does_not_authorize": [
+      "final_test_access",
+      "performance_claim",
+      "scientific_training"
+    ]
+  },
+  "review_source": {
+    "captured_at_utc": "2026-07-18T19:14:16Z",
+    "kind": "explicit_user_instruction"
+  },
+  "reviewed_artifact": {
+    "artifact_id": "pilot-operational-prompt-review-candidate-v2",
+    "artifact_version": 2,
+    "file_sha256": "5d8c7dfff3f752c098c6eabfcac64f4de2758b4f555356567c9c8c47bea46feb",
+    "path": "experiments/reviews/issue-015-operational-prompt-review-candidate-v2.json",
+    "payload_sha256": "18c017ed6d072006db5e0db1dcc7508caf564fd1bc2b1d81cf61ae6a410794ea",
+    "preserved_unchanged": true
+  },
+  "reviewed_at_utc": "2026-07-18T19:14:16Z",
+  "reviewer": {
+    "reviewer_id": "analyst-vpaklatzis-01",
+    "reviewer_role": "SOC Analyst"
+  },
+  "reviewer_confidence": null,
+  "reviewer_confidence_status": "not_stated_in_approval",
+  "schema_version": 1,
+  "scientific_training_authorized": false,
+  "selected_records": {
+    "feedback_conditioned_record_ids": [
+      "compiled-preference-43a3f8523d679864f165",
+      "compiled-preference-abbf9d90efd13e0da268",
+      "compiled-preference-bd391ac43c24feb07255",
+      "compiled-preservation-5937c3ed009a45dbeae7",
+      "compiled-preservation-7ed2dfdf58bbf64016aa",
+      "compiled-preservation-e45b8f491b44f372ca63"
+    ],
+    "feedback_free_transfer_record_ids": [
+      "compiled-transfer-57b1ce9db56bc6aa8c7f",
+      "compiled-transfer-702b61e46bdcde800523",
+      "compiled-transfer-80706e99e1bd9d9b5c62"
+    ],
+    "record_count": 9
+  }
+}

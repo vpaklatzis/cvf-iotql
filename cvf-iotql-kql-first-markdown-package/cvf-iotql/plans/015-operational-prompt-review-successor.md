@@ -1,7 +1,7 @@
 # Issue 015 Operational-Prompt Review Successor
 
 **Issue or milestone:** 015H / pre-experiment prompt-contract remediation  
-**Status:** Implementation complete; successor human approvals pending  
+**Status:** Closed; exact successor approvals recorded and custody-validated  
 **Owner:** analyst-vpaklatzis-01 and Codex  
 **Created:** 2026-07-18  
 **Last updated:** 2026-07-18
@@ -218,6 +218,11 @@ after a dedicated commit.
 - [x] Run formatting, lint, typing, unit, deterministic-build, preregistration,
   immutable-history, and syscall-level protected-open checks.
 - [x] Commit the completed change and verify a clean post-commit worktree.
+- [x] Record detached human approvals for the exact projection and prompt
+  candidates without modifying either reviewed artifact.
+- [x] Validate both approval sidecars, reviewer identity, timestamp, reviewed
+  hashes, payload hashes, scope, and non-authorization of science/final-test
+  access.
 
 ## Surprises and discoveries
 
@@ -240,6 +245,8 @@ after a dedicated commit.
 - Keep prompt-contract and source-binding metadata evaluator-only.
 - Derive split coverage from frozen committed custody metadata and never open
   validation/test artifacts in this task.
+- Close 015H only through detached approvals; do not change either immutable
+  candidate's `pending_human_review` status in place.
 
 ## Validation evidence
 
@@ -275,6 +282,22 @@ No Kusto integration test was run because this change does not modify KQL,
 telemetry, native execution, evaluator behavior, or expected outputs. No model
 training or generation command was run.
 
+Detached approval closure, actually run on 2026-07-18:
+
+- `.venv/bin/python scripts/validate_issue_015_human_review_approvals.py` —
+  passed. The projection approval file SHA-256 is
+  `a5aa00e2bd65ffa4f94fb0e036cd9c08e4b2d22d91156b9133940dfc7dc99055`;
+  the prompt approval file SHA-256 is
+  `03028bbbd63f57e6d1a0be267435937d6c6aae8b54286cb746591d160227bf08`.
+  The validator reported no protected split opens and no scientific-training
+  or final-test authorization.
+- `.venv/bin/python -m pytest -q
+  tests/unit/test_issue_015_human_review_approvals.py` — passed; four tests.
+
+Both approvals bind reviewer `analyst-vpaklatzis-01`, role `SOC Analyst`, and
+UTC timestamp `2026-07-18T19:14:16Z`. Reviewer confidence is explicitly
+recorded as not stated rather than inferred.
+
 ## Outcomes and remaining risks
 
 The v2 train artifact contains twelve records and selects the same nine
@@ -291,10 +314,13 @@ therefore supports a held-out cross-principle generalization measurement, not a
 held-out within-principle transfer measurement. This small three-family design
 remains an important scientific limitation.
 
-Scientific training remains unauthorized. The remaining human gates are
-versioned approval of the exact projection-only review candidate SHA-256
+The exact projection-only review candidate SHA-256
 `641eb558411a0a406bb71e990149ba5d6201e5bafb9f08eba32e7d5279145489`
 and prompt-rendering packet SHA-256
-`5d8c7dfff3f752c098c6eabfcac64f4de2758b4f555356567c9c8c47bea46feb`.
-After those approvals, the v2 preregistration authorization procedure—not any
-engineering adapter—controls the next scientific step.
+`5d8c7dfff3f752c098c6eabfcac64f4de2758b4f555356567c9c8c47bea46feb`
+are now approved through detached, versioned records. This closes 015H; it
+does not authorize scientific training, final-test access, a model output, or
+a performance claim. Because Issue 016 changes candidate count and selection,
+the remaining scientific gate moves to human approval of the exact
+post-Issue-016 preregistration candidate, not authorization under superseded
+candidate v2.
