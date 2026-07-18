@@ -411,6 +411,29 @@ Acceptance criteria:
 
 - Standard preference method excludes explicit preservation examples, preserving a clean comparison.
 
+Implementation record: `plans/014-standard-preference-adapter.md`. D-029
+preregistered the ordinary-DPO smoke, while D-030 and D-031 preserve two
+zero-optimizer-step infrastructure failures and the narrowly scoped mechanical
+corrections selected before any Issue 014 model output existed. D-032 freezes
+the completed v2 seed-14001 engineering gate.
+
+Three strict seed profiles select only the three D-022 train preference pairs
+(QD-01, QD-02, and QD-10), require active accepted/defective native-evidence
+bindings, and reject preservation, transfer, validation, and test records. The
+successful bounded smoke completed one optimizer step from the exact D-028 SFT
+adapter, retained an unchanged exact-storage fixed reference, persisted and
+reloaded record-bound reference log probabilities, passed the 2048-token
+no-truncation audit, wrote diagnostics, and saved a reversible local adapter.
+Its sole raw-first reload candidate passed strict parsing and static KQL
+validation with one candidate, zero retries, and zero repairs; it was not
+natively executed or behaviorally scored.
+
+This closes Issue 014's mechanics and clean-comparison acceptance criterion,
+not a full ordinary-DPO experiment. The available train data remain three
+records from one scenario family. No multi-seed effectiveness, validation,
+final-test, Correction Gain, Spillover Harm, generalization, production, or
+performance result is claimed, and generated model artifacts remain ignored.
+
 ### 015 — Contextual preference and preservation adapter
 
 **Priority:** P1  

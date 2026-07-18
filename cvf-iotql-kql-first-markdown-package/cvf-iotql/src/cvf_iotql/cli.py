@@ -81,29 +81,36 @@ from cvf_iotql.retrieval import (
     load_retrieval_policy,
 )
 from cvf_iotql.training import (
+    DEFAULT_12B_DPO_CONFIG,
     DEFAULT_12B_SFT_CONFIG,
     DEFAULT_E4B_SFT_CONFIG,
     DEFAULT_FROZEN_SFT_CHECKPOINT,
     DEFAULT_SFT_GATE_CONFIG,
     AdapterVerificationStatus,
+    DPOConfigurationError,
     FrozenSFTCheckpointError,
     ManifestError,
+    PreferenceDatasetError,
     RunStatus,
     SFTConfigurationError,
     SFTDatasetError,
     SFTGateConfigurationError,
     SFTGateError,
     SFTGateStatus,
+    build_preference_dataset,
     build_sft_dataset,
+    load_dpo_training_config,
     load_frozen_sft_checkpoint,
     load_sft_gate_candidate,
     load_sft_gate_resources,
     load_sft_training_config,
+    run_dpo_smoke,
     run_gemma4_preflight,
     run_managed_sft_gate,
     run_sft_smoke,
     validate_frozen_sft_checkpoint_artifacts,
     verify_adapter,
+    verify_dpo_adapter,
 )
 
 
@@ -231,6 +238,17 @@ def build_parser() -> argparse.ArgumentParser:
         dest="configs",
         help="SFT profile to validate; may be repeated",
     )
+    validate_dpo = commands.add_parser(
+        "validate-dpo-configs",
+        help="validate fixed-reference DPO profiles and train-only pairs offline",
+    )
+    validate_dpo.add_argument(
+        "--config",
+        type=Path,
+        action="append",
+        dest="configs",
+        help="DPO profile to validate; may be repeated",
+    )
     validate_sft_gate = commands.add_parser(
         "validate-sft-gate",
         help="validate the frozen 12B development gate without model or Kusto contact",
@@ -308,6 +326,19 @@ def build_parser() -> argparse.ArgumentParser:
         default=30.0,
         help="explicit correctness-only native query timeout (default: 30)",
     )
+    verify_dpo = model_commands.add_parser(
+        "verify-dpo-adapter",
+        help="reload a DPO adapter and record one raw output before strict parsing",
+    )
+    _add_dpo_config_argument(verify_dpo)
+    verify_dpo.add_argument("--adapter", type=Path, required=True)
+    verify_dpo.add_argument("--run-id", required=True, help="immutable run identifier")
+    verify_dpo.add_argument(
+        "--output-root",
+        type=Path,
+        default=Path("experiments/outputs/verification"),
+        help="repository-local ignored verification artifact root",
+    )
     evaluate_gate = model_commands.add_parser(
         "evaluate-sft-gate",
         help="evaluate one immutable strict adapter output without loading a model",
@@ -345,6 +376,17 @@ def build_parser() -> argparse.ArgumentParser:
     _add_sft_config_argument(sft)
     sft.add_argument("--run-id", required=True, help="immutable run identifier")
     sft.add_argument(
+        "--max-steps",
+        type=int,
+        help="positive smoke override no larger than the committed profile",
+    )
+    dpo = train_commands.add_parser(
+        "dpo",
+        help="run fixed-reference ordinary Gemma DPO from the frozen SFT adapter",
+    )
+    _add_dpo_config_argument(dpo)
+    dpo.add_argument("--run-id", required=True, help="immutable run identifier")
+    dpo.add_argument(
         "--max-steps",
         type=int,
         help="positive smoke override no larger than the committed profile",
@@ -417,6 +459,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     if command == "validate-sft-configs":
         return _run_validate_sft_configs(arguments)
 
+    if command == "validate-dpo-configs":
+        return _run_validate_dpo_configs(arguments)
+
     if command == "validate-sft-gate":
         return _run_validate_sft_gate(arguments)
 
@@ -461,6 +506,15 @@ def _add_sft_config_argument(parser: argparse.ArgumentParser) -> None:
         type=Path,
         default=DEFAULT_E4B_SFT_CONFIG,
         help=f"SFT configuration path (default: {DEFAULT_E4B_SFT_CONFIG})",
+    )
+
+
+def _add_dpo_config_argument(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--config",
+        type=Path,
+        default=DEFAULT_12B_DPO_CONFIG,
+        help=f"DPO configuration path (default: {DEFAULT_12B_DPO_CONFIG})",
     )
 
 
@@ -614,6 +668,42 @@ def _run_validate_sft_configs(arguments: argparse.Namespace) -> int:
     return 0
 
 
+def _run_validate_dpo_configs(arguments: argparse.Namespace) -> int:
+    requested = cast(list[Path] | None, arguments.configs)
+    config_paths = (
+        tuple(requested)
+        if requested
+        else tuple(
+            Path(f"configs/training/gemma4_12b_dpo_seed_{seed}.toml")
+            for seed in (14001, 14002, 14003)
+        )
+    )
+    reports: list[str] = []
+    try:
+        for path in config_paths:
+            config = load_dpo_training_config(path)
+            dataset = build_preference_dataset(config)
+            reports.append(
+                f"{config.training_id}:seed={config.seed},"
+                f"records={len(dataset.pairs)},split=train,record_type=preference,"
+                f"pair_type={config.pair_type},preservation=0,transfer=0,"
+                f"dataset_sha256={dataset.preference_dataset_sha256},"
+                f"framework_dataset_sha256="
+                f"{config.expected_framework_dataset_sha256},"
+                f"config_sha256={config.config_sha256}"
+            )
+    except (DPOConfigurationError, PreferenceDatasetError, ValueError) as error:
+        print(f"DPO configuration validation failed: {error}", file=sys.stderr)
+        return 1
+    print(
+        "DPO configurations valid: "
+        + "; ".join(reports)
+        + ", model_contacted=false, kusto_contacted=false, "
+        "hidden_labels_available_to_model=false"
+    )
+    return 0
+
+
 def _run_validate_sft_gate(arguments: argparse.Namespace) -> int:
     config_path = cast(Path, arguments.config)
     try:
@@ -661,6 +751,40 @@ def _run_model_command(arguments: argparse.Namespace) -> int:
     action = cast(str, arguments.model_command)
     if action == "evaluate-sft-gate":
         return _run_evaluate_sft_gate(arguments)
+    if action == "verify-dpo-adapter":
+        config_path = cast(Path, arguments.config)
+        adapter_path = cast(Path, arguments.adapter)
+        run_id = cast(str, arguments.run_id)
+        output_root = cast(Path, arguments.output_root)
+        try:
+            dpo_config = load_dpo_training_config(config_path)
+            outcome = verify_dpo_adapter(
+                dpo_config,
+                adapter_path=adapter_path,
+                run_id=run_id,
+                output_root=output_root,
+            )
+        except (
+            DPOConfigurationError,
+            ManifestError,
+            PreferenceDatasetError,
+            ValueError,
+        ) as error:
+            print(f"DPO adapter verification failed: {error}", file=sys.stderr)
+            return 1
+        print(
+            f"DPO adapter verification {outcome.status.value}: "
+            f"adapter_sha256={outcome.adapter_sha256}, "
+            f"raw_output="
+            f"{None if outcome.raw_output is None else outcome.raw_output.path}, "
+            f"record={outcome.verification.path}, candidate_count=1, retries=0, "
+            "repairs=0, native_execution=false, research_result=false"
+        )
+        return (
+            0
+            if outcome.status is AdapterVerificationStatus.STATIC_VALID_NOT_EXECUTED
+            else 1
+        )
     config_path = cast(Path, arguments.config)
     run_id = cast(str, arguments.run_id)
     try:
@@ -792,11 +916,50 @@ def _run_evaluate_sft_gate(arguments: argparse.Namespace) -> int:
 
 def _run_train_command(arguments: argparse.Namespace) -> int:
     action = cast(str, arguments.train_command)
-    if action != "sft":
-        raise AssertionError(f"unhandled train command: {action}")
     config_path = cast(Path, arguments.config)
     run_id = cast(str, arguments.run_id)
     max_steps = cast(int | None, arguments.max_steps)
+    if action == "dpo":
+        try:
+            dpo_config = load_dpo_training_config(config_path)
+            dpo_manifest, written = run_dpo_smoke(
+                dpo_config,
+                run_id=run_id,
+                max_steps=max_steps,
+            )
+        except (
+            DPOConfigurationError,
+            ManifestError,
+            PreferenceDatasetError,
+            ValueError,
+        ) as error:
+            print(
+                f"DPO training failed before manifest creation: {error}",
+                file=sys.stderr,
+            )
+            return 1
+        print(
+            f"DPO smoke {dpo_manifest.status.value}: "
+            f"model={dpo_manifest.model.model_id}@{dpo_manifest.model.model_revision}, "
+            f"optimizer_steps={dpo_manifest.completed_optimizer_steps}, "
+            f"reference_unchanged={dpo_manifest.fixed_reference_unchanged}, "
+            f"reference_logps_reloaded={dpo_manifest.reference_logps_reloaded}, "
+            f"preservation_records={dpo_manifest.selected_preservation_count}, "
+            f"adapter_sha256={dpo_manifest.adapter_sha256}, manifest={written.path}, "
+            f"peak_allocated_bytes={dpo_manifest.memory.peak_allocated_bytes}, "
+            f"peak_reserved_bytes={dpo_manifest.memory.peak_reserved_bytes}, "
+            "research_result=false, performance_benchmark=false"
+        )
+        if dpo_manifest.failure is not None:
+            print(
+                f"DPO smoke failure: stage={dpo_manifest.failure.stage}, "
+                f"type={dpo_manifest.failure.error_type}, "
+                f"message={dpo_manifest.failure.message}",
+                file=sys.stderr,
+            )
+        return 0 if dpo_manifest.status is RunStatus.COMPLETED else 1
+    if action != "sft":
+        raise AssertionError(f"unhandled train command: {action}")
     try:
         config = load_sft_training_config(config_path)
         manifest, written = run_sft_smoke(

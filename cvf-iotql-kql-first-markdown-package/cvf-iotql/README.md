@@ -2,7 +2,7 @@
 
 **Version:** 0.1
 **Prepared:** 2026-07-17
-**Status:** Issue 013 SFT mechanics implemented; substantive experiments not started
+**Status:** Issue 014 ordinary-DPO mechanics implemented; substantive experiments not started
 
 CVF-IoTQL studies whether a language model can learn from **contextualized analyst verbal feedback** to improve executable KQL queries for IoT and cyber-physical time-series analytics without overgeneralizing thresholds, windows, interpolation choices, exclusions, or device-specific assumptions.
 
@@ -192,6 +192,47 @@ writes an immutable success or normalized failure manifest under ignored
 stored before parsing, and no credential is committed. The three-record pilot
 train partition validates mechanics only and cannot support a substantive
 training or effectiveness claim.
+
+Issue 014 adds the standard preferred/rejected branch from the exact frozen
+12B SFT checkpoint. Validate all three seed profiles offline with:
+
+```bash
+make PYTHON=.venv/bin/python validate-dpo-configs
+make PYTHON=.venv/bin/python validate-frozen-sft
+```
+
+The profiles select only the three train-split `preference` records for QD-01,
+QD-02, and QD-10. Active native evidence is hash-checked outside model-visible
+text; preservation, transfer, validation, test, and hidden-label content fail
+closed. Prompt strings are rendered with the exact pinned no-thinking
+processor before training. A strict audit requires complete prompt-prefix
+identity, positive completions, and no truncation under the 2048-token limit.
+
+On the pinned CUDA training host, use a fresh run ID for a bounded smoke and
+then verify its adapter with the single-candidate raw-first policy:
+
+```bash
+make PYTHON=.venv/bin/python \
+  DPO_RUN_ID=<unique-run-id> DPO_MAX_STEPS=1 \
+  smoke-dpo-gemma4-12b
+make PYTHON=.venv/bin/python \
+  DPO_ADAPTER=experiments/outputs/training/<unique-run-id>/adapter \
+  DPO_VERIFY_RUN_ID=<unique-verification-id> \
+  verify-dpo-adapter
+```
+
+The trainer makes the fixed reference an exact frozen storage copy of the
+initial SFT adapter before any reference forward pass, persists finite
+record-bound reference log probabilities, reloads them, and verifies the
+reference hash after optimization. Success and normalized failure manifests,
+token audits, diagnostics, Arrow caches, adapters, and raw outputs are local
+ignored artifacts.
+
+D-032 records the completed one-step seed-14001 engineering smoke and its sole
+strictly parseable, statically valid reload candidate. The candidate was not
+natively executed. The three-pair, one-family run establishes mechanics only;
+it is not a full multi-seed experiment or evidence of model improvement,
+generalization, production readiness, or performance.
 
 The generator reads `configs/scenarios/pilot.toml`, creates all three pilot
 families, and reports actual row counts and SHA-256 hashes. Query-visible
@@ -388,10 +429,12 @@ Kusto emulator harness, canonical issue-006 KQL fixtures, controlled mutations,
 validity-first point/interval evaluation, a strict feedback annotation workflow,
 an audited local feedback compiler, strict model-output parsing, record-first
 frozen/prompt-only/RAG orchestration, and concrete local Gemma 4
-completion-only QLoRA smoke mechanics. It still does not contain:
+completion-only QLoRA and fixed-reference ordinary-DPO smoke mechanics. It
+still does not contain:
 
 - A completed model baseline run.
-- Full research SFT, DPO, contextual-preference, or preservation training.
+- Full research SFT, ordinary-DPO, contextual-preference, or preservation
+  training.
 - Azure Data Explorer credentials or cloud integration.
 - Committed model checkpoints or adapters; local smoke artifacts are ignored.
 - API credentials.

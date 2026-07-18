@@ -514,9 +514,38 @@ loss is engineering evidence only; it is not a model-quality result. The
 current three-record, one-family train partition is too small for substantive
 SFT and must not be enlarged with validation or final-test records.
 
-Preference optimization, contextual preservation objectives, and their
-checkpoint branches remain Issues 014 and 015. Every later method must start
-from a frozen SFT adapter and retain separate artifacts by method and seed.
+Issue 014 implements ordinary preference optimization from the exact frozen
+Issue 013 SFT adapter. Three strict seed profiles select only train-split
+`preference` records whose chosen and rejected KQL hashes match active native
+evidence. The projection rejects preservation, transfer, validation, test,
+duplicate, split-contaminated, or hidden-label-bearing inputs before framework
+dataset creation. Model-visible rows contain only the reviewed public prompt
+and plausible accepted/defective structured outputs.
+
+The exact no-thinking processor renders prompts before TRL receives them. An
+independent token audit requires the rendered prompt to be a complete prefix
+of both prompt-plus-completion sequences, requires positive completions, and
+forbids truncation. Run-local Arrow materialization gives reference
+precomputation a stable cache. The fixed `ref` adapter receives exact detached
+storage copies of the initial train adapter before any reference forward pass;
+names, shapes, dtypes, bytes, hashes, and frozen status are inspected. Finite
+record-bound reference log probabilities are persisted, strictly reloaded,
+reattached for training, and bound into the immutable run manifest.
+
+Successful and failed DPO runs record exact source/configuration/checkpoint
+hashes, pair counts and types, token audit, fixed-reference identity,
+reference-value artifact, trainable inspection, diagnostics, optimizer steps,
+measured CUDA memory, and adapter tree hash. Raw reload output is stored before
+the unchanged strict parser and static KQL validation. D-032 closes the bounded
+one-step mechanics gate with zero preservation records and one statically valid
+but unexecuted reload candidate. It records no behavioral or performance
+result; the current three-pair, one-family train partition is not a substantive
+experiment.
+
+Contextual preservation objectives and their checkpoint branch remain Issue
+015. Every preference method starts from the same frozen SFT adapter, retains
+separate artifacts by method and seed, and must reduce to the ordinary branch
+when context/preservation supervision is disabled.
 
 ## 16. SPL replication architecture
 
@@ -541,11 +570,14 @@ validate-feedback
 compile-feedback
 validate-baselines
 validate-sft-configs
+validate-dpo-configs
 preflight-gemma4-e4b
 preflight-gemma4-12b
 smoke-sft-gemma4-e4b
 smoke-sft-gemma4-12b
+smoke-dpo-gemma4-12b
 verify-gemma4-adapter
+verify-dpo-adapter
 kusto-up
 kusto-down
 smoke-kusto

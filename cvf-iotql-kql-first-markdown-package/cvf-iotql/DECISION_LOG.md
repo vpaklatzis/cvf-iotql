@@ -15,7 +15,7 @@ Use this file for architecture and research decisions that affect multiple issue
 
 ## D-002 — Keep the benchmark cybersecurity-oriented
 
-**Status:** Accepted  
+**Status:** Accepted
 **Date:** 2026-07-16
 
 **Decision:** Prioritize cyber-physical anomaly scenarios over general predictive maintenance.
@@ -929,6 +929,425 @@ the same adapter, or if a broader reviewed SFT dataset is adopted. Any
 replacement requires a new checkpoint ID, complete provenance, the same
 raw-first and native gates, and an explicit statement about inspected
 development and final-test evidence.
+
+## D-029 — Freeze the Issue 014 standard-DPO engineering smoke
+
+**Status:** Superseded by D-030
+**Date:** 2026-07-17
+
+**Context:** Issue 014 requires an ordinary chosen/rejected preference branch
+from the exact D-028 SFT checkpoint. The protected train partition contains
+three applicable correction pairs, covering QD-01, QD-02, and QD-10, all from
+the device-rate scenario family. Every chosen and rejected query is bound to
+an executed active-context result in the reviewed native-evidence report. The
+three pairs are sufficient to test fixed-reference DPO mechanics, but their
+single-family and repeated-chosen-query structure cannot support a claim about
+effectiveness or generalization. No Issue 014 model output, validation output,
+final-test output, or final-test metric was inspected before this decision.
+
+**Decision:** Freeze three ordinary-DPO profiles for seeds 14001, 14002, and
+14003, with semantic SHA-256 values, respectively:
+
+- `6159d34a649f0d204e5c8617e79cdfb9a23211b248a93ab3e44522f2d39cf05b`;
+- `18bab08f34956035bc9b887b91c8868a863794c5bc81ce151069f73a55ee8844`;
+- `3b62ab5ce40e367106d5f5a18c9558d3987149cf51d84bfa6ba838f38ef62717`.
+
+All profiles bind the following immutable inputs:
+
+- model configuration SHA-256
+  `260b61d5975da06f6bc261795331a448473fcd2954e943c60bf28e1c6e3e74ad`
+  and model revision
+  `12ace6d648d72bd41519e140f1185f34d38c7e3d`;
+- frozen SFT checkpoint configuration SHA-256
+  `6c48dc81afaef03e88ceb8090e50ae94dc106464dab945fee2db85d52a6e16f9`
+  and adapter tree SHA-256
+  `ea84e6088566ef9d523520ac11f6565447a436710395d8b34a6ff958b69ab099`;
+- compiler configuration SHA-256
+  `011f569945eb236b05e95d911fc05051a74351af5707299be6a56e0cb745bc80`
+  and compiled-record SHA-256
+  `e6c39ca8ecd3f2a5d05c1ec046efe3bfb35c4350e935fc9ef461d51056951b79`;
+- projected ordinary-preference dataset SHA-256
+  `9e6938a21596449ba782b81737797c0ca23333616ccf04c3b449c3be86e0cba5`;
+- native-evidence report SHA-256
+  `5ad5ccb35ee2f6ef59bf6b0b4802a35b13398ac1ba79a25eec79ebcf071b5d68`.
+
+Ordinary DPO consumes only the three train `preference` records with pair type
+`applicable_correction`. Preservation and transfer records are explicitly
+excluded; Issue 015 owns preservation-aware preference adaptation. Use the
+frozen SFT adapter as both the initial train policy and the fixed reference.
+Pinned TRL may create adapter `ref` by copying adapter `default`, but the
+pipeline must prove tensor equality, require every reference parameter to be
+frozen, hash the reference before and after optimization, and fail if it
+changes. Precompute reference log probabilities, persist them with exact
+record IDs, strictly reload them, and train from the reloaded values.
+
+Freeze sigmoid DPO with beta `0.1`, learning rate `1e-5`, maximum length 2048,
+batch size one, gradient accumulation 16, gradient checkpointing enabled,
+cache disabled, and neither padding-free training nor activation offload.
+Audit the actual tokenized prompt/chosen/rejected rows before the first
+optimizer step and reject any empty or truncated completion. Save only the
+train adapter and retain finite loss/reward diagnostics as engineering
+evidence, not a performance benchmark.
+
+Permit one seed-14001, one-step engineering smoke under resolved configuration
+SHA-256
+`88c369b05dba5ad5816216f6cc3c384690d18507872aa837954959545bfb0e72`.
+After a successful smoke, permit one adapter reload candidate using baseline
+generation-policy SHA-256
+`ba8af297d88cedf7ac89df07b837212ced7b04f1b69b01737f6b6b743f9f644e`
+and system-message SHA-256
+`40541311b2631f89a8dcefec67d52289579e2eb6195015f5c8965ce6656b1576`.
+The candidate budget remains one deterministic candidate, zero provider
+retries, zero syntax repairs, 768 maximum output tokens, and no reranking.
+Write raw output before parsing. Do not relax the parser, alter expected
+outputs, select another seed, or generate a second candidate in response to a
+failure.
+
+**Rationale:** This isolates standard preference mechanics from preservation
+training while retaining the exact starting policy and behaviorally reviewed
+pair provenance. Persisting and reloading reference log probabilities makes
+the fixed-reference contract observable instead of relying on an opaque
+framework cache. The bounded smoke is enough to expose NaN, OOM, truncation,
+adapter-drift, save, reload, and output-envelope failures without presenting a
+three-pair development run as a research experiment.
+
+**Alternatives considered:**
+
+- Include preservation pairs in standard DPO — rejected because it would
+  collapse the Issue 014 control into the Issue 015 intervention.
+- Use the raw base model as reference — rejected because ordinary preference
+  training must compare against the exact frozen SFT starting policy.
+- Recompute reference probabilities during every optimizer step — rejected
+  because the fixed cache can be bound, reloaded, and audited explicitly.
+- Run all three seeds now — rejected because this issue first needs one bounded
+  mechanical smoke; a multi-seed run would still be underpowered by the
+  three-pair, one-family partition.
+- Inspect validation or final-test behavior to choose settings — rejected as
+  protected-split leakage and repeated development selection.
+
+**Consequences:** A completed smoke can establish only that the pinned 12B
+ordinary-DPO path takes a finite optimizer step, preserves its fixed
+reference, writes auditable artifacts, saves a reversible adapter, and reloads
+for one raw-first candidate. It cannot establish behavioral improvement,
+Correction Gain, Spillover Harm, cross-scenario transfer, comparative model
+quality, or production readiness. Generated adapters, framework state,
+reference log probabilities, raw outputs, and diagnostics remain ignored and
+uncommitted. Hidden labels and native result rows remain outside model-visible
+training data, and final-test records remain unused.
+
+**Validation or revisit trigger:** Revisit if the frozen SFT artifacts or any
+input hash changes, if the reference copy is unequal or mutable, if a
+completion exceeds 2048 tokens, if reference values do not round-trip, if the
+one-step smoke produces NaN or OOM, or if the sole reload candidate fails.
+Preserve any failure and require a new decision before changing memory policy,
+optimizer settings, prompts, parser behavior, attempt budget, or checkpoint.
+
+## D-030 — Preserve the failed DPO attempt and authorize one cache-bound rerun
+
+**Status:** Superseded by D-031
+**Date:** 2026-07-17
+
+**Context:** The sole D-029 seed-14001 attempt loaded the frozen 12B SFT
+adapter and computed all three reference batches, but failed before returning
+from trainer construction. It completed zero optimizer steps, saved no
+adapter, and generated no model candidate. Pinned TRL attempted to reopen
+`cache-6e946dbc8e6db699.arrow` under a transient in-memory dataset directory
+after its cache-writing map had completed; the file was absent. The immutable
+failure manifest remains at
+`experiments/outputs/training/issue-014-12b-dpo-smoke-seed-14001/manifest.json`.
+Its file SHA-256 is
+`496bccbcc3fd3d9a4164ac72af4facac0109415d59c0a70f56eacf58dff6ef9c`,
+and its semantic manifest SHA-256 is
+`333a33bc87e1fa4beac1748f099f7146a25a8e16e1ee4f50fc1a2dbe5138aede`.
+The recorded failure stage is `trainer_setup_and_reference_precompute`; the
+resolved D-029 run hash is
+`88c369b05dba5ad5816216f6cc3c384690d18507872aa837954959545bfb0e72`.
+
+The failed attempt also surfaced TRL warnings that the conversational prompt
+tokens were not a prefix of prompt-plus-completion tokens. Exact inspection of
+the pinned official template showed why: a generation prompt ends with the
+required empty thought channel, while a historical assistant message omits
+that prefix. TRL therefore sliced chosen and rejected tokens at a mismatched
+boundary. This is a training-representation defect, not an observed model
+behavior. No Issue 014 generated output, validation output, final-test output,
+or final-test metric has been inspected.
+
+**Decision:** Supersede the three D-029 profile identities with profiles that
+retain every model, checkpoint, compiler, evidence, optimizer, seed, split,
+attempt-budget, and semantic preference input, while additionally binding:
+
+- prompt-rendering policy `provider-rendered-no-thinking-v1`;
+- disk materialization policy `disk-backed-arrow-precompute-v1`;
+- exact processor-rendered framework dataset SHA-256
+  `2893309b8f659f343a00989b3cf62262714b654164fe01447f013570d0ed6081`.
+
+The replacement semantic profile SHA-256 values for seeds 14001, 14002, and
+14003 are, respectively:
+
+- `646d5953b19fc619b583f89c7049102662cdea9607c21e9073a8cfe1f4bbe154`;
+- `cb56a0898c4afb8f0b6f877e3738a6c08b8f44ccab84391ccf9b38fdbc0f0df7`;
+- `95c7f66ac78d14ae14206b5a5eb4e4c2daac9ff4694ea488c690d5ee03523cf5`.
+
+Render each system/user prompt once with the exact pinned processor and the
+same no-thinking generation settings used by the provider. Pass the rendered
+prompt and strict chosen/rejected JSON as non-conversational strings so the
+generation prefix is retained. Before constructing `DPOTrainer`, tokenize
+prompt, prompt-plus-chosen, and prompt-plus-rejected with the exact processor;
+require both combined sequences to share the complete prompt prefix, write the
+audit, and fail on mismatch, empty completion, or length above 2048. Require
+TRL's prepared token IDs to match that precomputed audit exactly.
+
+Materialize the three exact framework rows to a run-local, disk-backed Arrow
+dataset before trainer construction, then reload that dataset. This gives
+TRL's reference-log-probability cache a stable parent path without changing
+record order, model-visible text, reference values, loss, optimizer, or memory
+settings. A local mechanical check reproduced a persistent cache file. The
+exact processor audit found zero prefix violations; maximum
+prompt-plus-chosen length was 770 tokens and maximum prompt-plus-rejected
+length was 752 tokens.
+
+Authorize exactly one infrastructure-corrected seed-14001 attempt with run ID
+`issue-014-12b-dpo-smoke-seed-14001-r2` and resolved configuration SHA-256
+`8ec6790c82e35fe7c0d4fc7f4b9a7d50efe8aaf6271c6e70219f84fe475373e5`.
+This authorization is not a retry selected from model behavior: the first
+attempt reached no optimizer step and produced no candidate. If the corrected
+attempt fails, preserve it and do not run another seed or alter settings
+without a further decision. The one raw-first reload candidate remains
+authorized only after a completed corrected smoke, under the unchanged D-023
+budget.
+
+**Rationale:** Provider-identical string rendering repairs an objectively
+wrong token boundary while leaving the reviewed prompt and target semantics
+unchanged. Disk materialization supplies the cache lifecycle assumed by the
+pinned trainer rather than replacing or weakening precomputed fixed-reference
+log probabilities. Both corrections are deterministically auditable before
+optimization and were selected without seeing a trained output.
+
+**Alternatives considered:**
+
+- Treat the prefix warnings as harmless — rejected because the resulting
+  completion IDs excluded a required generation-prefix segment.
+- Continue with conversational rows and suppress warnings — rejected because
+  it would retain the known token-boundary defect.
+- Disable precomputed reference probabilities — rejected because that would
+  change the frozen fixed-reference policy instead of repairing its cache.
+- Patch the installed TRL package — rejected because repository-owned disk
+  materialization is explicit, reversible, and does not mutate the pinned
+  environment.
+- Reuse the failed run directory — rejected because immutable failure evidence
+  must not be overwritten.
+
+**Consequences:** D-029 remains the historical preregistration for the failed
+attempt, while these replacement profile identities govern subsequent Issue
+014 work. The semantic preference dataset remains
+`9e6938a21596449ba782b81737797c0ca23333616ccf04c3b449c3be86e0cba5`;
+the additional framework hash makes exact processor rendering independently
+visible. Run-local Arrow data, reference caches, adapters, diagnostics, and
+model output remain ignored and uncommitted. This decision authorizes no extra
+candidate and makes no effectiveness or performance claim.
+
+**Validation or revisit trigger:** Revisit if the corrected run emits any
+prefix mismatch, produces prepared token IDs different from the audit, cannot
+reopen its disk-backed cache, changes the fixed reference, fails to take one
+finite optimizer step, or cannot reload the saved adapter. Any later attempt
+requires preservation of the corrected failure and a new explicit decision.
+
+## D-031 — Require an exact-storage reference copy before DPO precomputation
+
+**Status:** Accepted
+**Date:** 2026-07-17
+
+**Context:** The one D-030 corrected run removed every prompt-prefix warning,
+wrote a passing token audit, materialized and reopened the Arrow cache, and
+computed all reference batches. It then failed before an optimizer step
+because PEFT's newly initialized `ref` adapter was numerically equal to
+`default` but had a different normalized byte-level tensor hash. No reference
+artifact, trained adapter, or generated candidate was produced. The immutable
+failure manifest at
+`experiments/outputs/training/issue-014-12b-dpo-smoke-seed-14001-r2/manifest.json`
+has file SHA-256
+`cdbe53b810f06f7ae30d6a64746366a9b3134f6b9e672d0928509bd8c609f180`
+and semantic SHA-256
+`598f749d876cc9821355d9024af349d4c8c3d027cb7d1a57b955e26304526be7`.
+It records zero optimizer steps, no adapter, no final-test use, and failure
+stage `trainer_setup_and_reference_precompute`. Its passing truncation-audit
+file SHA-256 is
+`0e7414b32c90bf797799078f9e2de86e9525ac6d3a4c2f30d9f8c00923db5dc2`.
+No Issue 014 generated output, validation output, final-test output, or
+final-test metric has been inspected.
+
+**Decision:** Version the ordinary-DPO profiles as v2 and add reference-storage
+policy `exact-storage-copy-before-precompute-v1`. The v2 semantic profile
+SHA-256 values for seeds 14001, 14002, and 14003 are, respectively:
+
+- `d7b8630bad1c1f43612494ab387c6c8b4ce49ad7d9c31f704f03f4b236ce892b`;
+- `7efeafa768fe271cdd956aea6ebedab769f2069c6e1cae2b3ab46ecaefaa988a`;
+- `3ef3333eabfc956a86a664abada9d29016ea493fd0e756ff77edc8372227d9d7`.
+
+Construct pinned `DPOTrainer` with automatic reference precomputation deferred.
+After PEFT creates adapter `ref`, replace each reference parameter's storage
+with an exact detached clone of the corresponding initial `default` parameter,
+retain `requires_grad=false`, and require identical normalized names, shapes,
+dtypes, bytes, and tensor hashes. Only after the existing prompt-prefix,
+length, and prepared-token audits pass may the pipeline invoke pinned TRL's
+reference-precompute operation. Mark precomputation active for training, write
+the record-ID-bound values, strictly reload them, replace the framework cache
+with the reloaded values, and require the reference tensor hash to remain
+unchanged after optimization.
+
+This changes neither the frozen SFT values nor the DPO objective. It removes
+storage initialization differences introduced while PEFT creates an auxiliary
+adapter, before any reference forward pass. All prior D-030 rendering,
+materialization, semantic data, optimizer, memory, split, and sole-candidate
+constraints remain unchanged.
+
+Authorize exactly one v2 seed-14001 attempt with run ID
+`issue-014-12b-dpo-smoke-seed-14001-r3` and resolved configuration SHA-256
+`bb43c4592adb3e8395daf4f89c927be2dc799a6a7a036cba9d494ece776fcf46`.
+If it fails, preserve the failure and leave the Issue 014 optimizer/reload gate
+open; do not run another attempt or another seed in this issue. One raw-first
+candidate remains authorized only if this run completes and saves an adapter.
+
+**Rationale:** A fixed SFT reference should denote the exact initial adapter,
+not merely numerically equal values held under framework-selected storage.
+Deferring the reference forward pass makes that identity enforceable before
+any cached probability is created. This is a deterministic reference-policy
+repair selected from a pre-optimizer infrastructure failure, not from model
+quality or generated behavior.
+
+**Alternatives considered:**
+
+- Accept numerically equal adapters with different byte hashes — rejected
+  because it weakens the preregistered exact-reference identity.
+- Cast only the hash input — rejected because it would hide rather than repair
+  the actual storage difference used during the reference forward pass.
+- Keep automatic precomputation and align afterward — rejected because the
+  cached values would already come from the unverified reference storage.
+- Load a second 12B reference model — rejected because the exact SFT adapter
+  can be represented in one PEFT model without doubling memory.
+- Continue attempting until one run succeeds — rejected; this decision
+  authorizes one final bounded mechanical attempt only.
+
+**Consequences:** D-029 and D-030 remain complete historical records of two
+zero-step failures. V2 profile identity now includes exact reference storage,
+provider-identical prompt rendering, and disk-backed reference caching. A
+successful v2 smoke still establishes mechanics only. A failed v2 smoke leaves
+Issue 014 visibly incomplete with its exact blocker.
+
+**Validation or revisit trigger:** No additional Issue 014 run is authorized
+after the v2 attempt. Revisit in a later explicit issue or decision only with
+all three failure manifests preserved and a concrete, pre-output explanation
+of any proposed change.
+
+## D-032 — Freeze the completed Issue 014 ordinary-DPO engineering gate
+
+**Status:** Accepted
+**Date:** 2026-07-17
+
+**Context:** The sole D-031 v2 attempt,
+`issue-014-12b-dpo-smoke-seed-14001-r3`, completed the authorized one optimizer
+step and saved a local adapter. It used the exact D-028 SFT checkpoint, three
+train-split `applicable_correction` pairs for QD-01, QD-02, and QD-10, and no
+preservation or transfer pair. The run used no validation or final-test record,
+made no hidden label available to the model, and was explicitly marked as a
+smoke rather than a research result or performance benchmark.
+
+The immutable local success manifest is
+`experiments/outputs/training/issue-014-12b-dpo-smoke-seed-14001-r3/manifest.json`.
+Its file SHA-256 is
+`5a6c3c76e2b7ec41c705c86ef340f3963b22ef2219cd02ffc269580d2df3f60b`,
+and its embedded semantic manifest SHA-256 is
+`83dd9d57f64a8e8bbd3fc21b3fb6ef8aec7f60d25ab6d2be3178e5fde5786d14`.
+It binds:
+
+- v2 seed-14001 profile SHA-256
+  `d7b8630bad1c1f43612494ab387c6c8b4ce49ad7d9c31f704f03f4b236ce892b`;
+- one-step resolved configuration SHA-256
+  `bb43c4592adb3e8395daf4f89c927be2dc799a6a7a036cba9d494ece776fcf46`;
+- semantic preference dataset SHA-256
+  `9e6938a21596449ba782b81737797c0ca23333616ccf04c3b449c3be86e0cba5`;
+- provider-rendered framework dataset SHA-256
+  `2893309b8f659f343a00989b3cf62262714b654164fe01447f013570d0ed6081`;
+- frozen SFT adapter tree SHA-256
+  `ea84e6088566ef9d523520ac11f6565447a436710395d8b34a6ff958b69ab099`;
+- identical before/after fixed-reference tensor SHA-256
+  `9722a3bdba6af09451224da59b96421850fa54028ded25508a71d4456a5bbf9e`;
+- persisted and reloaded reference-log-probability artifact SHA-256
+  `2e14ceaa2766922b1017b98a314b0e9c27142c20bae677683afab4dce5d6c093`;
+- passing truncation-audit SHA-256
+  `756b209eae3593bd1ba36b940f8cfe47061131ee5922a211ac80207a43e7083b`;
+- engineering-diagnostics SHA-256
+  `edce14c353b1cce3bad1d3be75b9d48f8183b48c146fa0f80721fc885cd77388`;
+- saved adapter tree SHA-256
+  `884c7b241c0b76a6ed29a189a5d6a8e2277437f194e193fa069e77a4ef585503`.
+
+The token audit found no violation and no permitted truncation. Maximum
+prompt-plus-chosen and prompt-plus-rejected lengths were 770 and 752 tokens,
+respectively, under the frozen 2048-token limit. Measured peak allocated and
+reserved CUDA memory were 18,635,180,544 and 24,935,137,280 bytes. These are
+engineering resource diagnostics only.
+
+After the successful smoke, the one D-023-authorized raw-first reload
+candidate ran as
+`issue-014-12b-dpo-smoke-seed-14001-r3-raw`. It used one deterministic
+candidate, zero provider retries, zero syntax repairs, and no native execution.
+The raw artifact was stored before parsing and has SHA-256
+`283645e135e1288fb56fe2c9c3df5510ccf66c72fe34cd5e3468a0dd09288886`;
+the raw response text has SHA-256
+`732718385182eec10c96e9a51f07cc0cda356a9a015ace6980db3848e1e930d9`.
+The strict verification record has SHA-256
+`a2b9bd75d9df655918013bdb8ab6b09dbda3491394663c4737fbe2ddd47a8911`
+and disposition `static_valid_not_executed` with no parse or static-validation
+error. This proves reload and structured generation mechanics only; it is not
+an execution-backed anomaly result.
+
+**Decision:** Close Issue 014's ordinary-preference engineering gate and name
+the successful local artifact
+`gemma4-12b-standard-dpo-engineering-smoke-v1`. Retain D-031's exact-storage
+fixed-reference policy, provider-rendered no-thinking prompt policy,
+disk-backed Arrow policy, strict reference-log-probability round-trip, and
+ordinary-DPO exclusion of preservation and transfer records. Preserve both
+earlier zero-step failure manifests as part of the audit trail. Do not commit
+the generated adapter, model output, Arrow cache, trainer state, or reference
+values.
+
+Issue 015 must branch from the same D-028 SFT checkpoint, not from this trained
+ordinary-DPO smoke adapter, so ordinary and contextual methods remain
+comparable. The ordinary configuration must remain recoverable as the disabled
+context/preservation condition.
+
+**Rationale:** Every mechanical gate in section 25 of the Gemma strategy now
+has direct evidence while the one-family pilot is still too small for a model
+effectiveness claim. Freezing the bounded result prevents additional retries,
+output-conditioned tuning, or accidental preservation contamination before
+the contextual branch is implemented.
+
+**Alternatives considered:**
+
+- Run the other two seeds now — rejected because Issue 014 preregistered one
+  mechanics smoke; three-seed research training requires a later frozen study.
+- Execute or score the reload candidate against hidden labels — rejected
+  because native behavioral evaluation was outside this smoke gate and must
+  not become an unplanned checkpoint-selection signal.
+- Commit the adapter or reference values — rejected because generated model
+  artifacts remain local, ignored, and environment-bound.
+- Initialize Issue 015 from the ordinary-DPO adapter — rejected because that
+  would confound the ordinary and contextual branches.
+
+**Consequences:** Issue 014 provides a reproducible preferred/rejected
+pipeline, literal fixed-reference policy, and machine-readable diagnostics.
+Its accepted comparison excludes explicit preservation records. D-029 and
+D-030 remain superseded historical preregistrations; D-031 remains the active
+mechanical policy, and this decision records its completed outcome. No full
+ordinary-DPO run, multi-seed result, final-test evaluation, Correction Gain,
+Spillover Harm, generalization, production, or performance claim exists.
+
+**Validation or revisit trigger:** Revisit the implementation if a clean local
+reproduction changes the selected record IDs, semantic/framework dataset
+hashes, fixed-reference identity, persisted reference values, token audit,
+adapter reload disposition, or preservation/transfer count. Any substantive
+ordinary-DPO experiment requires a separate preregistered run matrix and must
+not overwrite these artifacts.
 
 ## ADR template
 

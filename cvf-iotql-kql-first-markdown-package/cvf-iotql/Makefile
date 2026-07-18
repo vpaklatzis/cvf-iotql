@@ -13,7 +13,11 @@ E4B_SFT_CONFIG ?= configs/training/gemma4_e4b_sft_smoke.toml
 GEMMA4_12B_SFT_CONFIG ?= configs/training/gemma4_12b_sft.toml
 SFT_GATE_CONFIG ?= configs/evaluation/gemma4_12b_sft_gate.toml
 FROZEN_SFT_CONFIG ?= configs/training/gemma4_12b_sft_frozen.toml
+DPO_CONFIG ?= configs/training/gemma4_12b_dpo_seed_14001.toml
+DPO_CONFIG_SEED_14002 ?= configs/training/gemma4_12b_dpo_seed_14002.toml
+DPO_CONFIG_SEED_14003 ?= configs/training/gemma4_12b_dpo_seed_14003.toml
 SFT_MAX_STEPS ?= 1
+DPO_MAX_STEPS ?= 1
 E4B_PREFLIGHT_RUN_ID ?= issue-013-e4b-preflight
 GEMMA4_12B_PREFLIGHT_RUN_ID ?= issue-013-12b-preflight
 E4B_SFT_RUN_ID ?= issue-013-e4b-sft-smoke
@@ -22,8 +26,11 @@ ADAPTER_VERIFY_RUN_ID ?= issue-013-adapter-verification
 ADAPTER_VERIFY_NATIVE_ARGS ?=
 GATE_RAW_OUTPUT ?=
 SFT_GATE_RUN_ID ?= issue-013-12b-sft-development-gate
+DPO_RUN_ID ?= issue-014-12b-dpo-smoke-seed-14001
+DPO_VERIFY_RUN_ID ?= issue-014-12b-dpo-smoke-seed-14001-raw
+DPO_ADAPTER ?=
 
-.PHONY: format format-check lint typecheck test test-integration validate-data validate-feedback compile-feedback validate-baselines validate-sft-configs validate-sft-gate validate-frozen-sft generate-pilot kusto-health kusto-up kusto-down kusto-initialize smoke-kusto preflight-gemma4-e4b preflight-gemma4-12b smoke-sft-gemma4-e4b smoke-sft-gemma4-12b verify-gemma4-adapter verify-gemma4-12b-adapter verify-sft-gate
+.PHONY: format format-check lint typecheck test test-integration validate-data validate-feedback compile-feedback validate-baselines validate-sft-configs validate-dpo-configs validate-sft-gate validate-frozen-sft generate-pilot kusto-health kusto-up kusto-down kusto-initialize smoke-kusto preflight-gemma4-e4b preflight-gemma4-12b smoke-sft-gemma4-e4b smoke-sft-gemma4-12b smoke-dpo-gemma4-12b verify-gemma4-adapter verify-gemma4-12b-adapter verify-dpo-adapter verify-sft-gate
 
 format:
 	$(PYTHON) -m ruff format src tests scripts
@@ -58,6 +65,9 @@ validate-baselines:
 validate-sft-configs:
 	$(PYTHON) -m cvf_iotql validate-sft-configs --config $(E4B_SFT_CONFIG) --config $(GEMMA4_12B_SFT_CONFIG)
 
+validate-dpo-configs:
+	$(PYTHON) -m cvf_iotql validate-dpo-configs --config $(DPO_CONFIG) --config $(DPO_CONFIG_SEED_14002) --config $(DPO_CONFIG_SEED_14003)
+
 validate-sft-gate:
 	$(PYTHON) -m cvf_iotql validate-sft-gate --config $(SFT_GATE_CONFIG)
 
@@ -76,6 +86,9 @@ smoke-sft-gemma4-e4b:
 smoke-sft-gemma4-12b:
 	$(PYTHON) -m cvf_iotql train sft --config $(GEMMA4_12B_SFT_CONFIG) --run-id $(GEMMA4_12B_SFT_RUN_ID) --max-steps $(SFT_MAX_STEPS)
 
+smoke-dpo-gemma4-12b:
+	$(PYTHON) -m cvf_iotql train dpo --config $(DPO_CONFIG) --run-id $(DPO_RUN_ID) --max-steps $(DPO_MAX_STEPS)
+
 verify-gemma4-adapter:
 	test -n "$(ADAPTER)" || { echo "ADAPTER=<local adapter path> is required" >&2; exit 2; }
 	$(PYTHON) -m cvf_iotql model verify-adapter --config $(E4B_SFT_CONFIG) --adapter $(ADAPTER) --run-id $(ADAPTER_VERIFY_RUN_ID) $(ADAPTER_VERIFY_NATIVE_ARGS)
@@ -83,6 +96,10 @@ verify-gemma4-adapter:
 verify-gemma4-12b-adapter:
 	test -n "$(ADAPTER)" || { echo "ADAPTER=<local adapter path> is required" >&2; exit 2; }
 	$(PYTHON) -m cvf_iotql model verify-adapter --config $(GEMMA4_12B_SFT_CONFIG) --adapter $(ADAPTER) --run-id $(ADAPTER_VERIFY_RUN_ID)
+
+verify-dpo-adapter:
+	test -n "$(DPO_ADAPTER)" || { echo "DPO_ADAPTER=<local adapter path> is required" >&2; exit 2; }
+	$(PYTHON) -m cvf_iotql model verify-dpo-adapter --config $(DPO_CONFIG) --adapter $(DPO_ADAPTER) --run-id $(DPO_VERIFY_RUN_ID)
 
 verify-sft-gate:
 	test -n "$(GATE_RAW_OUTPUT)" || { echo "GATE_RAW_OUTPUT=<raw output path> is required" >&2; exit 2; }

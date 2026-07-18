@@ -4,7 +4,7 @@
 **Prepared:** 2026-07-16  
 **Applies to:** Backlog issues 011–017  
 **Primary local hardware:** NVIDIA RTX 5090 with 32 GB VRAM  
-**Status:** Proposed implementation decision; validate through the preflight gates in this document before full training
+**Status:** Issues 013–014 engineering gates implemented; full research training remains unrun
 
 ## 1. Decision summary
 
@@ -854,12 +854,14 @@ python -m cvf_iotql train sft \
   --max-steps 10
 
 python -m cvf_iotql train dpo \
-  --config configs/training/gemma4_12b_dpo.yaml \
-  --max-steps 5
+  --config configs/training/gemma4_12b_dpo_seed_14001.toml \
+  --run-id <unique-run-id> \
+  --max-steps 1
 
-python -m cvf_iotql model verify-adapter \
-  --base-model google/gemma-4-12B-it \
-  --adapter <path>
+python -m cvf_iotql model verify-dpo-adapter \
+  --config configs/training/gemma4_12b_dpo_seed_14001.toml \
+  --adapter <path> \
+  --run-id <unique-verification-id>
 ```
 
 Suggested Make targets:
@@ -868,8 +870,10 @@ Suggested Make targets:
 make smoke-gemma4-e4b
 make preflight-gemma4-12b
 make smoke-sft-gemma4-12b
+make validate-dpo-configs
 make smoke-dpo-gemma4-12b
 make verify-gemma4-adapter
+make verify-dpo-adapter
 ```
 
 ## 24. Acceptance gates before full SFT
@@ -912,6 +916,30 @@ Issue 014 may begin a full preference experiment only when:
 - One 12B DPO optimizer step completes without NaN or OOM.
 - Adapter reload and generation succeed after the smoke run.
 - Ordinary DPO excludes preservation examples.
+
+Issue 014 implementation note (2026-07-17): D-032 freezes the completed
+v2 seed-14001 ordinary-DPO engineering gate. Three strict profiles bind the
+same exact D-028 SFT checkpoint and differ only by seed and profile identity.
+The smoke selected the three train-split `applicable_correction` pairs for
+QD-01, QD-02, and QD-10, with zero preservation and transfer records. Chosen
+and rejected query hashes were verified against active native execution
+evidence outside model-visible text; validation, test, and hidden-label content
+were unavailable to training.
+
+The sole completed run performed one optimizer step, retained an unchanged
+exact-storage fixed-reference tensor, persisted and reloaded all three finite
+reference chosen/rejected log-probability pairs, and passed an exact
+prompt-prefix/no-truncation audit under the frozen 2048-token limit. The saved
+adapter reloaded for one raw-first candidate with zero retries and repairs; the
+unchanged parser and static validator returned `static_valid_not_executed`.
+The candidate was not sent to Kusto or scored against hidden labels.
+
+Two earlier immutable zero-step attempts document a transient Arrow-cache
+lifecycle failure and a byte-level reference-storage mismatch. Their fixes
+were preregistered in D-030 and D-031 before any Issue 014 model output. The
+completed run is a three-pair, one-family mechanics smoke, not a full ordinary
+DPO experiment, comparative result, generalization claim, production claim,
+or performance benchmark.
 
 ## 26. Acceptance gates before contextual DPO
 

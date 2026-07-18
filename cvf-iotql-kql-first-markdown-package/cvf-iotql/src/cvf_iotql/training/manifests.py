@@ -11,6 +11,7 @@ from collections.abc import Mapping
 from dataclasses import asdict, dataclass, is_dataclass
 from datetime import UTC, datetime
 from enum import Enum, StrEnum
+from math import isfinite
 from pathlib import Path, PurePosixPath
 from typing import cast
 
@@ -212,6 +213,196 @@ class SFTManifest:
 
 
 @dataclass(frozen=True, slots=True)
+class DPOManifest:
+    """One completed or failed fixed-reference ordinary-DPO smoke run."""
+
+    schema_version: int
+    artifact_kind: str
+    run_id: str
+    created_at_utc: str
+    completed_at_utc: str
+    status: RunStatus
+    smoke_only: bool
+    research_result: bool
+    final_test_records_used: bool
+    hidden_labels_available_to_model: bool
+    model: ModelDescriptor
+    model_config_sha256: str
+    profile_config_sha256: str
+    resolved_training_config_sha256: str
+    repository: RepositoryIdentity
+    environment: RuntimeEnvironment | None
+    inspection: ModelInspection | None
+    memory: CudaMemory
+    dataset_id: str
+    dataset_version: int
+    source_records_sha256: str
+    preference_dataset_sha256: str | None
+    framework_dataset_sha256: str | None
+    compiler_config_sha256: str
+    native_evidence_report_id: str
+    native_evidence_report_sha256: str
+    source_record_ids: tuple[str, ...]
+    source_feedback_episode_ids: tuple[str, ...]
+    source_scenario_families: tuple[str, ...]
+    mutation_codes: tuple[str, ...]
+    protected_group_ids: tuple[str, ...]
+    pair_types: tuple[str, ...]
+    selected_preference_count: int
+    selected_preservation_count: int
+    selected_transfer_count: int
+    prompt_rendering_policy_id: str
+    dataset_materialization_policy_id: str
+    frozen_checkpoint_id: str
+    frozen_checkpoint_config_sha256: str
+    frozen_sft_adapter_path: PurePosixPath
+    frozen_sft_adapter_sha256: str
+    reference_policy_id: str
+    reference_storage_policy_id: str
+    train_adapter_name: str
+    reference_adapter_name: str
+    reference_adapter_tensor_sha256_before: str | None
+    reference_adapter_tensor_sha256_after: str | None
+    fixed_reference_unchanged: bool
+    reference_logps_path: PurePosixPath | None
+    reference_logps_sha256: str | None
+    reference_logps_reloaded: bool
+    truncation_audit_path: PurePosixPath | None
+    truncation_audit_sha256: str | None
+    truncation_audit_passed: bool
+    diagnostics_path: PurePosixPath | None
+    diagnostics_sha256: str | None
+    training_seed: int
+    configured_max_steps: int
+    completed_optimizer_steps: int
+    max_length: int
+    per_device_train_batch_size: int
+    gradient_accumulation_steps: int
+    learning_rate: float
+    loss_type: str
+    beta: float
+    adapter_path: PurePosixPath | None
+    adapter_sha256: str | None
+    final_training_loss: float | None
+    performance_benchmark: bool
+    failure: FailureRecord | None
+
+    def __post_init__(self) -> None:
+        if self.schema_version != 1 or self.artifact_kind != "dpo_training":
+            raise ValueError("DPO manifest identity is unsupported")
+        _validate_common(
+            run_id=self.run_id,
+            created_at=self.created_at_utc,
+            completed_at=self.completed_at_utc,
+            smoke_only=self.smoke_only,
+            research_result=self.research_result,
+            final_test_records_used=self.final_test_records_used,
+        )
+        if self.hidden_labels_available_to_model or self.performance_benchmark:
+            raise ValueError("DPO smoke cannot expose labels or claim a benchmark")
+        for field_name in (
+            "model_config_sha256",
+            "profile_config_sha256",
+            "resolved_training_config_sha256",
+            "source_records_sha256",
+            "compiler_config_sha256",
+            "native_evidence_report_sha256",
+            "frozen_checkpoint_config_sha256",
+            "frozen_sft_adapter_sha256",
+        ):
+            _require_digest(getattr(self, field_name), field_name=field_name)
+        for field_name in (
+            "preference_dataset_sha256",
+            "framework_dataset_sha256",
+            "reference_adapter_tensor_sha256_before",
+            "reference_adapter_tensor_sha256_after",
+            "reference_logps_sha256",
+            "truncation_audit_sha256",
+            "diagnostics_sha256",
+            "adapter_sha256",
+        ):
+            value = getattr(self, field_name)
+            if value is not None:
+                _require_digest(value, field_name=field_name)
+        for field_name in (
+            "dataset_id",
+            "native_evidence_report_id",
+            "frozen_checkpoint_id",
+            "reference_policy_id",
+            "reference_storage_policy_id",
+            "train_adapter_name",
+            "reference_adapter_name",
+            "loss_type",
+            "prompt_rendering_policy_id",
+            "dataset_materialization_policy_id",
+        ):
+            if not getattr(self, field_name).strip():
+                raise ValueError(f"{field_name} must be non-empty")
+        if self.dataset_version <= 0:
+            raise ValueError("DPO dataset version must be positive")
+        for field_name in (
+            "source_record_ids",
+            "source_feedback_episode_ids",
+            "source_scenario_families",
+            "mutation_codes",
+            "protected_group_ids",
+            "pair_types",
+        ):
+            values = getattr(self, field_name)
+            if len(values) != len(set(values)):
+                raise ValueError(f"{field_name} must contain unique values")
+        if self.selected_preference_count < 0:
+            raise ValueError("selected preference count cannot be negative")
+        if self.selected_preservation_count != 0 or self.selected_transfer_count != 0:
+            raise ValueError("ordinary DPO cannot select preservation or transfer")
+        if self.training_seed < 0 or self.configured_max_steps <= 0:
+            raise ValueError("DPO seed or configured steps are invalid")
+        if not 0 <= self.completed_optimizer_steps <= self.configured_max_steps:
+            raise ValueError("DPO completed optimizer steps are invalid")
+        if not isfinite(self.learning_rate) or self.learning_rate <= 0:
+            raise ValueError("DPO learning rate must be finite and positive")
+        if not isfinite(self.beta) or self.beta <= 0:
+            raise ValueError("DPO beta must be finite and positive")
+        if self.final_training_loss is not None and not isfinite(
+            self.final_training_loss
+        ):
+            raise ValueError("DPO training loss must be finite")
+        if self.status is RunStatus.COMPLETED:
+            if (
+                self.environment is None
+                or self.inspection is None
+                or self.preference_dataset_sha256 is None
+                or self.framework_dataset_sha256 is None
+                or not self.source_record_ids
+                or self.selected_preference_count != len(self.source_record_ids)
+                or self.reference_adapter_tensor_sha256_before is None
+                or self.reference_adapter_tensor_sha256_after is None
+                or not self.fixed_reference_unchanged
+                or self.reference_logps_path is None
+                or self.reference_logps_sha256 is None
+                or not self.reference_logps_reloaded
+                or self.truncation_audit_path is None
+                or self.truncation_audit_sha256 is None
+                or not self.truncation_audit_passed
+                or self.diagnostics_path is None
+                or self.diagnostics_sha256 is None
+                or self.adapter_path is None
+                or self.adapter_sha256 is None
+                or self.completed_optimizer_steps <= 0
+                or self.final_training_loss is None
+                or self.failure is not None
+            ):
+                raise ValueError("completed DPO run lacks required measured outputs")
+            if (
+                self.reference_adapter_tensor_sha256_before
+                != self.reference_adapter_tensor_sha256_after
+            ):
+                raise ValueError("fixed DPO reference changed during optimization")
+        elif self.failure is None:
+            raise ValueError("failed DPO run requires a failure record")
+
+
+@dataclass(frozen=True, slots=True)
 class WrittenRecord:
     """Path and exact content hash of one immutable canonical JSON record."""
 
@@ -261,7 +452,7 @@ def collect_repository_identity(root: Path | None = None) -> RepositoryIdentity:
 
 
 def write_manifest(
-    path: Path, manifest: PreflightManifest | SFTManifest
+    path: Path, manifest: DPOManifest | PreflightManifest | SFTManifest
 ) -> WrittenRecord:
     """Write one canonical manifest atomically and refuse every overwrite."""
     core = _machine_value(manifest)
@@ -403,7 +594,9 @@ def _validate_common(
         if parsed.utcoffset() != UTC.utcoffset(parsed):
             raise ValueError(f"{field_name} must be UTC")
     if not smoke_only or research_result or final_test_records_used:
-        raise ValueError("Issue 013 records must be smoke-only and use no final test")
+        raise ValueError(
+            "model-engineering records must be smoke-only and use no final test"
+        )
 
 
 def _require_digest(value: str, *, field_name: str) -> None:
