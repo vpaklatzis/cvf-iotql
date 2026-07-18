@@ -367,17 +367,6 @@ def run_preference_sanity_diagnostic(
             margins_reloaded,
             reload_absolute_tolerance=config.reload_absolute_tolerance,
         )
-        if profile.require_each_margin_increase and not all(
-            bool(item["moved_in_intended_direction"]) for item in margin_checks
-        ):
-            raise PreferenceSanityError(
-                "one or more chosen-minus-rejected margins moved in the wrong direction"
-            )
-        if not all(bool(item["reload_within_tolerance"]) for item in margin_checks):
-            raise PreferenceSanityError("reloaded policy margins changed")
-        if tokenizer_vocabulary_size(processor) != vocabulary_before:
-            raise PreferenceSanityError("tokenizer vocabulary changed")
-        status = "completed"
         payload_values = {
             "environment": _json_compatible(asdict(environment)),
             "chat_template_sha256": chat_template_sha256(processor),
@@ -397,6 +386,17 @@ def run_preference_sanity_diagnostic(
             "margins_after_checkpoint_reload": _margin_payload(margins_reloaded),
             "margin_checks": margin_checks,
         }
+        if profile.require_each_margin_increase and not all(
+            bool(item["moved_in_intended_direction"]) for item in margin_checks
+        ):
+            raise PreferenceSanityError(
+                "one or more chosen-minus-rejected margins moved in the wrong direction"
+            )
+        if not all(bool(item["reload_within_tolerance"]) for item in margin_checks):
+            raise PreferenceSanityError("reloaded policy margins changed")
+        if tokenizer_vocabulary_size(processor) != vocabulary_before:
+            raise PreferenceSanityError("tokenizer vocabulary changed")
+        status = "completed"
     except Exception as error:
         failure = {
             "stage": stage,
@@ -500,7 +500,9 @@ def _diagnostic_payload(
             "path": None if adapter_path is None else adapter_path.as_posix(),
             "sha256": adapter_hash,
             "saved": adapter_hash is not None,
-            "reloaded_for_margin_check": status == "completed",
+            "reloaded_for_margin_check": (
+                "margins_after_checkpoint_reload" in payload_values
+            ),
         },
         **dict(payload_values),
         "classification": {
