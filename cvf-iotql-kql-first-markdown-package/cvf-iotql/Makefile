@@ -45,9 +45,36 @@ CONTEXTUAL_DPO_RUN_ID ?= issue-015-12b-contextual-dpo-smoke-seed-14001
 CONTEXTUAL_DPO_VERIFY_RUN_ID ?= issue-015-12b-contextual-dpo-smoke-seed-14001-raw
 CONTEXTUAL_DPO_ADAPTER ?=
 CONTEXTUAL_DPO_VERIFY_NATIVE_ARGS ?=
+ISSUE_015_GATE_PREFERENCE_CONFIG ?= configs/training/issue_015_gate_preference_diagnostics.json
+ISSUE_015_GATE_PREFERENCE_DIAGNOSTIC_ID ?= qd02-one-step-margin-v1
+ISSUE_015_GATE_PREFERENCE_RUN_ID ?= issue-015g-qd02-one-step-margin-seed-14001-v1
+ISSUE_015_PREREGISTRATION ?= experiments/preregistration/pilot-scientific-protocol-candidate-v1.json
+ISSUE_015_PRESERVATION_CONFIG ?=
+ISSUE_015_PRESERVATION_METHOD ?=
+ISSUE_015_PRESERVATION_RUN_ID ?=
+ISSUE_015_PRESERVATION_NATIVE_ARGS ?=
 
 .PHONY: format format-check lint typecheck test test-integration validate-data validate-feedback compile-feedback validate-baselines validate-sft-configs validate-dpo-configs validate-contextual-dpo-configs validate-sft-gate validate-frozen-sft generate-pilot kusto-health kusto-up kusto-down kusto-initialize smoke-kusto preflight-gemma4-e4b preflight-gemma4-12b smoke-sft-gemma4-e4b smoke-sft-gemma4-12b smoke-dpo-gemma4-12b smoke-contextual-dpo-gemma4-12b verify-gemma4-adapter verify-gemma4-12b-adapter verify-dpo-adapter verify-contextual-dpo-adapter verify-sft-gate
 .PHONY: materialize-issue-015-remediation audit-issue-015-remediation validate-remediation-sft validate-remediation-contextual smoke-remediation-sft smoke-remediation-contextual-dpo verify-remediation-contextual-dpo
+.PHONY: build-issue-015-gate-packet check-issue-015-gate-packet validate-issue-015-preregistration run-issue-015-preference-diagnostic run-issue-015-preservation-diagnostic
+
+build-issue-015-gate-packet:
+	$(PYTHON) scripts/build_issue_015_gate_packet.py --write
+
+check-issue-015-gate-packet:
+	$(PYTHON) scripts/build_issue_015_gate_packet.py --check
+
+validate-issue-015-preregistration:
+	$(PYTHON) scripts/validate_issue_015_preregistration.py --protocol $(ISSUE_015_PREREGISTRATION)
+
+run-issue-015-preference-diagnostic:
+	$(PYTHON) scripts/run_issue_015_preference_diagnostic.py --config $(ISSUE_015_GATE_PREFERENCE_CONFIG) --diagnostic-id $(ISSUE_015_GATE_PREFERENCE_DIAGNOSTIC_ID) --run-id $(ISSUE_015_GATE_PREFERENCE_RUN_ID)
+
+run-issue-015-preservation-diagnostic:
+	test -n "$(ISSUE_015_PRESERVATION_CONFIG)" || { echo "ISSUE_015_PRESERVATION_CONFIG=<binding file> is required" >&2; exit 2; }
+	test -n "$(ISSUE_015_PRESERVATION_METHOD)" || { echo "ISSUE_015_PRESERVATION_METHOD=<method ID> is required" >&2; exit 2; }
+	test -n "$(ISSUE_015_PRESERVATION_RUN_ID)" || { echo "ISSUE_015_PRESERVATION_RUN_ID=<run ID> is required" >&2; exit 2; }
+	$(PYTHON) scripts/run_issue_015_preservation_diagnostic.py --config $(ISSUE_015_PRESERVATION_CONFIG) --method-id $(ISSUE_015_PRESERVATION_METHOD) --run-id $(ISSUE_015_PRESERVATION_RUN_ID) $(ISSUE_015_PRESERVATION_NATIVE_ARGS)
 
 format:
 	$(PYTHON) -m ruff format src tests scripts

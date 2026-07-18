@@ -1,0 +1,54 @@
+{
+  "append_policy": {
+    "approval_must_be_a_new_versioned_sidecar": true,
+    "automation_must_not_fill_human_fields": true,
+    "projection_must_not_be_modified": true,
+    "scientific_training_blocked_until_acceptance": true
+  },
+  "evaluator_contract": {
+    "file_sha256": "de94268d33be73d1b3d804fad103c225c1089c015bd5975860f6279e24ea5435",
+    "path": "data/evaluator/pilot-feedback-evaluator-contract-v1.json",
+    "records_sha256": "3f0660734884065629fd89441958bd72264843180a3b34dc0af4fde84d77e2e6"
+  },
+  "requested_human_attestations": {
+    "all_nine_framework_prompts_reviewed": null,
+    "decision": null,
+    "model_evaluator_boundary_approved": null,
+    "model_visible_semantics_approved": null,
+    "qd02_visible_gap_acknowledged": null,
+    "reviewed_all_seven_projection_records": null,
+    "reviewed_at_utc": null,
+    "reviewer_confidence": null,
+    "reviewer_id": null,
+    "reviewer_role": null,
+    "semantic_leakage_lint_reviewed": null,
+    "source_to_projection_diffs_approved": null
+  },
+  "review_request_id": "pilot-operational-projection-approval-request-v1",
+  "review_request_version": 1,
+  "reviewed_packet": {
+    "packet_file_sha256": "9654de1fe8a879f4a4a85d2e422164312f0727f46cc33538e2b983faa8f83155",
+    "packet_id": "pilot-operational-projection-review-packet-v1",
+    "packet_payload_sha256": "ca4a6f2beaf2f9ff874ed291eebf4a66f0fd7d60a5acf29c3ba286f8e420fbf2",
+    "packet_version": 1
+  },
+  "reviewed_projection": {
+    "file_sha256": "e104b61ea3685785fda62e2b2be4ed04c56ad0998848a3678e80fbef6f7dddab",
+    "path": "data/annotations/pilot-operational-feedback-v1.json",
+    "records_sha256": "d091d07febc775b554144a2df7d3c095912cde40d517a92fb5c30bc38089090c"
+  },
+  "schema_version": 1,
+  "source_approved_catalog": {
+    "canonical_sha256": "0ce3657197f783b35a04564cad1a59be384b63ff00f875ae655d955e53933ffd",
+    "file_sha256": "850fc646c3e392b8cb65ae494b0c9fe4a59e896fb9044e0720f3fabc5b55071d",
+    "path": "data/annotations/pilot-feedback-review-state-v2-r2.json",
+    "review_basis_sha256": "45fb2f72c764e484044d2d34fba7a3fe4ea33f5d620bd9ae06b5e77d5bb26115"
+  },
+  "status": "pending_human_review",
+  "supporting_qd02_audit": {
+    "file_sha256": "35d4108e07ee7f955478cdcee037d3aa67bd34c915b57989eba8f73000b7b1c7",
+    "known_gap": "immutable rejected completion uses 1m; generated candidate uses 5m",
+    "path": "experiments/reviews/issue-015-qd02-preservation-pair-audit-v1.json",
+    "requested_assertions_all_passed": false
+  }
+}

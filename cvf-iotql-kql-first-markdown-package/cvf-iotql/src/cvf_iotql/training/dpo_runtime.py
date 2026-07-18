@@ -5,6 +5,8 @@ from __future__ import annotations
 import hashlib
 import json
 from dataclasses import dataclass
+from importlib import import_module
+from math import isfinite
 from typing import Any
 
 from cvf_iotql.models import Gemma4LoadedComponents, load_gemma4_components
@@ -48,6 +50,37 @@ class ReferenceAdapterInspection:
             raise ValueError("fixed reference adapter is not an equal frozen copy")
         if self.train_tensor_sha256 != self.reference_tensor_sha256:
             raise ValueError("equal adapters must have the same normalized tensor hash")
+
+
+@dataclass(frozen=True, slots=True)
+class PolicyPreferenceMargin:
+    """Completion-only policy log probabilities for one ordered pair."""
+
+    record_id: str
+    chosen_logp: float
+    rejected_logp: float
+    chosen_minus_rejected_margin: float
+
+    def __post_init__(self) -> None:
+        if not self.record_id:
+            raise ValueError("policy-margin record_id must be non-empty")
+        if not all(
+            isfinite(value)
+            for value in (
+                self.chosen_logp,
+                self.rejected_logp,
+                self.chosen_minus_rejected_margin,
+            )
+        ):
+            raise ValueError("policy preference margins must be finite")
+        if (
+            abs(
+                self.chosen_minus_rejected_margin
+                - (self.chosen_logp - self.rejected_logp)
+            )
+            > 1e-9
+        ):
+            raise ValueError("policy preference margin is inconsistent")
 
 
 def load_and_prepare_dpo_gemma4(
@@ -191,6 +224,68 @@ def reattach_reloaded_reference_logps(
     if round_trip != artifact.values:
         raise DPOArtifactError("reloaded reference logps changed during reattachment")
     return updated
+
+
+def measure_policy_preference_margins(
+    trainer: Any,
+    rows: Any,
+) -> tuple[PolicyPreferenceMargin, ...]:
+    """Measure TRL-equivalent completion log probabilities without gradients."""
+    try:
+        from trl.trainer.utils import selective_log_softmax
+    except ImportError as error:
+        raise DPOReferenceError(
+            "pinned TRL selective log-softmax helper is unavailable"
+        ) from error
+    torch = import_module("torch")
+    model = trainer.model
+    was_training = bool(model.training)
+    model.eval()
+    measured: list[PolicyPreferenceMargin] = []
+    try:
+        for row in rows:
+            record_id = row.get("record_id")
+            if not isinstance(record_id, str) or not record_id:
+                raise DPOReferenceError("policy-margin row lacks record_id")
+            batch = trainer.data_collator([dict(row)])
+            batch = trainer._prepare_inputs(batch)
+            model_kwargs = {
+                key: value
+                for key, value in batch.items()
+                if key
+                not in {
+                    "completion_mask",
+                    "ref_chosen_logps",
+                    "ref_rejected_logps",
+                }
+            }
+            model_kwargs["use_cache"] = False
+            # This mirrors pinned TRL's completion-only policy-logp branch.
+            with torch.no_grad(), trainer.accelerator.autocast():
+                outputs = model(**model_kwargs)
+            input_ids = batch["input_ids"]
+            completion_mask = batch["completion_mask"]
+            shift_logits = outputs.logits[..., :-1, :]
+            shift_labels = input_ids[..., 1:]
+            shift_completion_mask = completion_mask[..., 1:]
+            per_token_logps = selective_log_softmax(shift_logits, shift_labels)
+            per_token_logps[shift_completion_mask == 0] = 0.0
+            logps = per_token_logps.sum(dim=1)
+            chosen, rejected = logps.chunk(2, dim=0)
+            chosen_value = float(chosen[0].detach().cpu().item())
+            rejected_value = float(rejected[0].detach().cpu().item())
+            measured.append(
+                PolicyPreferenceMargin(
+                    record_id=record_id,
+                    chosen_logp=chosen_value,
+                    rejected_logp=rejected_value,
+                    chosen_minus_rejected_margin=chosen_value - rejected_value,
+                )
+            )
+    finally:
+        if was_training:
+            model.train()
+    return tuple(measured)
 
 
 def _adapter_parameters(model: Any, adapter_name: str) -> dict[str, Any]:

@@ -3,16 +3,20 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
+from types import SimpleNamespace
+from typing import cast
 
 import pytest
 
 from cvf_iotql.compiler import DatasetSplit
 from cvf_iotql.training.isolated_datasets import (
     IsolatedDatasetError,
+    _require_train,
     build_isolated_contextual_dataset,
     build_isolated_sft_dataset,
 )
 from cvf_iotql.training.split_artifacts import (
+    SplitTrainingArtifact,
     audit_split_model_visible_rows,
     load_split_training_artifact,
     operational_training_output_payload,
@@ -27,18 +31,13 @@ def _file_hash(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def test_split_artifacts_are_single_split_and_have_frozen_counts() -> None:
-    expected_counts = {
-        DatasetSplit.TRAIN: 12,
-        DatasetSplit.VALIDATION: 11,
-        DatasetSplit.TEST: 4,
-    }
-    for split, count in expected_counts.items():
-        artifact = load_split_training_artifact(ROOT / split.value / "artifact.json")
-        assert artifact.split is split
-        assert artifact.record_count == count
-        assert {record.split for record in artifact.records} == {split}
-        audit_split_model_visible_rows(artifact)
+def test_train_artifact_is_single_split_with_frozen_count() -> None:
+    artifact = load_split_training_artifact(TRAIN_PATH)
+
+    assert artifact.split is DatasetSplit.TRAIN
+    assert artifact.record_count == 12
+    assert {record.split for record in artifact.records} == {DatasetSplit.TRAIN}
+    audit_split_model_visible_rows(artifact)
 
 
 def test_train_selection_documents_nine_rows_and_three_exclusions() -> None:
@@ -98,17 +97,14 @@ def test_isolated_sft_and_contextual_records_round_trip() -> None:
     )
 
 
-def test_test_artifact_cannot_be_used_as_training_input() -> None:
-    path = ROOT / "test/artifact.json"
-    artifact = load_split_training_artifact(path)
+def test_synthetic_non_train_artifact_cannot_be_used_as_training_input() -> None:
+    non_train = cast(
+        SplitTrainingArtifact,
+        SimpleNamespace(split=DatasetSplit.TEST),
+    )
 
-    with pytest.raises(IsolatedDatasetError, match="not split=train"):
-        build_isolated_sft_dataset(
-            path,
-            expected_file_sha256=_file_hash(path),
-            expected_records_sha256=artifact.records_sha256,
-            expected_training_dataset_sha256=None,
-        )
+    with pytest.raises(IsolatedDatasetError, match="requires split=train"):
+        _require_train(non_train)
 
 
 def test_framework_payloads_exclude_evaluator_fields() -> None:

@@ -1,0 +1,12 @@
+IoTTelemetry
+| where Metric == "temperature_c" and Unit == "degC"
+| where AssetType == "homogeneous_temperature_probe"
+| where Value > 80.0
+| summarize
+    AnomalyStart = bin(min(EventTime), 1m),
+    AnomalyEnd = bin(max(EventTime), 1m) + 1m,
+    Score = max(Value - 80.0)
+    by DeviceId
+| extend Reason = "temperature_above_approved_global_bound"
+| project DeviceId, AnomalyStart, AnomalyEnd, Score, Reason
+| order by DeviceId asc, AnomalyStart asc

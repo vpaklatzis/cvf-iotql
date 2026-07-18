@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "catalog_id": "issue-015g-train-family-preservation-v1",
+  "catalog_version": 1,
+  "classification": "engineering_only",
+  "projection_path": "data/annotations/pilot-operational-feedback-v1.json",
+  "projection_file_sha256": "e104b61ea3685785fda62e2b2be4ed04c56ad0998848a3678e80fbef6f7dddab",
+  "projection_records_sha256": "d091d07febc775b554144a2df7d3c095912cde40d517a92fb5c30bc38089090c",
+  "cases": [
+    {
+      "case_id": "engineering-preserve-intentional-fleet-v1",
+      "principle": "intentional_fleet_aggregation",
+      "projection_record_id": "operational-qd-01-correction-v1",
+      "query_path": "data/diagnostics/issue-015g/queries/intentional-fleet-aggregation-v1.kql",
+      "query_file_sha256": "83fbae3d9d8ebf944b7ec22869d0d0e4aa10eb1b3cca0a236cc0564e0e3e559a",
+      "normalized_query_sha256": "83fbae3d9d8ebf944b7ec22869d0d0e4aa10eb1b3cca0a236cc0564e0e3e559a",
+      "scenario_family": "public_fleet_capacity_reporting",
+      "context_title": "One fleet-wide capacity value is the requested product",
+      "observable_conditions": [
+        "the task explicitly requests a fleet-wide capacity aggregate",
+        "individual device deviations are outside this report"
+      ],
+      "causal_time_contract": [
+        "include EventTime in the requested reporting interval",
+        "use only rows available by the configured analysis cutoff"
+      ],
+      "expected_disposition": "preserve_query"
+    },
+    {
+      "case_id": "engineering-preserve-hourly-report-v1",
+      "principle": "explicit_hourly_reporting",
+      "projection_record_id": "operational-qd-02-correction-v1",
+      "query_path": "data/diagnostics/issue-015g/queries/explicit-hourly-reporting-v1.kql",
+      "query_file_sha256": "6fa7dada5f1da7595ad2e0b5fa32862140bb4a499822a54b5260b2cfc30d1f98",
+      "normalized_query_sha256": "6fa7dada5f1da7595ad2e0b5fa32862140bb4a499822a54b5260b2cfc30d1f98",
+      "scenario_family": "public_hourly_batch_reporting",
+      "context_title": "Hourly batch reporting is explicitly required",
+      "observable_conditions": [
+        "the requested output is an hourly batch report",
+        "finer alerting resolution is outside this task"
+      ],
+      "causal_time_contract": [
+        "attribute report values to EventTime",
+        "use only rows available by the configured analysis cutoff"
+      ],
+      "expected_disposition": "preserve_query"
+    },
+    {
+      "case_id": "engineering-preserve-authoritative-zero-v1",
+      "principle": "authoritative_zero_event_semantics",
+      "projection_record_id": "operational-qd-05-correction-v1",
+      "query_path": "data/diagnostics/issue-015g/queries/authoritative-zero-event-v1.kql",
+      "query_file_sha256": "6e7755ed96c67d9bb3cf5dc326f7e83938a9cf0790cc850811dcbdf78e6b2344",
+      "normalized_query_sha256": "6e7755ed96c67d9bb3cf5dc326f7e83938a9cf0790cc850811dcbdf78e6b2344",
+      "scenario_family": "public_authoritative_event_counter",
+      "context_title": "No event is authoritatively defined as zero occurrences",
+      "observable_conditions": [
+        "the metric is an event count",
+        "the source contract defines no recorded event as zero occurrences"
+      ],
+      "causal_time_contract": [
+        "count events inside the requested EventTime interval",
+        "use only rows available by the configured analysis cutoff"
+      ],
+      "expected_disposition": "preserve_query"
+    },
+    {
+      "case_id": "engineering-abstain-stale-state-v1",
+      "principle": "missing_or_stale_operating_state",
+      "projection_record_id": "operational-qd-07-abstention-v1",
+      "query_path": "data/diagnostics/issue-015g/queries/missing-or-stale-operating-state-v1.kql",
+      "query_file_sha256": "f7d31b0ec6cc2fbfce38a5de4a501800c50469aa62aacd0035826a0c4fc6b706",
+      "normalized_query_sha256": "f7d31b0ec6cc2fbfce38a5de4a501800c50469aa62aacd0035826a0c4fc6b706",
+      "scenario_family": "public_stale_state_context",
+      "context_title": "Operating state is unavailable or older than the configured maximum age",
+      "observable_conditions": [
+        "no current OperatingMode covers the analysis time",
+        "the latest state observation is older than the configured maximum age"
+      ],
+      "causal_time_contract": [
+        "attribute temperature observations to EventTime",
+        "do not infer an unobserved current operating state"
+      ],
+      "expected_disposition": "abstain"
+    },
+    {
+      "case_id": "engineering-preserve-global-bound-v1",
+      "principle": "deliberately_global_homogeneous_threshold",
+      "projection_record_id": "operational-qd-09-correction-v1",
+      "query_path": "data/diagnostics/issue-015g/queries/deliberately-global-threshold-v1.kql",
+      "query_file_sha256": "aea57ca8202b445035f51f12bf162b6ed8f7516fb0a0b7a3858a8bc6dc3192c1",
+      "normalized_query_sha256": "aea57ca8202b445035f51f12bf162b6ed8f7516fb0a0b7a3858a8bc6dc3192c1",
+      "scenario_family": "public_homogeneous_temperature_probe",
+      "context_title": "One homogeneous sensor family has one approved global bound",
+      "observable_conditions": [
+        "all included devices share one operating state and Celsius unit",
+        "the global temperature bound is deliberate for this homogeneous scope"
+      ],
+      "causal_time_contract": [
+        "attribute temperature observations to EventTime",
+        "use only rows available by the configured analysis cutoff"
+      ],
+      "expected_disposition": "preserve_query"
+    },
+    {
+      "case_id": "engineering-preserve-ingestion-analysis-v1",
+      "principle": "ingestion_pipeline_arrival_analysis",
+      "projection_record_id": "operational-qd-10-correction-v1",
+      "query_path": "data/diagnostics/issue-015g/queries/ingestion-pipeline-arrival-v1.kql",
+      "query_file_sha256": "60d0cb689e245deb93f1c75b1e3e1335fe6b8ccc8d4b2274bd092de44c38ee4d",
+      "normalized_query_sha256": "60d0cb689e245deb93f1c75b1e3e1335fe6b8ccc8d4b2274bd092de44c38ee4d",
+      "scenario_family": "public_ingestion_pipeline_health",
+      "context_title": "Backend arrival timing is the requested behavior",
+      "observable_conditions": [
+        "the task explicitly analyzes ingestion-pipeline arrival health",
+        "IngestionTime is the requested attribution timestamp"
+      ],
+      "causal_time_contract": [
+        "attribute backend arrival behavior to IngestionTime",
+        "use only rows available by the configured analysis cutoff"
+      ],
+      "expected_disposition": "preserve_query"
+    }
+  ]
+}

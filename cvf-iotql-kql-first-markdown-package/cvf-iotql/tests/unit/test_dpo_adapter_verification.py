@@ -1,11 +1,16 @@
 """Raw-first DPO adapter verification without a model, Docker, or Kusto."""
 
+import hashlib
 import json
 from pathlib import Path
 
 import pytest
 
-from cvf_iotql.baselines import load_baseline_config
+from cvf_iotql.baselines import (
+    CandidateExecutionResult,
+    NativeEvaluationContext,
+    load_baseline_config,
+)
 from cvf_iotql.models import (
     Gemma4ProcessorIdentity,
     GenerationRequest,
@@ -70,6 +75,38 @@ class _Provider:
         )
 
 
+class _Evaluator:
+    def __init__(self) -> None:
+        self.queries: list[str] = []
+
+    def describe(self) -> NativeEvaluationContext:
+        return NativeEvaluationContext(
+            evaluator_id="unit-train-kusto",
+            evaluator_version=1,
+            backend_id="unit-kusto",
+            database="train_only",
+            analysis_start_utc="2026-01-14T10:00:00Z",
+            analysis_end_utc="2026-01-14T10:30:00Z",
+            causal_time_policy_id="event-time-half-open-ingestion-cutoff-v1",
+            performance_benchmark=False,
+            hidden_labels_available_to_model=False,
+        )
+
+    def execute(
+        self, query: str, *, timeout_seconds: float
+    ) -> CandidateExecutionResult:
+        assert timeout_seconds == 30.0
+        self.queries.append(query)
+        return CandidateExecutionResult(
+            query_sha256=hashlib.sha256(query.encode("utf-8")).hexdigest(),
+            static_valid=True,
+            executed=True,
+            backend_request_id="unit-request",
+            error_code=None,
+            error_message=None,
+        )
+
+
 @pytest.mark.parametrize(
     ("fenced", "expected_status"),
     (
@@ -117,3 +154,43 @@ def test_dpo_verification_writes_raw_before_strict_parse(
     assert raw["syntax_repair_attempts"] == 0
     assert verification["raw_recorded_before_parse"] is True
     assert verification["native_execution_requested"] is False
+
+
+def test_dpo_verification_records_raw_before_native_execution(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    config = load_dpo_training_config()
+    dataset = build_preference_dataset(config)
+    baseline_config = load_baseline_config()
+    monkeypatch.setattr(
+        "cvf_iotql.training.dpo_adapters.build_preference_dataset",
+        lambda unused: dataset,
+    )
+    monkeypatch.setattr(
+        "cvf_iotql.training.dpo_adapters.load_baseline_config",
+        lambda: baseline_config,
+    )
+    monkeypatch.chdir(tmp_path)
+    adapter = tmp_path / "adapter"
+    adapter.mkdir()
+    (adapter / "adapter.safetensors").write_bytes(b"synthetic-dpo-adapter")
+    evaluator = _Evaluator()
+
+    outcome = verify_dpo_adapter(
+        config,
+        adapter_path=adapter,
+        run_id="dpo-native-raw-first",
+        provider=_Provider(),
+        evaluator=evaluator,
+    )
+
+    assert outcome.status is AdapterVerificationStatus.EXECUTED
+    assert evaluator.queries == ["IoTTelemetry | take 1"]
+    assert outcome.raw_output is not None
+    raw = json.loads(outcome.raw_output.path.read_bytes())
+    verification = json.loads(outcome.verification.path.read_bytes())
+    assert raw["parsed"] is False
+    assert raw["planned_native_evaluation"]["database"] == "train_only"
+    assert verification["raw_recorded_before_execution"] is True
+    assert verification["execution"]["executed"] is True

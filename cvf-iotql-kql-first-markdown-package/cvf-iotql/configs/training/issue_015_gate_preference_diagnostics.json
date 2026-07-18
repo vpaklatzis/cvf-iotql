@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "artifact_kind": "preference_gradient_diagnostic_config",
+  "contextual_config_path": "configs/training/gemma4_12b_contextual_dpo_remediation_seed_14001.toml",
+  "expected_contextual_config_sha256": "18e1d4a29ab54f1f14a7e380cba4e6600180f79b7e70bd95f4f8f1032fbee2d9",
+  "output_root": "experiments/outputs/training/gate-closure/preference",
+  "seed": 14001,
+  "reload_absolute_tolerance": 0.001,
+  "profiles": [
+    {
+      "diagnostic_id": "qd02-one-step-margin-v1",
+      "purpose": "Measure the exact QD-02 non-applicable pair before one optimizer step, after that step, and after checkpoint reload.",
+      "selected_record_ids": [
+        "compiled-preservation-5937c3ed009a45dbeae7"
+      ],
+      "max_steps": 1,
+      "require_each_margin_increase": true
+    },
+    {
+      "diagnostic_id": "qd02-one-pair-overfit-v1",
+      "purpose": "Disposable engineering-only overfit diagnostic on the exact QD-02 non-applicable preservation pair.",
+      "selected_record_ids": [
+        "compiled-preservation-5937c3ed009a45dbeae7"
+      ],
+      "max_steps": 4,
+      "require_each_margin_increase": true
+    },
+    {
+      "diagnostic_id": "all-nine-overfit-v1",
+      "purpose": "Disposable engineering-only overfit diagnostic across all nine train-scoped contextual framework rows.",
+      "selected_record_ids": [
+        "compiled-preference-43a3f8523d679864f165",
+        "compiled-preference-abbf9d90efd13e0da268",
+        "compiled-preference-bd391ac43c24feb07255",
+        "compiled-preservation-5937c3ed009a45dbeae7",
+        "compiled-preservation-7ed2dfdf58bbf64016aa",
+        "compiled-preservation-e45b8f491b44f372ca63",
+        "compiled-transfer-57b1ce9db56bc6aa8c7f",
+        "compiled-transfer-702b61e46bdcde800523",
+        "compiled-transfer-80706e99e1bd9d9b5c62"
+      ],
+      "max_steps": 4,
+      "require_each_margin_increase": true
+    },
+    {
+      "diagnostic_id": "contextual-without-transfer-one-step-v1",
+      "purpose": "Produce a disposable contextual correction-plus-near-twin checkpoint without malicious-preservation transfer rows.",
+      "selected_record_ids": [
+        "compiled-preference-43a3f8523d679864f165",
+        "compiled-preference-abbf9d90efd13e0da268",
+        "compiled-preference-bd391ac43c24feb07255",
+        "compiled-preservation-5937c3ed009a45dbeae7",
+        "compiled-preservation-7ed2dfdf58bbf64016aa",
+        "compiled-preservation-e45b8f491b44f372ca63"
+      ],
+      "max_steps": 1,
+      "require_each_margin_increase": true
+    }
+  ]
+}

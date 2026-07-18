@@ -1974,6 +1974,88 @@ the historical byte audit, train-only read guard, protected-value lint, or
 native integration suite fails; or if a future protocol proposes reusing this
 candidate, adapter, or observed preservation failure as a selection signal.
 
+## D-039 — Freeze the Issue 015 pre-experiment gate protocol
+
+**Status:** Accepted
+**Date:** 2026-07-18
+**Owners:** analyst-vpaklatzis-01, Codex
+
+**Context:** D-038 closes the research-integrity remediation as engineering
+work while leaving the operational-projection human gate, preference-gradient
+sanity, an ordinary-DPO native smoke, cross-checkpoint preservation mechanics,
+and scientific preregistration open. The completed remediation run and its
+one incorrect hourly-preservation candidate must remain immutable and must not
+become a checkpoint or protocol selection signal.
+
+The exact QD-02 preservation pair also exposes an important evidence
+distinction. Its immutable rejected training completion changes the requested
+one-hour query to one minute, while the independently generated remediation
+candidate changes it to five minutes. The former is the training target and
+the latter is the observed model failure; they cannot be made identical
+post hoc.
+
+**Decision:** Adopt plan `015G` and prepare the complete operational-projection
+review packet without modifying the projection. The packet file SHA-256 is
+`9654de1fe8a879f4a4a85d2e422164312f0727f46cc33538e2b983faa8f83155`;
+its status remains `pending_human_review`, so scientific training is not
+authorized. Retain the QD-02 five-minute rejected-answer assertion as a visible
+failed assertion and separately prove that the actual one-minute rejection is
+correctly oriented and completion-masked.
+
+Run all gradient, overfit, ordinary-DPO, and six-principle preservation work
+only as engineering diagnostics from clean committed sources. Every checkpoint
+and candidate produced under this decision is scientific-comparison-ineligible,
+checkpoint-selection-ineligible, and warm-start-ineligible. Use the frozen
+one-candidate, zero-retry, zero-repair, 768-token generation budget, preserve
+raw output before parsing or execution, and assign no behavioral credit to an
+invalid, non-executable, or semantically altered preservation candidate.
+
+Adopt preregistration candidate
+`cvf-iotql-pilot-scientific-protocol-candidate-v1`, file SHA-256
+`a05b0fe6ce0ff67ed389882859523cc154969efb589995ee5d8ed7c6c81a2278`.
+It binds model/tokenizer revisions, attested split hashes, three configured
+seed pairs, method configurations, generation budget, validity-first metrics,
+validation-only checkpoint selection, disabled early stopping, and a two-person
+final-test opening procedure. It explicitly leaves
+`scientific_run_authorized=false` until an immutable human approval references
+the exact review-packet hash.
+
+Do not open the final-test artifact while implementing or validating this gate.
+Use its already committed D-038 custody hash. Validation and final-test files
+must not be mounted into engineering training or diagnostics.
+
+**Rationale:** This separates three independent questions: whether training
+mechanics move the intended preference margin, whether disposable engineering
+checkpoints preserve public non-applicable tasks, and whether a future
+scientific comparison is authorized. Preserving the actual QD-02 discrepancy
+avoids changing a target after model-output inspection.
+
+**Alternatives considered:**
+
+- Rewrite the rejected QD-02 answer to five minutes — rejected because it
+  would overwrite immutable reviewed training evidence to match an observed
+  candidate.
+- Treat the remediation adapters as corrected scientific warm starts —
+  rejected because D-038 classifies them as engineering-only and the failed
+  candidate has already been inspected.
+- Open the final-test artifact to recompute its digest — rejected because D-038
+  already records the custody digest and this gate prohibits first access.
+- Authorize science when the packet is generated — rejected because automation
+  cannot substitute for the required versioned human review.
+
+**Consequences:** Engineering diagnostics may proceed and retain honest
+failures, but no result can be used in a paper comparison, scientific warm
+start, or final method selection. The remaining scientific authorization gate
+is a human decision bound to the exact packet and protocol hashes. Any later
+protocol version must record whether validation or final-test data had been
+inspected.
+
+**Validation or revisit trigger:** Revisit if an immutable human approval is
+recorded, any bound input hash changes, a protected split is opened by an
+engineering command, a preference margin moves in the wrong direction, fixed
+reference storage changes, or a future run proposes a different budget,
+selection rule, or warm-start source.
+
 ## ADR template
 
 ```markdown

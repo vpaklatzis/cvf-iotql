@@ -1,0 +1,8 @@
+IoTTelemetry
+| where Metric == "alarm_event"
+| make-series EventCount = count() default = 0
+    on EventTime from analysis_start to analysis_end step 1m by DeviceId
+| mv-expand EventTime to typeof(datetime), EventCount to typeof(long)
+| where EventCount > 0
+| project DeviceId, EventTime, EventCount
+| order by DeviceId asc, EventTime asc

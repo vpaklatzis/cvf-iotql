@@ -117,11 +117,14 @@ def test_contextual_smoke_step_override_is_bounded_and_hash_bound() -> None:
         )
 
 
-def test_remediated_contextual_profile_binds_current_code_and_train_rows() -> None:
+def test_remediated_contextual_profile_preserves_launch_code_and_train_rows() -> None:
     config = load_contextual_dpo_training_config(REMEDIATION_CONFIG)
 
     assert config.schema_version == 2
-    assert config.expected_code_sha256 == hash_python_source_tree()
+    assert config.expected_code_sha256 == (
+        "158da47e2fe89fc7eb84c4c902886f9bbf8cefe83a60e3463b7ae4ca878297bb"
+    )
+    assert config.expected_code_sha256 != hash_python_source_tree()
     assert config.expected_contextual_dataset_sha256 == (
         "d0c34ca36f631b750d7f49167c49a078e05cdeb3cbbde26adcefceeb6b407462"
     )

@@ -509,6 +509,27 @@ def load_gemma4_components(
     )
 
 
+def load_gemma4_processor(config: Gemma4ModelConfig) -> Any:
+    """Load only the exact pinned processor for offline prompt/token audits."""
+    try:
+        transformers = import_module("transformers")
+    except ImportError as error:
+        raise Gemma4DependencyError(
+            "Gemma 4 processor audits require the optional 'training' dependency group"
+        ) from error
+    try:
+        return transformers.AutoProcessor.from_pretrained(
+            config.processor_id,
+            revision=config.processor_revision,
+            trust_remote_code=config.trust_remote_code,
+            local_files_only=config.local_files_only,
+        )
+    except Exception as error:
+        raise Gemma4DependencyError(
+            f"cannot load pinned Gemma 4 processor: {type(error).__name__}: {error}"
+        ) from error
+
+
 def official_chat_template(processor: Any) -> str:
     """Return the exact official processor template or fail closed."""
     template = getattr(processor, "chat_template", None)
