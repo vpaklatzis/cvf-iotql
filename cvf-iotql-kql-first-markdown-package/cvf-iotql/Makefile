@@ -49,14 +49,16 @@ ISSUE_015_GATE_PREFERENCE_CONFIG ?= configs/training/issue_015_gate_preference_d
 ISSUE_015_GATE_PREFERENCE_DIAGNOSTIC_ID ?= qd02-one-step-margin-v1
 ISSUE_015_GATE_PREFERENCE_RUN_ID ?= issue-015g-qd02-one-step-margin-seed-14001-v1
 ISSUE_015_PREREGISTRATION ?= experiments/preregistration/pilot-scientific-protocol-candidate-v1.json
-ISSUE_015_PRESERVATION_CONFIG ?=
+ISSUE_015_ORDINARY_DPO_ADAPTER ?= experiments/outputs/training/remediation/ordinary/issue-015g-12b-ordinary-dpo-one-step-seed-14001-v1/adapter
+ISSUE_015_ORDINARY_DPO_VERIFY_RUN_ID ?= issue-015g-ordinary-dpo-native-verify-seed-14001-v1
+ISSUE_015_PRESERVATION_CONFIG ?= configs/evaluation/issue_015_gate_preservation_diagnostic.json
 ISSUE_015_PRESERVATION_METHOD ?=
 ISSUE_015_PRESERVATION_RUN_ID ?=
-ISSUE_015_PRESERVATION_NATIVE_ARGS ?=
+ISSUE_015_PRESERVATION_NATIVE_ARGS ?= --kusto-config $(KUSTO_CONFIG) --initialize-pilot-fixture
 
 .PHONY: format format-check lint typecheck test test-integration validate-data validate-feedback compile-feedback validate-baselines validate-sft-configs validate-dpo-configs validate-contextual-dpo-configs validate-sft-gate validate-frozen-sft generate-pilot kusto-health kusto-up kusto-down kusto-initialize smoke-kusto preflight-gemma4-e4b preflight-gemma4-12b smoke-sft-gemma4-e4b smoke-sft-gemma4-12b smoke-dpo-gemma4-12b smoke-contextual-dpo-gemma4-12b verify-gemma4-adapter verify-gemma4-12b-adapter verify-dpo-adapter verify-contextual-dpo-adapter verify-sft-gate
 .PHONY: materialize-issue-015-remediation audit-issue-015-remediation validate-remediation-sft validate-remediation-contextual smoke-remediation-sft smoke-remediation-contextual-dpo verify-remediation-contextual-dpo
-.PHONY: build-issue-015-gate-packet check-issue-015-gate-packet validate-issue-015-preregistration run-issue-015-preference-diagnostic run-issue-015-preservation-diagnostic
+.PHONY: build-issue-015-gate-packet check-issue-015-gate-packet validate-issue-015-preregistration run-issue-015-preference-diagnostic smoke-issue-015-ordinary-dpo run-issue-015-preservation-diagnostic
 
 build-issue-015-gate-packet:
 	$(PYTHON) scripts/build_issue_015_gate_packet.py --write
@@ -69,6 +71,9 @@ validate-issue-015-preregistration:
 
 run-issue-015-preference-diagnostic:
 	$(PYTHON) scripts/run_issue_015_preference_diagnostic.py --config $(ISSUE_015_GATE_PREFERENCE_CONFIG) --diagnostic-id $(ISSUE_015_GATE_PREFERENCE_DIAGNOSTIC_ID) --run-id $(ISSUE_015_GATE_PREFERENCE_RUN_ID)
+
+smoke-issue-015-ordinary-dpo:
+	$(PYTHON) scripts/run_issue_015_ordinary_dpo_smoke.py --config $(REMEDIATION_DPO_CONFIG) --adapter $(ISSUE_015_ORDINARY_DPO_ADAPTER) --run-id $(ISSUE_015_ORDINARY_DPO_VERIFY_RUN_ID) --kusto-config $(KUSTO_CONFIG)
 
 run-issue-015-preservation-diagnostic:
 	test -n "$(ISSUE_015_PRESERVATION_CONFIG)" || { echo "ISSUE_015_PRESERVATION_CONFIG=<binding file> is required" >&2; exit 2; }

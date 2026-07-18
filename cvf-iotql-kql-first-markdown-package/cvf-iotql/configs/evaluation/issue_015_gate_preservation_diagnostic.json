@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "config_id": "issue-015g-train-family-preservation-diagnostic-v1",
+  "config_version": 1,
+  "case_catalog_path": "data/diagnostics/issue-015g/preservation-cases-v1.json",
+  "expected_case_catalog_sha256": "6d973c7be9b0bc676c8252e39121be2fb7f51509008bff098ab9eaf8758d2568",
+  "model_config_path": "configs/models/gemma4_12b_primary.toml",
+  "expected_model_config_sha256": "260b61d5975da06f6bc261795331a448473fcd2954e943c60bf28e1c6e3e74ad",
+  "baseline_config_path": "configs/baselines/pilot.toml",
+  "output_root": "experiments/outputs/diagnostics/issue-015g-preservation",
+  "methods": [
+    {
+      "method_id": "common_sft",
+      "adapter_path": "experiments/outputs/training/remediation/sft/issue-015r-12b-operational-sft-smoke-seed-13001/adapter",
+      "adapter_sha256": "6f719a380e37078d8e89289cd0a7cb8e4650df59cbcafc8e1a170a0ccb810673",
+      "source_record_path": "experiments/outputs/training/remediation/sft/issue-015r-12b-operational-sft-smoke-seed-13001/manifest.json",
+      "source_record_sha256": "bfe1e3f480adb1eabb09b7af0a606baefd7b256fd6feeb33c6ee6a2415f7f42a",
+      "engineering_only": true,
+      "scientific_comparison_eligible": false,
+      "warm_start_eligible": false
+    },
+    {
+      "method_id": "ordinary_dpo",
+      "adapter_path": "experiments/outputs/training/remediation/ordinary/issue-015g-12b-ordinary-dpo-one-step-seed-14001-v1/adapter",
+      "adapter_sha256": "e78706807cd296070aa4184280cc37d441d1a9897660bf1a195ec73e4bfa6f73",
+      "source_record_path": "experiments/outputs/training/remediation/ordinary/issue-015g-12b-ordinary-dpo-one-step-seed-14001-v1/manifest.json",
+      "source_record_sha256": "782037368f9c4e154e648c486c976ab72146ae161b0e525bc65686d8e369161d",
+      "engineering_only": true,
+      "scientific_comparison_eligible": false,
+      "warm_start_eligible": false
+    },
+    {
+      "method_id": "contextual_dpo",
+      "adapter_path": "experiments/outputs/training/gate-closure/preference/issue-015g-contextual-dpo-one-step-seed-14001-v2/adapter",
+      "adapter_sha256": "125569912f14505d6f20b5d5852140b1900790603148b180e31d59f4d1a4983b",
+      "source_record_path": "experiments/outputs/training/gate-closure/preference/issue-015g-contextual-dpo-one-step-seed-14001-v2/diagnostic.json",
+      "source_record_sha256": "ca44e4098e5f3fdbba39f011b0c1dfa9e4b3946abf236ce3082afae152dadb99",
+      "engineering_only": true,
+      "scientific_comparison_eligible": false,
+      "warm_start_eligible": false
+    },
+    {
+      "method_id": "contextual_dpo_plus_preservation",
+      "adapter_path": "experiments/outputs/training/remediation/contextual/seed-14001/issue-015r-12b-contextual-dpo-smoke-seed-14001-v1/adapter",
+      "adapter_sha256": "defa651bdbede88f22c15525a4b672641529deaea0daa903b340131a1996a8b6",
+      "source_record_path": "experiments/outputs/training/remediation/contextual/seed-14001/issue-015r-12b-contextual-dpo-smoke-seed-14001-v1/manifest.json",
+      "source_record_sha256": "efe087abe391763f6f4efe42ff49834e879581379bce4a51ab43443e34e14652",
+      "engineering_only": true,
+      "scientific_comparison_eligible": false,
+      "warm_start_eligible": false
+    }
+  ]
+}

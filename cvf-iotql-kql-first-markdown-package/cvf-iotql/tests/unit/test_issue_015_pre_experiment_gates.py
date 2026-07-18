@@ -17,6 +17,7 @@ from cvf_iotql.training.preservation_diagnostics import (
     _lint_prompt,
     _prompt_payload,
     load_preservation_case_catalog,
+    load_preservation_diagnostic_config,
 )
 
 PREFERENCE_CONFIG = Path("configs/training/issue_015_gate_preference_diagnostics.json")
@@ -24,6 +25,9 @@ CASE_CATALOG = Path("data/diagnostics/issue-015g/preservation-cases-v1.json")
 PROJECTION = Path("data/annotations/pilot-operational-feedback-v1.json")
 PREREGISTRATION = Path(
     "experiments/preregistration/pilot-scientific-protocol-candidate-v1.json"
+)
+PRESERVATION_CONFIG = Path(
+    "configs/evaluation/issue_015_gate_preservation_diagnostic.json"
 )
 
 
@@ -95,6 +99,20 @@ def test_six_preservation_prompts_use_only_public_projection_fields() -> None:
         assert case.projection_record_id not in serialized
         assert "expected_behavior" not in serialized
         assert "mutation_code" not in serialized
+
+
+def test_preservation_diagnostic_binds_four_engineering_only_checkpoints() -> None:
+    config = load_preservation_diagnostic_config(PRESERVATION_CONFIG)
+
+    assert tuple(item.method_id for item in config.methods) == (
+        "common_sft",
+        "ordinary_dpo",
+        "contextual_dpo",
+        "contextual_dpo_plus_preservation",
+    )
+    assert config.output_root == Path(
+        "experiments/outputs/diagnostics/issue-015g-preservation"
+    )
 
 
 def test_preregistration_is_blocked_and_validator_opens_no_protected_split(
