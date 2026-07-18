@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from dataclasses import replace
+from pathlib import Path
 
 import pytest
 
@@ -19,6 +20,7 @@ from cvf_iotql.retrieval import (
     RetrievalQuery,
     RetrievalSerializationError,
     build_feedback_index,
+    build_feedback_index_from_train_artifact,
     build_retrieval_query,
     feedback_index_from_payload,
     feedback_index_json_bytes,
@@ -28,6 +30,7 @@ from cvf_iotql.retrieval import (
     retrieval_trace_payload,
     retrieve_feedback,
 )
+from cvf_iotql.training.split_artifacts import load_split_training_artifact
 
 
 def _dataset() -> CompiledDataset:
@@ -80,6 +83,28 @@ def test_feedback_index_is_deterministic_and_contains_train_sft_only() -> None:
         and record.split in {DatasetSplit.VALIDATION, DatasetSplit.TEST}
     }
     assert held_out_ids.isdisjoint(document.episode_id for document in first.documents)
+
+
+def test_operational_index_uses_only_train_projection_records() -> None:
+    artifact = load_split_training_artifact(
+        Path("data/model_inputs/pilot-operational-v1/train/artifact.json")
+    )
+    policy = load_retrieval_policy()
+
+    first = build_feedback_index_from_train_artifact(artifact, policy)
+    second = build_feedback_index_from_train_artifact(artifact, policy)
+
+    assert first == second
+    assert first.schema_version == 2
+    assert first.dataset_id == artifact.artifact_id
+    assert first.dataset_records_sha256 == artifact.records_sha256
+    assert len(first.documents) == 3
+    assert all(document.split is DatasetSplit.TRAIN for document in first.documents)
+    serialized = json.dumps(feedback_index_payload(first), sort_keys=True)
+    assert "operational_critique" in serialized
+    assert "labeled interval" not in serialized
+    assert "expected_behavior" not in serialized
+    assert feedback_index_from_payload(feedback_index_payload(first)) == first
 
 
 def test_index_document_rejects_intentionally_contaminated_split() -> None:

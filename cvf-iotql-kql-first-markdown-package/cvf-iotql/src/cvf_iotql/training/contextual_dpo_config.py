@@ -38,6 +38,13 @@ class ContextualDPOTrainingConfig:
     ordinary_dpo_config_path: Path
     ordinary_dpo_config: DPOTrainingConfig
     expected_ordinary_dpo_config_sha256: str
+    train_artifact_path: Path | None
+    expected_train_artifact_sha256: str | None
+    expected_train_records_sha256: str | None
+    expected_operational_projection_id: str | None
+    expected_operational_projection_records_sha256: str | None
+    expected_evaluator_contract_id: str | None
+    expected_evaluator_contract_records_sha256: str | None
     contextual_enabled: bool
     allow_ordinary_baseline_mode: bool
     ordinary_baseline_mode_id: str
@@ -58,20 +65,22 @@ class ContextualDPOTrainingConfig:
     config_sha256: str
 
     def __post_init__(self) -> None:
-        if self.schema_version != 1:
-            raise ValueError("contextual DPO schema_version must be 1")
+        if self.schema_version not in {1, 2}:
+            raise ValueError("contextual DPO schema_version must be 1 or 2")
         require_non_empty(self.training_id, field_name="training_id")
-        if (
-            self.training_version != 1
-            or self.method != "contextual_preservation_dpo_qlora"
-        ):
+        if self.method != "contextual_preservation_dpo_qlora":
             raise ValueError("unsupported contextual DPO training identity")
         expected_training_id = (
             "gemma4-12b-contextual-preservation-dpo-"
             f"seed-{self.ordinary_dpo_config.seed}-v1"
+            if self.schema_version == 1
+            else "gemma4-12b-contextual-preservation-remediation-"
+            f"seed-{self.ordinary_dpo_config.seed}-v2"
         )
         if self.training_id != expected_training_id:
             raise ValueError("contextual training ID differs from seed identity")
+        if self.training_version != self.schema_version:
+            raise ValueError("contextual training version differs from schema")
         for field_name in (
             "expected_ordinary_dpo_config_sha256",
             "expected_contextual_dataset_sha256",
@@ -81,6 +90,43 @@ class ContextualDPOTrainingConfig:
             "config_sha256",
         ):
             _require_digest(getattr(self, field_name), field_name=field_name)
+        isolated_values = (
+            self.train_artifact_path,
+            self.expected_train_artifact_sha256,
+            self.expected_train_records_sha256,
+            self.expected_operational_projection_id,
+            self.expected_operational_projection_records_sha256,
+            self.expected_evaluator_contract_id,
+            self.expected_evaluator_contract_records_sha256,
+        )
+        if self.schema_version == 1:
+            if any(item is not None for item in isolated_values):
+                raise ValueError("legacy contextual profile cannot name split data")
+        else:
+            if any(item is None for item in isolated_values):
+                raise ValueError(
+                    "remediated contextual profile requires explicit train custody"
+                )
+            assert self.train_artifact_path is not None
+            _require_relative(
+                self.train_artifact_path, field_name="train_artifact_path"
+            )
+            for field_name in (
+                "expected_train_artifact_sha256",
+                "expected_train_records_sha256",
+                "expected_operational_projection_records_sha256",
+                "expected_evaluator_contract_records_sha256",
+            ):
+                value = getattr(self, field_name)
+                assert isinstance(value, str)
+                _require_digest(value, field_name=field_name)
+            for field_name in (
+                "expected_operational_projection_id",
+                "expected_evaluator_contract_id",
+            ):
+                value = getattr(self, field_name)
+                assert isinstance(value, str)
+                require_non_empty(value, field_name=field_name)
         if (
             self.ordinary_dpo_config.config_sha256
             != self.expected_ordinary_dpo_config_sha256
@@ -88,7 +134,12 @@ class ContextualDPOTrainingConfig:
             raise ValueError("ordinary DPO profile differs from contextual binding")
         if not self.allow_ordinary_baseline_mode:
             raise ValueError("contextual profile must permit exact ordinary reduction")
-        if self.ordinary_baseline_mode_id != "exact-issue-014-ordinary-dpo-v1":
+        expected_baseline_mode = (
+            "exact-issue-014-ordinary-dpo-v1"
+            if self.schema_version == 1
+            else "isolated-operational-ordinary-dpo-v1"
+        )
+        if self.ordinary_baseline_mode_id != expected_baseline_mode:
             raise ValueError("ordinary baseline mode identity is unsupported")
         if self.allowed_split is not DatasetSplit.TRAIN:
             raise ValueError("contextual DPO can consume only the train split")
@@ -121,9 +172,13 @@ class ContextualDPOTrainingConfig:
             field_name="ordinary_dpo_config_path",
         )
         _require_relative(self.output_root, field_name="output_root")
-        expected_output_root = Path(
+        output_prefix = (
             "experiments/outputs/training/contextual/"
-            f"seed-{self.ordinary_dpo_config.seed}"
+            if self.schema_version == 1
+            else "experiments/outputs/training/remediation/contextual/"
+        )
+        expected_output_root = Path(
+            f"{output_prefix}seed-{self.ordinary_dpo_config.seed}"
         )
         if self.output_root != expected_output_root:
             raise ValueError(
@@ -141,7 +196,7 @@ class ContextualDPOTrainingConfig:
         return self.ordinary_dpo_config.max_steps
 
 
-_ROOT_KEYS = {
+_ROOT_KEYS_V1 = {
     "schema_version",
     "training_id",
     "training_version",
@@ -165,6 +220,15 @@ _ROOT_KEYS = {
     "expected_ordinary_dataset_sha256",
     "expected_code_sha256",
     "output_root",
+}
+_ROOT_KEYS_V2 = _ROOT_KEYS_V1 | {
+    "train_artifact_path",
+    "expected_train_artifact_sha256",
+    "expected_train_records_sha256",
+    "expected_operational_projection_id",
+    "expected_operational_projection_records_sha256",
+    "expected_evaluator_contract_id",
+    "expected_evaluator_contract_records_sha256",
 }
 
 
@@ -210,13 +274,15 @@ def parse_contextual_dpo_training_config(
             f"invalid contextual DPO TOML: {error}"
         ) from error
     root = _mapping(decoded, location="root")
-    _keys(root, _ROOT_KEYS, location="root")
-    resolved = {key: root[key] for key in sorted(_ROOT_KEYS)}
+    schema_version = _integer(root, "schema_version", location="root")
+    root_keys = _ROOT_KEYS_V2 if schema_version == 2 else _ROOT_KEYS_V1
+    _keys(root, root_keys, location="root")
+    resolved = {key: root[key] for key in sorted(root_keys)}
     resolved["ordinary_dpo_config_sha256"] = ordinary.config_sha256
     config_hash = hashlib.sha256(_canonical_json_bytes(resolved)).hexdigest()
     try:
         return ContextualDPOTrainingConfig(
-            schema_version=_integer(root, "schema_version", location="root"),
+            schema_version=schema_version,
             training_id=_string(root, "training_id", location="root"),
             training_version=_integer(root, "training_version", location="root"),
             method=_string(root, "method", location="root"),
@@ -226,6 +292,51 @@ def parse_contextual_dpo_training_config(
             ordinary_dpo_config=ordinary,
             expected_ordinary_dpo_config_sha256=_string(
                 root, "expected_ordinary_dpo_config_sha256", location="root"
+            ),
+            train_artifact_path=(
+                None
+                if schema_version == 1
+                else Path(_string(root, "train_artifact_path", location="root"))
+            ),
+            expected_train_artifact_sha256=(
+                None
+                if schema_version == 1
+                else _string(root, "expected_train_artifact_sha256", location="root")
+            ),
+            expected_train_records_sha256=(
+                None
+                if schema_version == 1
+                else _string(root, "expected_train_records_sha256", location="root")
+            ),
+            expected_operational_projection_id=(
+                None
+                if schema_version == 1
+                else _string(
+                    root, "expected_operational_projection_id", location="root"
+                )
+            ),
+            expected_operational_projection_records_sha256=(
+                None
+                if schema_version == 1
+                else _string(
+                    root,
+                    "expected_operational_projection_records_sha256",
+                    location="root",
+                )
+            ),
+            expected_evaluator_contract_id=(
+                None
+                if schema_version == 1
+                else _string(root, "expected_evaluator_contract_id", location="root")
+            ),
+            expected_evaluator_contract_records_sha256=(
+                None
+                if schema_version == 1
+                else _string(
+                    root,
+                    "expected_evaluator_contract_records_sha256",
+                    location="root",
+                )
             ),
             contextual_enabled=_boolean(root, "contextual_enabled", location="root"),
             allow_ordinary_baseline_mode=_boolean(

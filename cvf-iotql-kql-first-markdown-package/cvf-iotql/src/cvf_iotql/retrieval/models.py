@@ -8,6 +8,7 @@ from math import isfinite
 
 from cvf_iotql.compiler import DatasetSplit, PromptFeedback
 from cvf_iotql.domain._validation import require_non_empty, require_non_empty_items
+from cvf_iotql.feedback.operational import OperationalFeedback
 
 
 @dataclass(frozen=True, slots=True)
@@ -31,12 +32,20 @@ class FeedbackIndexDocument:
     context_policy_ids: tuple[str, ...]
     causal_time_contract: tuple[str, ...]
     source_query: str
-    feedback: PromptFeedback
+    feedback: PromptFeedback | OperationalFeedback
     retrieval_text_sha256: str
 
     def __post_init__(self) -> None:
-        if self.schema_version != 1:
-            raise ValueError("feedback index document schema_version must be 1")
+        if self.schema_version not in {1, 2}:
+            raise ValueError("feedback index document schema_version must be 1 or 2")
+        if self.schema_version == 1 and not isinstance(self.feedback, PromptFeedback):
+            raise ValueError(
+                "schema-version-1 document requires legacy prompt feedback"
+            )
+        if self.schema_version == 2 and not isinstance(
+            self.feedback, OperationalFeedback
+        ):
+            raise ValueError("schema-version-2 document requires operational feedback")
         for field_name in (
             "episode_id",
             "source_record_id",
@@ -83,8 +92,8 @@ class FeedbackIndex:
     documents: tuple[FeedbackIndexDocument, ...]
 
     def __post_init__(self) -> None:
-        if self.schema_version != 1:
-            raise ValueError("feedback index schema_version must be 1")
+        if self.schema_version not in {1, 2}:
+            raise ValueError("feedback index schema_version must be 1 or 2")
         for field_name in ("index_id", "policy_id", "scorer_id", "dataset_id"):
             require_non_empty(getattr(self, field_name), field_name=field_name)
         if min(self.index_version, self.policy_version, self.dataset_version) <= 0:
@@ -95,6 +104,11 @@ class FeedbackIndex:
             raise ValueError("feedback index cannot be empty")
         if any(document.split is not self.corpus_split for document in self.documents):
             raise ValueError("feedback index contains a non-corpus split document")
+        if any(
+            document.schema_version != self.schema_version
+            for document in self.documents
+        ):
+            raise ValueError("feedback index and document schema versions must match")
         episode_ids = tuple(document.episode_id for document in self.documents)
         record_ids = tuple(document.source_record_id for document in self.documents)
         if len(set(episode_ids)) != len(episode_ids):

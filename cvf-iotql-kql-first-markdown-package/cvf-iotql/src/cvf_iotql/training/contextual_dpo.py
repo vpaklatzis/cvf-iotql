@@ -45,9 +45,11 @@ from cvf_iotql.training.manifests import (
     DPOManifest,
     FailureRecord,
     ModelInspection,
+    RepositoryIdentity,
     RunStatus,
     WrittenRecord,
     collect_repository_identity,
+    explicit_train_data_custody,
     hash_directory,
     hash_python_source_tree,
     safe_run_directory,
@@ -89,6 +91,7 @@ def run_contextual_dpo_smoke(
             max_steps=max_steps,
             stack=stack,
         )
+    repository = collect_repository_identity(require_clean=True)
     effective_steps = config.max_steps if max_steps is None else max_steps
     run_config_hash = resolved_contextual_dpo_run_sha256(
         config,
@@ -336,6 +339,7 @@ def run_contextual_dpo_smoke(
         adapter_path=adapter_path,
         adapter_hash=adapter_hash,
         failure=failure,
+        repository=repository,
     )
     written = write_manifest(run_directory / "manifest.json", manifest)
     return manifest, written
@@ -368,12 +372,13 @@ def _contextual_manifest(
     adapter_path: PurePosixPath | None,
     adapter_hash: str | None,
     failure: FailureRecord | None,
+    repository: RepositoryIdentity,
 ) -> ContextualDPOManifest:
     ordinary = config.ordinary_dpo_config
     pairs = () if dataset is None else dataset.pairs
     checkpoint = ordinary.frozen_sft_checkpoint
     return ContextualDPOManifest(
-        schema_version=1,
+        schema_version=config.schema_version,
         artifact_kind="contextual_dpo_training",
         run_id=run_id,
         created_at_utc=created,
@@ -408,7 +413,20 @@ def _contextual_manifest(
         code_sha256=code_hash,
         profile_config_sha256=config.config_sha256,
         resolved_training_config_sha256=run_config_hash,
-        repository=collect_repository_identity(),
+        repository=repository,
+        data_custody=explicit_train_data_custody(
+            train_artifact_path=config.train_artifact_path,
+            train_artifact_sha256=config.expected_train_artifact_sha256,
+            train_records_sha256=ordinary.expected_records_sha256,
+            operational_projection_id=config.expected_operational_projection_id,
+            operational_projection_records_sha256=(
+                config.expected_operational_projection_records_sha256
+            ),
+            evaluator_contract_id=config.expected_evaluator_contract_id,
+            evaluator_contract_records_sha256=(
+                config.expected_evaluator_contract_records_sha256
+            ),
+        ),
         environment=environment,
         inspection=inspection,
         memory=memory,

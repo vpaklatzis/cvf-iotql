@@ -481,6 +481,19 @@ multi-seed effectiveness, Correction Gain, Spillover Harm, preservation-rate,
 generalization, production, or performance result is claimed; generated
 model artifacts remain ignored.
 
+Research-integrity amendment (D-035, active 015R gate): the completed Issue
+015 run and every completed Issue 013–015 adapter are now classified as
+historical engineering evidence only. They are ineligible for scientific
+comparison and ineligible as warm-start checkpoints because the pre-remediation
+builders exposed benchmark-specific evaluator wording and loaded the full
+catalog/evidence before train-row selection. The audit found no exact hidden
+label ID, anomaly boundary, native result row, or final-test row in framework
+input. A corrected experiment must use the separately hashed operational
+projection and evaluator contract, the immutable train-only artifact, a clean
+source commit/tree, and a new run ID. Full multi-seed training and final-test
+evaluation remain blocked until 015R is complete and its operational projection
+receives any review required for scientific use.
+
 ### 016 — Candidate execution and reranking
 
 **Priority:** P2  

@@ -10,6 +10,7 @@ from cvf_iotql.retrieval.config import (
 from cvf_iotql.retrieval.index import (
     FeedbackIndexError,
     build_feedback_index,
+    build_feedback_index_from_train_artifact,
     build_retrieval_query,
     feedback_index_payload,
     retrieval_trace_payload,
@@ -42,6 +43,7 @@ __all__ = [
     "RetrievalSerializationError",
     "RetrievalTrace",
     "build_feedback_index",
+    "build_feedback_index_from_train_artifact",
     "build_retrieval_query",
     "feedback_index_from_payload",
     "feedback_index_json_bytes",

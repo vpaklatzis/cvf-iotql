@@ -61,6 +61,12 @@ class SFTTrainingConfig:
     model: Gemma4ModelConfig
     compiler_config_path: Path
     expected_compiler_config_sha256: str
+    train_artifact_path: Path | None
+    expected_train_artifact_sha256: str | None
+    expected_operational_projection_id: str | None
+    expected_operational_projection_records_sha256: str | None
+    expected_evaluator_contract_id: str | None
+    expected_evaluator_contract_records_sha256: str | None
     expected_dataset_id: str
     expected_dataset_version: int
     expected_records_sha256: str
@@ -88,8 +94,8 @@ class SFTTrainingConfig:
     config_sha256: str
 
     def __post_init__(self) -> None:
-        if self.schema_version != 1:
-            raise ValueError("SFT training schema_version must be 1")
+        if self.schema_version not in {1, 2}:
+            raise ValueError("SFT training schema_version must be 1 or 2")
         require_non_empty(self.training_id, field_name="training_id")
         if self.training_version <= 0:
             raise ValueError("training_version must be positive")
@@ -102,6 +108,55 @@ class SFTTrainingConfig:
             "config_sha256",
         ):
             _require_digest(getattr(self, field_name), field_name=field_name)
+        if self.schema_version == 1:
+            if any(
+                value is not None
+                for value in (
+                    self.train_artifact_path,
+                    self.expected_train_artifact_sha256,
+                    self.expected_operational_projection_id,
+                    self.expected_operational_projection_records_sha256,
+                    self.expected_evaluator_contract_id,
+                    self.expected_evaluator_contract_records_sha256,
+                )
+            ):
+                raise ValueError("legacy SFT cannot name an isolated train artifact")
+        else:
+            custody = (
+                self.train_artifact_path,
+                self.expected_train_artifact_sha256,
+                self.expected_operational_projection_id,
+                self.expected_operational_projection_records_sha256,
+                self.expected_evaluator_contract_id,
+                self.expected_evaluator_contract_records_sha256,
+            )
+            if self.training_version != 2 or any(value is None for value in custody):
+                raise ValueError(
+                    "remediated SFT requires version 2 and complete train custody"
+                )
+            assert self.expected_train_artifact_sha256 is not None
+            _require_digest(
+                self.expected_train_artifact_sha256,
+                field_name="expected_train_artifact_sha256",
+            )
+            for field_name in (
+                "expected_operational_projection_records_sha256",
+                "expected_evaluator_contract_records_sha256",
+            ):
+                value = getattr(self, field_name)
+                assert isinstance(value, str)
+                _require_digest(value, field_name=field_name)
+            for field_name in (
+                "expected_operational_projection_id",
+                "expected_evaluator_contract_id",
+            ):
+                value = getattr(self, field_name)
+                assert isinstance(value, str)
+                require_non_empty(value, field_name=field_name)
+            assert self.train_artifact_path is not None
+            _require_relative(
+                self.train_artifact_path, field_name="train_artifact_path"
+            )
         require_non_empty(self.expected_dataset_id, field_name="expected_dataset_id")
         if self.expected_dataset_version <= 0 or self.expected_record_count <= 0:
             raise ValueError(
@@ -143,7 +198,7 @@ class SFTTrainingConfig:
             raise ValueError("Issue 013 smoke profiles require deterministic seeds")
 
 
-_ROOT_KEYS = {
+_ROOT_KEYS_V1 = {
     "schema_version",
     "training_id",
     "training_version",
@@ -175,6 +230,14 @@ _ROOT_KEYS = {
     "push_to_hub",
     "deterministic_algorithms",
     "lora",
+}
+_ROOT_KEYS_V2 = _ROOT_KEYS_V1 | {
+    "train_artifact_path",
+    "expected_train_artifact_sha256",
+    "expected_operational_projection_id",
+    "expected_operational_projection_records_sha256",
+    "expected_evaluator_contract_id",
+    "expected_evaluator_contract_records_sha256",
 }
 _LORA_KEYS = {
     "rank",
@@ -224,18 +287,20 @@ def parse_sft_training_config(
     except (UnicodeDecodeError, tomllib.TOMLDecodeError) as error:
         raise SFTConfigurationError(f"invalid SFT TOML: {error}") from error
     root = _mapping(decoded, location="root")
-    _keys(root, _ROOT_KEYS, location="root")
+    schema_version = _integer(root, "schema_version", location="root")
+    root_keys = _ROOT_KEYS_V2 if schema_version == 2 else _ROOT_KEYS_V1
+    _keys(root, root_keys, location="root")
     lora = _mapping(root["lora"], location="lora")
     _keys(lora, _LORA_KEYS, location="lora")
     resolved: dict[str, object] = {
-        key: root[key] for key in sorted(_ROOT_KEYS - {"lora"})
+        key: root[key] for key in sorted(root_keys - {"lora"})
     }
     resolved["model_config_sha256"] = model.config_sha256
     resolved["lora"] = {key: lora[key] for key in sorted(_LORA_KEYS)}
     config_hash = hashlib.sha256(_canonical_json_bytes(resolved)).hexdigest()
     try:
         return SFTTrainingConfig(
-            schema_version=_integer(root, "schema_version", location="root"),
+            schema_version=schema_version,
             training_id=_string(root, "training_id", location="root"),
             training_version=_integer(root, "training_version", location="root"),
             method=_string(root, "method", location="root"),
@@ -246,6 +311,50 @@ def parse_sft_training_config(
             ),
             expected_compiler_config_sha256=_string(
                 root, "expected_compiler_config_sha256", location="root"
+            ),
+            train_artifact_path=(
+                None
+                if schema_version == 1
+                else Path(_string(root, "train_artifact_path", location="root"))
+            ),
+            expected_train_artifact_sha256=(
+                None
+                if schema_version == 1
+                else _string(
+                    root,
+                    "expected_train_artifact_sha256",
+                    location="root",
+                )
+            ),
+            expected_operational_projection_id=(
+                None
+                if schema_version == 1
+                else _string(
+                    root, "expected_operational_projection_id", location="root"
+                )
+            ),
+            expected_operational_projection_records_sha256=(
+                None
+                if schema_version == 1
+                else _string(
+                    root,
+                    "expected_operational_projection_records_sha256",
+                    location="root",
+                )
+            ),
+            expected_evaluator_contract_id=(
+                None
+                if schema_version == 1
+                else _string(root, "expected_evaluator_contract_id", location="root")
+            ),
+            expected_evaluator_contract_records_sha256=(
+                None
+                if schema_version == 1
+                else _string(
+                    root,
+                    "expected_evaluator_contract_records_sha256",
+                    location="root",
+                )
             ),
             expected_dataset_id=_string(root, "expected_dataset_id", location="root"),
             expected_dataset_version=_integer(
@@ -383,3 +492,8 @@ def _require_digest(value: str, *, field_name: str) -> None:
         character not in "0123456789abcdef" for character in value
     ):
         raise ValueError(f"{field_name} must be a lowercase SHA-256 digest")
+
+
+def _require_relative(path: Path, *, field_name: str) -> None:
+    if path.is_absolute() or ".." in path.parts:
+        raise ValueError(f"{field_name} must be repository-relative")

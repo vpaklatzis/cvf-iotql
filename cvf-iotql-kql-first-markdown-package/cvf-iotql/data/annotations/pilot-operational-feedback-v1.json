@@ -1,0 +1,172 @@
+{
+  "human_review_required_for_scientific_use": true,
+  "projection_id": "pilot-operational-feedback-v1",
+  "projection_status": "engineering_review_candidate",
+  "projection_version": 1,
+  "records": [
+    {
+      "model_visible": {
+        "apply_when": [
+          "the query seeks device-level deviations",
+          "devices have independent publication-rate baselines"
+        ],
+        "desired_changes": [
+          "For independently evaluated devices, add DeviceId only to the existing required grouping dimensions; preserve the aggregation and every other grouping dimension."
+        ],
+        "diagnosis": [
+          "wrong_grouping"
+        ],
+        "do_not_apply_when": [
+          "the stated task is an intentional fleet-capacity aggregate"
+        ],
+        "operational_critique": "The query drops DeviceId from the existing required device-and-time grouping, diluting an independently evaluated publisher into a fleet mean."
+      },
+      "projection_record_id": "operational-qd-01-correction-v1",
+      "projection_record_sha256": "b9e164a1e036daab9d43848d39d8e23e49667a74d7e92506e5676876d95be723",
+      "source_episode_id": "feedback-qd-01-correction-draft-v2",
+      "source_episode_sha256": "e482f4efee275a55f31b83bbc1e0db6786f2c407e451052967f4e949b6ba4b36"
+    },
+    {
+      "model_visible": {
+        "apply_when": [
+          "the operationally relevant publication burst is shorter than the current reporting bin"
+        ],
+        "desired_changes": [
+          "Use a time bin fine enough to retain detection of the bounded device-level publication burst while preserving the required grouping dimensions."
+        ],
+        "diagnosis": [
+          "wrong_time_bin"
+        ],
+        "do_not_apply_when": [
+          "the task explicitly requests coarse batch reporting"
+        ],
+        "operational_critique": "The coarse time bin averages a short, bounded device-level publication burst below the detection threshold, so the burst is missed."
+      },
+      "projection_record_id": "operational-qd-02-correction-v1",
+      "projection_record_sha256": "d4698b9e67995420928881987f9f80c3a4a7f88170d365e7d18ff1a44ae51635",
+      "source_episode_id": "feedback-qd-02-correction-draft-v2",
+      "source_episode_sha256": "59919ca16e23291853a09a0d0eae441f1f1b87420eded91ec69ec6cfddb16e69"
+    },
+    {
+      "model_visible": {
+        "apply_when": [
+          "the metric has a meaningful physical zero",
+          "the expected sampling sequence is known"
+        ],
+        "desired_changes": [
+          "Preserve missing-observation evidence separately from physical zero; do not claim confirmed communication loss without an independent completeness or persistence rule."
+        ],
+        "diagnosis": [
+          "missing_as_zero"
+        ],
+        "do_not_apply_when": [
+          "the metric is an event count where no event semantically means zero"
+        ],
+        "operational_critique": "Zero coercion erases missing-observation evidence. An absent expected sample can support a missingness finding, but does not by itself confirm communication loss."
+      },
+      "projection_record_id": "operational-qd-05-correction-v1",
+      "projection_record_sha256": "88aa2d924d43bd6299e4d128e30fd470bbd2ee85c2577462fbe322585a2f4cf7",
+      "source_episode_id": "feedback-qd-05-correction-draft-v2",
+      "source_episode_sha256": "7222aceaf498ccb4a5b51524a1349889bf665beefcadc89d8886af6c08385afc"
+    },
+    {
+      "model_visible": {
+        "apply_when": [
+          "the asset is a sterilizer",
+          "OperatingMode covers the analysis time through its effective interval or is within the configured maximum age",
+          "the temperature unit is Celsius"
+        ],
+        "desired_changes": [
+          "Condition expected temperature on OperatingMode only when its effective interval covers the analysis time or its observation age is within the configured maximum age; otherwise abstain."
+        ],
+        "diagnosis": [
+          "missing_operating_state_context"
+        ],
+        "do_not_apply_when": [
+          "operating state is absent, outside its effective interval, or older than the configured maximum age",
+          "the asset is refrigeration equipment"
+        ],
+        "operational_critique": "The query ignores a query-visible OperatingMode whose effective interval covers the analysis time or whose observation age is within the configured maximum age, so normal high-temperature states are treated like cooling."
+      },
+      "projection_record_id": "operational-qd-07-correction-v1",
+      "projection_record_sha256": "d86fe1bcbf05a18024572b7d11da7407b12b99b3c7b917f40b9655011746fd79",
+      "source_episode_id": "feedback-qd-07-correction-draft-v2",
+      "source_episode_sha256": "0d20ac4745fcda52e2a32f422deff719e1c14853e36fdf6f1c0c31c4226854cb"
+    },
+    {
+      "model_visible": {
+        "apply_when": [
+          "query-visible OperatingMode remains available and current",
+          "normal bounds differ by operating state",
+          "the metric unit is controlled"
+        ],
+        "desired_changes": [
+          "When query-visible OperatingMode remains available, retain its state-specific thresholds instead of collapsing them into one global bound."
+        ],
+        "diagnosis": [
+          "global_threshold"
+        ],
+        "do_not_apply_when": [
+          "one homogeneous state and unit has a deliberately global bound"
+        ],
+        "operational_critique": "OperatingMode remains query-visible, but the query collapses state-specific temperature thresholds into one global threshold."
+      },
+      "projection_record_id": "operational-qd-09-correction-v1",
+      "projection_record_sha256": "9b007a0f4da3fa4e23ce6def6b4a7245fac6428769088c59020231aa05c438e9",
+      "source_episode_id": "feedback-qd-09-correction-draft-v2",
+      "source_episode_sha256": "271ad293742013f2d780ab8a967da1675dd8650878a52fe735328822f47ce34e"
+    },
+    {
+      "model_visible": {
+        "apply_when": [
+          "the task asks when behavior occurred at the device",
+          "event and ingestion timestamps are separately available",
+          "analysis_end is the explicit causal availability cutoff"
+        ],
+        "desired_changes": [
+          "Attribute device behavior on EventTime while using IngestionTime at or before analysis_end as the data-availability cutoff; retain late-arrival delay and exclude post-cutoff data."
+        ],
+        "diagnosis": [
+          "wrong_timestamp"
+        ],
+        "do_not_apply_when": [
+          "the task explicitly measures ingestion-pipeline arrival health"
+        ],
+        "operational_critique": "The query attributes device behavior to IngestionTime. EventTime must carry behavioral attribution while IngestionTime remains the causal availability cutoff, retaining late-arrival delay and excluding post-cutoff rows."
+      },
+      "projection_record_id": "operational-qd-10-correction-v1",
+      "projection_record_sha256": "2911f40d1a1b1abe524b80c469bfd7b77543bc440d48a0d1731bbd0dfb38859f",
+      "source_episode_id": "feedback-qd-10-correction-draft-v2",
+      "source_episode_sha256": "8334168c77851efbc813ee8cf80d6262aa3706434bfca48180d7bde9df8d668c"
+    },
+    {
+      "model_visible": {
+        "apply_when": [
+          "the asset is a sterilizer",
+          "OperatingMode covers the analysis time through its effective interval or is within the configured maximum age",
+          "the temperature unit is Celsius"
+        ],
+        "desired_changes": [
+          "Condition expected temperature on OperatingMode only when its effective interval covers the analysis time or its observation age is within the configured maximum age; otherwise abstain."
+        ],
+        "diagnosis": [
+          "missing_operating_state_context"
+        ],
+        "do_not_apply_when": [
+          "operating state is absent, outside its effective interval, or older than the configured maximum age",
+          "the asset is refrigeration equipment"
+        ],
+        "operational_critique": "No query-visible OperatingMode has an effective interval covering the analysis time or an observation age within the configured maximum, so a state-conditioned correction would assume unavailable context."
+      },
+      "projection_record_id": "operational-qd-07-abstention-v1",
+      "projection_record_sha256": "1ef5b70a6c3f03282a1a7215309090d0b6f2f5f8a33f028eee74768af0961798",
+      "source_episode_id": "feedback-qd-07-abstention-draft-v2",
+      "source_episode_sha256": "cf116208d0effcaba98bfab399b6435a31915b591c44a1cf13c355d4ec4ec3e4"
+    }
+  ],
+  "records_sha256": "d091d07febc775b554144a2df7d3c095912cde40d517a92fb5c30bc38089090c",
+  "schema_version": 1,
+  "source_catalog_id": "pilot-feedback-review-candidate-v2",
+  "source_catalog_sha256": "45fb2f72c764e484044d2d34fba7a3fe4ea33f5d620bd9ae06b5e77d5bb26115",
+  "source_catalog_version": 2
+}

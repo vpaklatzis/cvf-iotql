@@ -48,6 +48,56 @@ def build_preference_dataset(
     verify_expected_hash: bool = True,
 ) -> PreferenceDataset:
     """Compile and project only behaviorally evidenced train preference pairs."""
+    if config.train_artifact_path is not None:
+        from cvf_iotql.training.isolated_datasets import (
+            build_isolated_preference_dataset,
+            load_explicit_train_artifact,
+        )
+
+        assert config.expected_train_artifact_sha256 is not None
+        artifact = load_explicit_train_artifact(
+            config.train_artifact_path,
+            expected_file_sha256=config.expected_train_artifact_sha256,
+            expected_records_sha256=config.expected_records_sha256,
+        )
+        observed_custody = (
+            artifact.operational_projection_id,
+            artifact.operational_projection_records_sha256,
+            artifact.evaluator_contract_id,
+            artifact.evaluator_contract_records_sha256,
+        )
+        expected_custody = (
+            config.expected_operational_projection_id,
+            config.expected_operational_projection_records_sha256,
+            config.expected_evaluator_contract_id,
+            config.expected_evaluator_contract_records_sha256,
+        )
+        if observed_custody != expected_custody:
+            raise PreferenceDatasetError(
+                "train artifact projection/evaluator custody differs from DPO profile"
+            )
+        if (
+            artifact.artifact_id,
+            artifact.artifact_version,
+            artifact.native_evidence_report_id,
+            artifact.native_evidence_report_sha256,
+        ) != (
+            config.expected_dataset_id,
+            config.expected_dataset_version,
+            config.expected_native_evidence_report_id,
+            config.expected_native_evidence_sha256,
+        ):
+            raise PreferenceDatasetError(
+                "isolated train artifact identity differs from DPO profile"
+            )
+        return build_isolated_preference_dataset(
+            artifact,
+            expected_preference_dataset_sha256=(
+                config.expected_preference_dataset_sha256
+                if verify_expected_hash
+                else None
+            ),
+        )
     compiler_config = load_compiler_config(config.compiler_config_path)
     observed_compiler_hash = compiler_config_sha256(compiler_config)
     if observed_compiler_hash != config.expected_compiler_config_sha256:

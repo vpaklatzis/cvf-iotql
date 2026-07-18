@@ -567,6 +567,26 @@ reloaded through the common provider and was statically valid; it was not
 natively executed or behaviorally scored. This is mechanics evidence over one
 scenario family, not a full three-seed effectiveness result.
 
+Post-audit remediation 015R (D-035) preserves that run byte-for-byte but
+classifies it, and all earlier Issue 013–015 adapters, as historical-only and
+warm-start-ineligible. Corrected model input is compiled offline into separate
+train, validation, and test artifacts. Runtime training receives one explicit
+train artifact and does not load the approved catalog, validation/test
+artifacts, or native-evidence report. The train artifact binds a seven-record
+operational-feedback projection and a separate evaluator contract; only the
+projection's diagnosis, operational critique, applicability, preservation
+conditions, and desired changes can enter model text.
+
+Schema and semantic lint remove benchmark terms and protected identifiers,
+including evaluator case/evidence/fixture IDs, mutation codes, hashes, policy
+IDs, exact tolerances, and split labels. Native hashes and role bindings remain
+outside framework rows. Corrected SFT, ordinary DPO, contextual DPO, and RAG
+builders consume only train-scoped records. Retrieval traces retain episode IDs
+and scores for audit, but those values are no longer rendered into the prompt.
+Future training manifests fail closed unless launched from a clean commit and
+record the Git tree, Python source hash, dirty flag, explicit train custody, and
+negative validation/test/runtime-evidence access attestations.
+
 ## 16. SPL replication architecture
 
 After KQL completion:

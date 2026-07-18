@@ -6,7 +6,7 @@ import hashlib
 import json
 from collections import Counter, defaultdict
 from collections.abc import Callable
-from typing import Any
+from typing import Any, cast
 
 from cvf_iotql.compiler import (
     CompiledDataset,
@@ -55,6 +55,31 @@ def resolve_contextual_preference_dataset(
 ) -> PreferenceDataset | ContextualPreferenceDataset:
     """Resolve enabled contextual data or delegate exactly to ordinary DPO."""
     if not config.contextual_enabled:
+        if config.train_artifact_path is not None:
+            if (
+                config.expected_train_artifact_sha256 is None
+                or config.expected_train_records_sha256 is None
+            ):
+                raise ContextualPreferenceDatasetError(
+                    "isolated ordinary mode lacks train artifact custody"
+                )
+            from cvf_iotql.training.isolated_datasets import (
+                build_isolated_preference_dataset,
+                load_explicit_train_artifact,
+            )
+
+            artifact = load_explicit_train_artifact(
+                config.train_artifact_path,
+                expected_file_sha256=config.expected_train_artifact_sha256,
+                expected_records_sha256=config.expected_train_records_sha256,
+            )
+            ordinary = build_isolated_preference_dataset(
+                artifact,
+                expected_preference_dataset_sha256=(
+                    config.expected_ordinary_dataset_sha256
+                ),
+            )
+            return ordinary
         ordinary = build_preference_dataset(
             config.ordinary_dpo_config,
             compile_dataset=compile_dataset,
@@ -84,6 +109,43 @@ def build_contextual_preference_dataset(
         raise ContextualPreferenceDatasetError(
             "enabled contextual builder cannot run with contextual mode disabled"
         )
+    if config.train_artifact_path is not None:
+        isolated_values = (
+            config.expected_train_artifact_sha256,
+            config.expected_train_records_sha256,
+            config.expected_operational_projection_id,
+            config.expected_operational_projection_records_sha256,
+            config.expected_evaluator_contract_id,
+            config.expected_evaluator_contract_records_sha256,
+        )
+        if any(value is None for value in isolated_values):
+            raise ContextualPreferenceDatasetError(
+                "isolated contextual config lacks complete train custody"
+            )
+        from cvf_iotql.training.isolated_datasets import (
+            build_isolated_contextual_dataset,
+        )
+
+        dataset = build_isolated_contextual_dataset(
+            config.train_artifact_path,
+            expected_file_sha256=cast(str, isolated_values[0]),
+            expected_records_sha256=cast(str, isolated_values[1]),
+            expected_contextual_dataset_sha256=(
+                config.expected_contextual_dataset_sha256
+                if verify_expected_hash
+                else None
+            ),
+            expected_ordinary_dataset_sha256=(config.expected_ordinary_dataset_sha256),
+            objective_id=config.objective_id,
+            expected_operational_projection_id=cast(str, isolated_values[2]),
+            expected_operational_projection_records_sha256=cast(
+                str, isolated_values[3]
+            ),
+            expected_evaluator_contract_id=cast(str, isolated_values[4]),
+            expected_evaluator_contract_records_sha256=cast(str, isolated_values[5]),
+        )
+        _audit_model_visible_text(dataset)
+        return dataset
     ordinary_config = config.ordinary_dpo_config
     compiler_config = load_compiler_config(ordinary_config.compiler_config_path)
     observed_compiler_hash = compiler_config_sha256(compiler_config)

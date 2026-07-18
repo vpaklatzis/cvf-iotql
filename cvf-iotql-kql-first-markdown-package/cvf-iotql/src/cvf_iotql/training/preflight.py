@@ -36,6 +36,7 @@ def run_gemma4_preflight(
     stack: FrameworkStack | None = None,
 ) -> tuple[PreflightManifest, WrittenRecord]:
     """Load, inspect, and record the exact QLoRA target without an optimizer step."""
+    repository = collect_repository_identity(require_clean=True)
     created = utc_now_text()
     run_directory = safe_run_directory(output_root, run_id)
     active_stack: FrameworkStack | None = stack
@@ -86,7 +87,7 @@ def run_gemma4_preflight(
         final_test_records_used=False,
         model=config.model.descriptor,
         model_config_sha256=config.model.config_sha256,
-        repository=collect_repository_identity(),
+        repository=repository,
         environment=environment,
         inspection=inspection,
         memory=memory,

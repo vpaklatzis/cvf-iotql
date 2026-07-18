@@ -8,6 +8,7 @@ from collections.abc import Mapping
 from typing import cast
 
 from cvf_iotql.compiler import DatasetSplit, PromptFeedback
+from cvf_iotql.feedback.operational import OperationalFeedback
 from cvf_iotql.retrieval.index import feedback_index_payload
 from cvf_iotql.retrieval.models import (
     FeedbackIndex,
@@ -250,8 +251,34 @@ def _document(value: object, *, location: str) -> FeedbackIndexDocument:
     return document
 
 
-def _feedback(value: object, *, location: str) -> PromptFeedback:
+def _feedback(value: object, *, location: str) -> PromptFeedback | OperationalFeedback:
     raw = _mapping(value, location=location)
+    if "operational_critique" in raw:
+        _keys(
+            raw,
+            {
+                "diagnosis",
+                "operational_critique",
+                "apply_when",
+                "do_not_apply_when",
+                "desired_changes",
+            },
+            location=location,
+        )
+        return OperationalFeedback(
+            diagnosis=_strings(raw["diagnosis"], location=f"{location}.diagnosis"),
+            operational_critique=_string(
+                raw, "operational_critique", location=location
+            ),
+            apply_when=_strings(raw["apply_when"], location=f"{location}.apply_when"),
+            do_not_apply_when=_strings(
+                raw["do_not_apply_when"],
+                location=f"{location}.do_not_apply_when",
+            ),
+            desired_changes=_strings(
+                raw["desired_changes"], location=f"{location}.desired_changes"
+            ),
+        )
     _keys(
         raw,
         {"diagnosis", "critique", "apply_when", "do_not_apply_when", "desired_changes"},

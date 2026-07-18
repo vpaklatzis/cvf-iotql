@@ -1626,6 +1626,180 @@ pair orientation, strict reload disposition, or final-test exclusion. Any
 full contextual experiment or additional candidate requires a separate
 preregistered protocol and new immutable run IDs.
 
+## D-035 — Amend Issue 015 after the research-integrity audit
+
+**Status:** Accepted
+**Date:** 2026-07-18
+**Owners:** analyst-vpaklatzis-01, Codex
+
+**Context:** The post-Issue-015 audit identified three independent findings:
+benchmark-specific evaluator semantics entered model-visible text; the
+training process loaded the full compiled dataset and native-evidence report
+before selecting train rows; and the historical run manifest was not directly
+bound to the later source commit. The audit found no evidence that exact
+hidden-label IDs, anomaly boundaries, native result rows, or final-test rows
+reached the framework inputs.
+
+The immutable historical Issue 015 manifest has file SHA-256
+`4b6fc089364c060f27c23462a4091fc5eaf9ff17bf3f29a7dc7611aab43e63a2`,
+records Python source-tree SHA-256
+`1d49e8584ffd54eb578056248ffff947b98e5a9579ee94aa42459eb6cc2a58c0`,
+and reports a dirty worktree at parent commit
+`94886f25931f9d94fea466a4650d3d3b73202982`. Source commit
+`8803fa0e9f2299cc500c8822fa5b905247e79f8f` has Git tree object
+`fe4ec2788c59af94e8730875e233eed39f979793` and the matching recorded Python
+source-tree hash.
+
+**Decision:** Classify the original Issue 015 run as
+`historical_engineering_smoke`. It is ineligible for scientific comparison,
+ineligible as a warm-start checkpoint, and must not be rerun under the same run
+ID. Preserve every original manifest, adapter file, Arrow/framework row,
+reference value, diagnostic, raw output, verification output, and hash
+byte-for-byte. Record the post-hoc source mapping and its limitations in
+`experiments/attestations/issue-015-historical-source-v1.json`; do not edit the
+historical manifest.
+
+Create `pilot-operational-feedback-v1` as a separate, versioned and hashed
+model-visible projection of all seven approved source episodes. Its
+model-visible object is limited to diagnosis, operational critique,
+`apply_when`, `do_not_apply_when`, and `desired_changes`. Mutation codes,
+context/evidence/fixture IDs, query hashes, expected behavior, hidden-label
+semantics, exact evaluator tolerances, exact policy IDs, and split labels
+remain in a separately hashed evaluator contract and never enter framework
+text. QD-02 uses bounded operational publication-burst language; QD-07 uses a
+configured maximum age or effective interval without exposing the pilot policy
+ID. Structural schemas, semantic rules, and protected-value cross-artifact
+checks all fail closed.
+
+Compile separate immutable train, validation, and test artifacts. Corrected
+training accepts an explicit train artifact and must not load a full catalog,
+full compiled dataset, final-test artifact, or final-test native evidence.
+Validation is loadable only under a future preregistered checkpoint-selection
+policy and is excluded from gradients and RAG. RAG accepts train artifacts only.
+File-open integrity tests must detect protected-path reads. The train artifact
+records deterministic dispositions for all twelve train records: nine
+contextual preference/transfer/preservation rows are included, and three SFT
+rows are excluded from that objective because their record type is not a
+contextual pair.
+
+Scan every prior SFT, ordinary-DPO, contextual-DPO, preservation, RAG, and
+repair-prompt model input. Preserve affected adapters as historical evidence
+but deny them corrected-experiment warm-start eligibility. Future training
+manifests must contain a clean Git commit, Git tree object, Python source-tree
+SHA-256, and `git_dirty=false`; training fails before data/model loading when
+that identity is unavailable or dirty.
+
+Authorize one new engineering-only remediation smoke under new run IDs after
+the corrected source and preregistration are committed and clean. It must start
+from a clean common upstream checkpoint, not any reclassified Issue 013–015
+adapter; use only corrected train inputs; preserve D-023's one candidate, zero
+retry, zero repair, and 768-token ceiling; persist raw output before parsing or
+execution; and attempt one native Kusto execution on train data if the candidate
+parses and passes static validation. It must not open or evaluate the final-test
+split. No full multi-seed run, validation tuning, final-test execution, or
+research-performance claim is authorized by this decision.
+
+**Rationale:** Separating operational guidance from evaluator contracts removes
+benchmark semantics from model input while preserving the human-reviewed source
+record. Materializing one split before runtime makes final-test non-access a
+filesystem property instead of a late in-memory filter. Historical
+classification and source attestation preserve evidence without overstating
+what the original dirty manifest proves.
+
+**Alternatives considered:**
+
+- Edit the approved feedback catalog — rejected because it is the immutable
+  human-review record and mixes operational annotation with evaluator custody.
+- Rewrite the historical Issue 015 manifest or regenerate the old run —
+  rejected because that would destroy audit evidence and source identity.
+- Keep loading all splits and rely on a train-row filter — rejected because the
+  process would still have access to protected material before selection.
+- Start remediation from the historical Issue 015 adapter — rejected because
+  it was trained on evaluator-specific wording and is warm-start ineligible.
+- Run all seeds or inspect final-test behavior now — rejected because this is a
+  mechanics and isolation remediation, not the preregistered comparison.
+
+**Consequences:** Issue 015 remains historically complete but no longer
+qualifies as scientific-comparison evidence. The corrected experiment requires
+new hashes, run IDs, clean-source manifests, and a clean upstream checkpoint.
+Any projection not yet independently human-approved remains engineering-only
+and must be reviewed before a full scientific run. Smoke loss, generated KQL,
+and native execution disposition are engineering evidence only.
+
+**Validation or revisit trigger:** Revisit if any historical byte hash changes;
+if any protected evaluator concept or identifier appears in model-visible text;
+if training opens a final-test path or mixed-split artifact; if RAG indexes a
+non-train record; if a future manifest lacks a clean commit/tree/source hash;
+or if a full experiment is proposed before the operational projection and
+protocol gates receive the required review.
+
+## D-036 — Preregister the corrected SFT bootstrap smoke
+
+**Status:** Accepted
+**Date:** 2026-07-18
+**Owners:** analyst-vpaklatzis-01, Codex
+
+**Context:** D-035 requires the corrected Issue 015 path to begin from the
+common upstream base checkpoint rather than any historical Issue 013–015
+adapter. The ordinary and contextual preference stages cannot be bound until a
+new corrected SFT adapter has been measured, so the bootstrap is a separate,
+bounded engineering stage.
+
+**Decision:** Authorize exactly one SFT optimizer step under the new immutable
+run ID `issue-015r-12b-operational-sft-smoke-seed-13001`, using
+`configs/training/gemma4_12b_sft_remediation.toml` with resolved configuration
+SHA-256
+`da95c5b1b1d7ad05ee667fed6015d18680f68e3de3f6229b63aa4886ecf6549d`.
+The input is the explicit train artifact with file SHA-256
+`cd65a26e24a2908f334cf06a891867bebdf76da49027bbb98d51f79d8974e30c`,
+records SHA-256
+`52aed6785b512e3b67033726e7b7d809d5d3abde97504506a08253e72cc6095f`,
+and SFT dataset SHA-256
+`a0129e67f2468f38745a771364a97fead2a6115d038aeda6c0172a020e1a7243`.
+The operational projection records SHA-256 is
+`d091d07febc775b554144a2df7d3c095912cde40d517a92fb5c30bc38089090c`;
+the evaluator-contract records SHA-256, retained as custody metadata and not
+model text, is
+`3f0660734884065629fd89441958bd72264843180a3b34dc0af4fde84d77e2e6`.
+The launch source must have Python source-tree SHA-256
+`01ce516170e123e05d63b311d0350fa8e54e62c36ffd835adfc13806367b7e43`,
+and its manifest must record the clean source commit, Git tree object, and
+`git_dirty=false` before loading data or the model.
+
+The model is `google/gemma-4-12B-it` at immutable revision
+`12ace6d648d72bd41519e140f1185f34d38c7e3d`. No validation artifact, final-test
+artifact, native evidence, or RAG index may be loaded. The resulting adapter is
+engineering-only and may be used solely as the measured upstream checkpoint
+for the later ordinary and contextual stages of this remediation smoke. It is
+not a scientific result or a generally eligible warm start. Those later stages
+require separate committed configurations and a new preregistration that binds
+the measured adapter and framework hashes before launch.
+
+**Rationale:** Freezing the sole optimizer step, exact inputs, source hash, and
+new run ID before model contact makes the corrected chain auditable without
+pretending that the yet-unmeasured downstream hashes are known.
+
+**Alternatives considered:**
+
+- Reuse the Issue 013 frozen adapter — rejected because the input audit
+  reclassified it as historical-only and warm-start ineligible.
+- Train ordinary and contextual adapters before committing their measured
+  dependencies — rejected because their configurations could not bind an
+  adapter or rendered-framework hash that did not yet exist.
+- Run all three configured seeds — rejected because D-035 authorizes one
+  engineering smoke and explicitly excludes the full experiment.
+
+**Consequences:** A successful run establishes only clean-source,
+train-isolation, save, and hash mechanics for the corrected SFT bootstrap. A
+failure remains immutable under this run ID. Neither outcome authorizes
+validation selection, final-test access, behavioral credit, or a research
+performance claim.
+
+**Validation or revisit trigger:** Stop the remediation chain if the launch
+source, model revision, resolved configuration, input hashes, run ID, or step
+count differs; if the manifest does not attest a clean commit and Git tree; or
+if any validation/test/native-evidence path is opened.
+
 ## ADR template
 
 ```markdown

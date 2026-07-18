@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "attestation_id": "issue-015-historical-source-v1",
+  "artifact_classification": "historical_engineering_smoke",
+  "run_id": "issue-015-12b-contextual-dpo-smoke-seed-14001",
+  "eligibility": {
+    "scientific_comparison": false,
+    "warm_start_checkpoint": false,
+    "rerun_under_same_run_id": false
+  },
+  "immutable_manifest": {
+    "path": "experiments/outputs/training/contextual/seed-14001/issue-015-12b-contextual-dpo-smoke-seed-14001/manifest.json",
+    "file_sha256": "4b6fc089364c060f27c23462a4091fc5eaf9ff17bf3f29a7dc7611aab43e63a2",
+    "semantic_sha256": "ec91c140d496c93f7f2a0f7dd268546171ba10eca696b905b37a7d6650d27cfb",
+    "recorded_source_tree_sha256": "1d49e8584ffd54eb578056248ffff947b98e5a9579ee94aa42459eb6cc2a58c0",
+    "recorded_git_commit": "94886f25931f9d94fea466a4650d3d3b73202982",
+    "recorded_git_dirty": true
+  },
+  "post_hoc_source_binding": {
+    "source_commit": "8803fa0e9f2299cc500c8822fa5b905247e79f8f",
+    "git_tree_object": "fe4ec2788c59af94e8730875e233eed39f979793",
+    "source_tree_sha256": "1d49e8584ffd54eb578056248ffff947b98e5a9579ee94aa42459eb6cc2a58c0",
+    "binding_kind": "post_hoc_matching_source_tree"
+  },
+  "historical_training_artifacts": [
+    {
+      "path": "adapter/README.md",
+      "sha256": "6e07306a66e400a8e858cbcc71ef2b82a215158f15f7dd94ae6c03a809ee5cb9"
+    },
+    {
+      "path": "adapter/adapter_config.json",
+      "sha256": "5a5731cc7bc694404ddd50b8b5f613bcc82c422b5fd9e12eb51a50f1764270db"
+    },
+    {
+      "path": "adapter/adapter_model.safetensors",
+      "sha256": "bb63afdc0d1dbdfb32754c73ce1c3c95457af06234ce26a596fb89473bd505b6"
+    },
+    {
+      "path": "manifest.json",
+      "sha256": "4b6fc089364c060f27c23462a4091fc5eaf9ff17bf3f29a7dc7611aab43e63a2"
+    },
+    {
+      "path": "reference-logps.json",
+      "sha256": "fba9f5350114553587be5c91ea3eaa56200eabb5201e1a249391254c2b2b6240"
+    },
+    {
+      "path": "trainer/input-dataset/cache-08787b311336e955.arrow",
+      "sha256": "ec6c79ed2dc86dcc102db2a6352a10691809bc3d0aa62a1646da79efdef7859b"
+    },
+    {
+      "path": "trainer/input-dataset/cache-3b5a23716c8f9dd2.arrow",
+      "sha256": "5b1d65d2135434ee0cb14d282cf3af8ee9fd07b2c0fe4f07ace75abc3c8c801d"
+    },
+    {
+      "path": "trainer/input-dataset/cache-67354caf1c0a83bf.arrow",
+      "sha256": "0f992305bffdd1865e12aadc866aaef11f79b67459c57d4b5e9022e5583f449a"
+    },
+    {
+      "path": "trainer/input-dataset/data-00000-of-00001.arrow",
+      "sha256": "ef0e499a777b2d6811d4be3c25fd0f39a0cc34e5a4207bb9f9750af678e2750a"
+    },
+    {
+      "path": "trainer/input-dataset/dataset_info.json",
+      "sha256": "b4db27f92849a3883ce6d84540e53ffdf46882ffd9a9d8baa93144ae0d2969a2"
+    },
+    {
+      "path": "trainer/input-dataset/state.json",
+      "sha256": "5257facad43374c97dcdfed0a65d1d033be998c8107f4fd6b0446889a02500d4"
+    },
+    {
+      "path": "training-diagnostics.json",
+      "sha256": "e18d686e139e9f371f43eba993dd12e413fb8c94b0663744d0752f52695476e8"
+    },
+    {
+      "path": "truncation-audit.json",
+      "sha256": "36d295276299c2cd8484a5cb0bcd525dc1e31ae1aef5326e4e0435cbd5051a61"
+    }
+  ],
+  "historical_verification_artifacts": [
+    {
+      "path": "experiments/outputs/verification/issue-015-12b-contextual-dpo-smoke-seed-14001-raw/raw-output.json",
+      "sha256": "442728e2db72d7b5a38542b72d5e1d7f1a7b239bd6c30e8ce29893b9a36cd571"
+    },
+    {
+      "path": "experiments/outputs/verification/issue-015-12b-contextual-dpo-smoke-seed-14001-raw/verification.json",
+      "sha256": "2177e01b8c1598a292120ad26c57b5218d55e71dffeb13429e8b717e209d7a7e"
+    }
+  ],
+  "known_audit_limitations": [
+    "The historical manifest records a dirty worktree at parent commit 94886f25931f9d94fea466a4650d3d3b73202982, so it does not directly attest the exact launch checkout.",
+    "The later source commit has the same recorded Python source-tree SHA-256, which supports a post-hoc mapping but cannot retroactively establish a clean launch state.",
+    "Benchmark-specific evaluator semantics were present in three model-visible framework rows.",
+    "The historical trainer loaded the full compiled dataset and native-evidence report before selecting train rows, although the audit found no exact final-test row or hidden-label value in framework input."
+  ]
+}

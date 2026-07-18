@@ -37,8 +37,11 @@ def test_committed_contextual_profiles_share_base_data_and_three_seeds() -> None
         "9e6938a21596449ba782b81737797c0ca23333616ccf04c3b449c3be86e0cba5"
     }
     assert {config.expected_code_sha256 for config in configs} == {
-        hash_python_source_tree()
+        "1d49e8584ffd54eb578056248ffff947b98e5a9579ee94aa42459eb6cc2a58c0"
     }
+    assert all(
+        config.expected_code_sha256 != hash_python_source_tree() for config in configs
+    )
     assert len({config.ordinary_dpo_config.config_sha256 for config in configs}) == 3
     assert len({config.ordinary_dpo_config.model.descriptor for config in configs}) == 1
     assert (

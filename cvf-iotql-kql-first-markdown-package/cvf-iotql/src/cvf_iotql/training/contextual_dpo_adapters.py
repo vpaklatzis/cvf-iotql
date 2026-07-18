@@ -4,10 +4,12 @@ from __future__ import annotations
 
 import hashlib
 from collections.abc import Mapping
+from math import isfinite
 from pathlib import Path
 
 from cvf_iotql.backends.kql.validation import validate_kql
 from cvf_iotql.baselines import load_baseline_config
+from cvf_iotql.baselines.models import CandidateExecutionResult, NativeEvaluationContext
 from cvf_iotql.compiler import DatasetSplit
 from cvf_iotql.models import (
     ChatMessage,
@@ -22,6 +24,7 @@ from cvf_iotql.models import (
 from cvf_iotql.training.adapters import (
     AdapterVerificationOutcome,
     AdapterVerificationStatus,
+    CandidateEvaluatorProtocol,
 )
 from cvf_iotql.training.contextual_dpo_config import ContextualDPOTrainingConfig
 from cvf_iotql.training.contextual_preference_datasets import (
@@ -48,9 +51,13 @@ def verify_contextual_dpo_adapter(
     adapter_path: Path,
     run_id: str,
     provider: ModelProvider | None = None,
+    evaluator: CandidateEvaluatorProtocol | None = None,
+    execution_timeout_seconds: float = 30.0,
     output_root: Path = Path("experiments/outputs/verification"),
 ) -> AdapterVerificationOutcome:
     """Reload one contextual adapter and preserve one raw generation before parse."""
+    if not isfinite(execution_timeout_seconds) or execution_timeout_seconds <= 0:
+        raise ValueError("execution_timeout_seconds must be finite and positive")
     if not config.contextual_enabled:
         raise ValueError(
             "contextual adapter verification requires contextual_enabled=true"
@@ -63,6 +70,7 @@ def verify_contextual_dpo_adapter(
         )
     adapter_hash = hash_directory(adapter_path)
     dataset = build_contextual_preference_dataset(config)
+    evaluation_context = None if evaluator is None else evaluator.describe()
     source = next(
         pair
         for pair in dataset.pairs
@@ -119,6 +127,9 @@ def verify_contextual_dpo_adapter(
                 raw_output=None,
                 parse_error=f"{type(error).__name__}: {error}",
                 query_sha256=None,
+                execution=None,
+                evaluation_context=evaluation_context,
+                execution_timeout_seconds=execution_timeout_seconds,
                 processor_identity=processor_identity,
             ),
         )
@@ -143,11 +154,14 @@ def verify_contextual_dpo_adapter(
             dataset_hash=dataset.preference_dataset_sha256,
             request=request,
             result=result,
+            evaluation_context=evaluation_context,
+            execution_timeout_seconds=execution_timeout_seconds,
             processor_identity=processor_identity,
         ),
     )
     parse_error: str | None = None
     query_hash: str | None = None
+    execution: CandidateExecutionResult | None = None
     try:
         parsed = parse_structured_output(result.final_answer_text)
     except ValueError as error:
@@ -161,12 +175,22 @@ def verify_contextual_dpo_adapter(
             assert parsed.revised_query_sha256 is not None
             query_hash = parsed.revised_query_sha256
             static = validate_kql(parsed.revised_query)
-            if static.valid:
-                status = AdapterVerificationStatus.STATIC_VALID_NOT_EXECUTED
-            else:
+            if not static.valid:
                 status = AdapterVerificationStatus.STATIC_INVALID
                 parse_error = "; ".join(
                     f"{issue.code}: {issue.message}" for issue in static.issues
+                )
+            elif evaluator is None:
+                status = AdapterVerificationStatus.STATIC_VALID_NOT_EXECUTED
+            else:
+                execution = evaluator.execute(
+                    parsed.revised_query,
+                    timeout_seconds=execution_timeout_seconds,
+                )
+                status = (
+                    AdapterVerificationStatus.EXECUTED
+                    if execution.executed
+                    else AdapterVerificationStatus.EXECUTION_ERROR
                 )
     verification = write_canonical_record(
         run_directory / "verification.json",
@@ -181,6 +205,9 @@ def verify_contextual_dpo_adapter(
             raw_output=raw_written,
             parse_error=parse_error,
             query_sha256=query_hash,
+            execution=execution,
+            evaluation_context=evaluation_context,
+            execution_timeout_seconds=execution_timeout_seconds,
             processor_identity=processor_identity,
         ),
     )
@@ -204,6 +231,8 @@ def _raw_payload(
     dataset_hash: str,
     request: GenerationRequest,
     result: GenerationResult,
+    evaluation_context: NativeEvaluationContext | None,
+    execution_timeout_seconds: float,
     processor_identity: Gemma4ProcessorIdentity,
 ) -> Mapping[str, object]:
     response_text = result.raw_response_text
@@ -265,6 +294,10 @@ def _raw_payload(
         "raw_response_sha256": hashlib.sha256(
             str(response_text).encode("utf-8")
         ).hexdigest(),
+        "planned_native_evaluation": _evaluation_context_payload(
+            evaluation_context,
+            execution_timeout_seconds=execution_timeout_seconds,
+        ),
         "candidate_count": 1,
         "provider_retry_count": 0,
         "syntax_repair_attempts": 0,
@@ -289,6 +322,9 @@ def _verification_payload(
     raw_output: WrittenRecord | None,
     parse_error: str | None,
     query_sha256: str | None,
+    execution: CandidateExecutionResult | None,
+    evaluation_context: NativeEvaluationContext | None,
+    execution_timeout_seconds: float,
     processor_identity: Gemma4ProcessorIdentity | None,
 ) -> Mapping[str, object]:
     return {
@@ -330,7 +366,23 @@ def _verification_payload(
         ),
         "parse_error": parse_error,
         "query_sha256": query_sha256,
-        "native_execution_requested": False,
+        "native_execution_requested": evaluation_context is not None,
+        "native_evaluation": _evaluation_context_payload(
+            evaluation_context,
+            execution_timeout_seconds=execution_timeout_seconds,
+        ),
+        "execution": (
+            None
+            if execution is None
+            else {
+                "query_sha256": execution.query_sha256,
+                "static_valid": execution.static_valid,
+                "executed": execution.executed,
+                "backend_request_id": execution.backend_request_id,
+                "error_code": execution.error_code,
+                "error_message": execution.error_message,
+            }
+        ),
         "raw_recorded_before_parse": raw_output is not None,
         "raw_recorded_before_execution": raw_output is not None,
         "candidate_count": 1,
@@ -340,6 +392,27 @@ def _verification_payload(
         "hidden_labels_available_to_model": False,
         "research_result": False,
         "performance_benchmark": False,
+    }
+
+
+def _evaluation_context_payload(
+    context: NativeEvaluationContext | None,
+    *,
+    execution_timeout_seconds: float,
+) -> Mapping[str, object] | None:
+    if context is None:
+        return None
+    return {
+        "evaluator_id": context.evaluator_id,
+        "evaluator_version": context.evaluator_version,
+        "backend_id": context.backend_id,
+        "database": context.database,
+        "analysis_start_utc": context.analysis_start_utc,
+        "analysis_end_utc": context.analysis_end_utc,
+        "causal_time_policy_id": context.causal_time_policy_id,
+        "execution_timeout_seconds": execution_timeout_seconds,
+        "performance_benchmark": context.performance_benchmark,
+        "hidden_labels_available_to_model": context.hidden_labels_available_to_model,
     }
 
 

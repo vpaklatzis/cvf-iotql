@@ -10,14 +10,25 @@ from cvf_iotql.training import (
     FailureRecord,
     RunStatus,
     build_contextual_preference_dataset,
-    hash_python_source_tree,
     load_contextual_dpo_training_config,
     resolved_contextual_dpo_run_sha256,
     verify_manifest_bytes,
 )
 from cvf_iotql.training.contextual_dpo import _contextual_manifest
-from cvf_iotql.training.manifests import utc_now_text, write_manifest
+from cvf_iotql.training.manifests import (
+    RepositoryIdentity,
+    utc_now_text,
+    write_manifest,
+)
 from cvf_iotql.training.runtime import CudaMemory
+
+REPOSITORY = RepositoryIdentity(
+    git_commit="a" * 40,
+    git_branch="unit",
+    git_dirty=False,
+    git_tree="b" * 40,
+    source_tree_sha256="c" * 64,
+)
 
 
 def test_failed_contextual_manifest_preserves_complete_data_and_method_identity(
@@ -31,7 +42,7 @@ def test_failed_contextual_manifest_preserves_complete_data_and_method_identity(
         created=utc_now_text(),
         status=RunStatus.FAILED,
         run_config_hash=resolved_contextual_dpo_run_sha256(config, max_steps=1),
-        code_hash=hash_python_source_tree(),
+        code_hash=config.expected_code_sha256,
         dataset=dataset,
         rendered_dataset=None,
         environment=None,
@@ -55,6 +66,7 @@ def test_failed_contextual_manifest_preserves_complete_data_and_method_identity(
             error_type="RuntimeError",
             message="synthetic unit failure",
         ),
+        repository=REPOSITORY,
     )
 
     written = write_manifest(tmp_path / "manifest.json", manifest)
@@ -92,7 +104,7 @@ def test_completed_contextual_manifest_rejects_missing_runtime_artifacts() -> No
         created=utc_now_text(),
         status=RunStatus.FAILED,
         run_config_hash=resolved_contextual_dpo_run_sha256(config, max_steps=1),
-        code_hash=hash_python_source_tree(),
+        code_hash=config.expected_code_sha256,
         dataset=dataset,
         rendered_dataset=None,
         environment=None,
@@ -116,6 +128,7 @@ def test_completed_contextual_manifest_rejects_missing_runtime_artifacts() -> No
             error_type="RuntimeError",
             message="synthetic unit failure",
         ),
+        repository=REPOSITORY,
     )
 
     with pytest.raises(ValueError, match="lacks required measured outputs"):

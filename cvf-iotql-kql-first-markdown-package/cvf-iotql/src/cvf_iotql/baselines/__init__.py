@@ -42,6 +42,7 @@ from cvf_iotql.baselines.models import (
 )
 from cvf_iotql.baselines.prompts import (
     build_generation_request,
+    render_operational_rag_prompt_payload,
     render_prompt_payload,
 )
 from cvf_iotql.baselines.retrieval import (
@@ -105,6 +106,7 @@ __all__ = [
     "raw_artifact_from_payload",
     "raw_artifact_json_bytes",
     "raw_artifact_to_payload",
+    "render_operational_rag_prompt_payload",
     "render_prompt_payload",
     "retrieve_for_case",
     "run_baseline_case",

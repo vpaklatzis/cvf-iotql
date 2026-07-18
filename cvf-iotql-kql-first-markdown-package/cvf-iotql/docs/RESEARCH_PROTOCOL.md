@@ -341,6 +341,26 @@ before first-pass parsing or execution. Changing the number of attempts or the
 selection procedure requires a new protocol amendment that states whether
 model or final-test results were inspected.
 
+### Issue 015 research-integrity amendment
+
+D-035 blocks full multi-seed adaptation and final-test execution until the
+Issue 015 remediation gate closes. The historical Issue 013–015 adapters are
+engineering evidence only and may not initialize the corrected experiment.
+Corrected training uses a versioned operational-feedback projection whose
+model-visible fields are limited to diagnosis, operational critique,
+`apply_when`, `do_not_apply_when`, and `desired_changes`. Mutation, fixture,
+case, evidence, hidden-behavior, expected-output, tolerance, policy, hash, and
+split custody belongs to a separately hashed evaluator contract.
+
+Train, validation, and final-test inputs are immutable separate artifacts.
+Training receives the train artifact explicitly; validation is unavailable
+unless a future preregistered checkpoint-selection policy names it, and final
+test is never mounted or opened. RAG indexes train records only. Every future
+training manifest records a clean source commit, Git tree, source hash, dirty
+flag, train-artifact/projection/contract hashes, and negative validation/test
+access attestations. The 015R smoke retains one candidate, zero retries, zero
+repairs, and the 768-token ceiling and produces no research-performance claim.
+
 ## 15. Preregistration checklist
 
 Before final test execution, freeze and hash:

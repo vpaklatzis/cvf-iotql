@@ -380,6 +380,27 @@ def build_parser() -> argparse.ArgumentParser:
         default=Path("experiments/outputs/verification"),
         help="repository-local ignored verification artifact root",
     )
+    verify_contextual_dpo.add_argument(
+        "--kusto-config",
+        type=Path,
+        help="optional local Kusto config for causal native execution",
+    )
+    verify_contextual_dpo.add_argument(
+        "--analysis-start",
+        type=_utc_datetime_argument,
+        help="required UTC lower bound when --kusto-config is supplied",
+    )
+    verify_contextual_dpo.add_argument(
+        "--analysis-end",
+        type=_utc_datetime_argument,
+        help="required UTC upper bound when --kusto-config is supplied",
+    )
+    verify_contextual_dpo.add_argument(
+        "--execution-timeout-seconds",
+        type=float,
+        default=30.0,
+        help="explicit correctness-only native query timeout (default: 30)",
+    )
     evaluate_gate = model_commands.add_parser(
         "evaluate-sft-gate",
         help="evaluate one immutable strict adapter output without loading a model",
@@ -791,7 +812,8 @@ def _run_validate_contextual_dpo_configs(arguments: argparse.Namespace) -> int:
         for path in config_paths:
             config = load_contextual_dpo_training_config(path)
             observed_code_hash = hash_python_source_tree()
-            if observed_code_hash != config.expected_code_sha256:
+            code_binding_current = observed_code_hash == config.expected_code_sha256
+            if not code_binding_current and config.schema_version == 2:
                 raise ContextualDPOConfigurationError(
                     "Python source tree hash differs from contextual profile: "
                     f"observed={observed_code_hash}"
@@ -817,7 +839,10 @@ def _run_validate_contextual_dpo_configs(arguments: argparse.Namespace) -> int:
                 f"ordinary_dataset_sha256="
                 f"{ordinary.preference_dataset_sha256},"
                 f"ordinary_disabled_exact=true,"
-                f"code_sha256={observed_code_hash},"
+                f"expected_code_sha256={config.expected_code_sha256},"
+                f"observed_code_sha256={observed_code_hash},"
+                f"code_binding_current={str(code_binding_current).lower()},"
+                f"historical_only={str(config.schema_version == 1).lower()},"
                 f"config_sha256={config.config_sha256}"
             )
     except (
@@ -892,17 +917,43 @@ def _run_model_command(arguments: argparse.Namespace) -> int:
         adapter_path = cast(Path, arguments.adapter)
         run_id = cast(str, arguments.run_id)
         output_root = cast(Path, arguments.output_root)
+        kusto_config = cast(Path | None, arguments.kusto_config)
+        analysis_start = cast(datetime | None, arguments.analysis_start)
+        analysis_end = cast(datetime | None, arguments.analysis_end)
+        timeout_seconds = cast(float, arguments.execution_timeout_seconds)
         try:
             contextual_config = load_contextual_dpo_training_config(config_path)
+            native_values = (kusto_config, analysis_start, analysis_end)
+            if any(value is not None for value in native_values) and any(
+                value is None for value in native_values
+            ):
+                raise ValueError(
+                    "--kusto-config, --analysis-start, and --analysis-end "
+                    "must be supplied together"
+                )
+            evaluator = None
+            if kusto_config is not None:
+                assert analysis_start is not None and analysis_end is not None
+                settings = load_kusto_settings(kusto_config)
+                evaluator = NativeCandidateEvaluator(
+                    KustoBackend(settings),
+                    backend_id="kusto-emulator-v1",
+                    database=settings.database,
+                    analysis_start=analysis_start,
+                    analysis_end=analysis_end,
+                )
             outcome = verify_contextual_dpo_adapter(
                 contextual_config,
                 adapter_path=adapter_path,
                 run_id=run_id,
+                evaluator=evaluator,
+                execution_timeout_seconds=timeout_seconds,
                 output_root=output_root,
             )
         except (
             ContextualDPOConfigurationError,
             ContextualPreferenceDatasetError,
+            KustoConfigurationError,
             ManifestError,
             ValueError,
         ) as error:
@@ -918,11 +969,17 @@ def _run_model_command(arguments: argparse.Namespace) -> int:
             f"{None if outcome.raw_output is None else outcome.raw_output.path}, "
             f"record={outcome.verification.path}, pair_type="
             "non_applicable_preservation, candidate_count=1, retries=0, "
-            "repairs=0, native_execution=false, research_result=false"
+            f"repairs=0, native_execution="
+            f"{outcome.status is AdapterVerificationStatus.EXECUTED}, "
+            "research_result=false"
         )
         return (
             0
-            if outcome.status is AdapterVerificationStatus.STATIC_VALID_NOT_EXECUTED
+            if outcome.status
+            in {
+                AdapterVerificationStatus.STATIC_VALID_NOT_EXECUTED,
+                AdapterVerificationStatus.EXECUTED,
+            }
             else 1
         )
     if action == "verify-dpo-adapter":

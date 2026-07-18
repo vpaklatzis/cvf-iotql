@@ -972,6 +972,22 @@ hidden labels. These nine one-family pairs do not constitute the full
 three-seed contextual experiment or evidence of Correction Gain, Spillover
 Harm, preservation quality, generalization, or performance.
 
+Research-integrity amendment (2026-07-18): D-035 reclassifies every completed
+Issue 013–015 adapter as historical engineering evidence, with scientific-use
+and corrected-experiment warm-start eligibility both false. The approved
+feedback catalog remains immutable. A separate operational projection removes
+evaluator-specific language from all seven episodes, while a separate contract
+retains mutation, fixture, context, native-evidence, and expected-behavior
+custody outside model text. Corrected SFT, ordinary DPO, contextual DPO,
+preservation, and RAG inputs derive from one immutable train artifact; the
+trainer cannot load validation, final test, or runtime native evidence.
+
+The 015R engineering smoke must use the same pinned Gemma 4 12B base revision
+and D-023 generation budget, but it starts through a new corrected train-only
+SFT adapter rather than any historical adapter. It runs under new IDs from a
+clean committed Git tree, attempts no full multi-seed study, opens no final-test
+artifact, and cannot be reported as model-quality evidence.
+
 ## 27. Evaluation and reporting requirements
 
 For each model condition, report:

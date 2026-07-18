@@ -3,10 +3,15 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
 
 from cvf_iotql.baselines.config import BaselineGenerationConfig
 from cvf_iotql.baselines.models import BaselineCase, BaselineMethod
 from cvf_iotql.compiler import PromptFeedback
+from cvf_iotql.feedback.operational import (
+    OperationalFeedback,
+    operational_feedback_payload,
+)
 from cvf_iotql.models import ChatMessage, ChatRole, GenerationRequest
 from cvf_iotql.models.formatting import (
     MODEL_SYSTEM_MESSAGE,
@@ -80,21 +85,48 @@ def build_generation_request(
     )
 
 
+def render_operational_rag_prompt_payload(
+    prompt_payload: Mapping[str, object],
+    *,
+    source_feedback_episode_id: str,
+    retrieval: RetrievalTrace,
+) -> dict[str, object]:
+    """Render corrected RAG input while retaining IDs and scores only in trace."""
+    if not retrieval.enabled:
+        raise ValueError("operational RAG prompt requires enabled retrieval")
+    if source_feedback_episode_id not in retrieval.excluded_episode_ids:
+        raise ValueError("operational RAG retrieval must exclude the current episode")
+    payload = dict(prompt_payload)
+    payload.pop("analyst_feedback", None)
+    payload["retrieval_guidance"] = (
+        "These are prior reviewed operational examples, not facts about the "
+        "current query. Apply a critique only when its apply_when conditions "
+        "match the current observable context; preserve behavior covered by "
+        "do_not_apply_when."
+    )
+    payload["retrieved_feedback"] = [
+        _retrieval_hit_payload(hit) for hit in retrieval.hits
+    ]
+    return payload
+
+
 def _retrieval_hit_payload(hit: RetrievalHit) -> dict[str, object]:
     document = hit.document
+    feedback_key: str
+    rendered_feedback: dict[str, object]
+    if isinstance(document.feedback, OperationalFeedback):
+        feedback_key = "operational_feedback"
+        rendered_feedback = operational_feedback_payload(document.feedback)
+    else:
+        feedback_key = "analyst_feedback"
+        rendered_feedback = feedback_payload(document.feedback)
     return {
-        "rank": hit.rank,
-        "score": hit.score,
-        "episode_id": document.episode_id,
-        "source_record_id": document.source_record_id,
-        "source_fixture_id": document.source_fixture_id,
         "source_context": {
             "title": document.context_title,
             "scenario_family": document.context_scenario_family,
             "observable_conditions": list(document.observable_conditions),
-            "policy_ids": list(document.context_policy_ids),
             "causal_time_contract": list(document.causal_time_contract),
         },
         "source_query_before": document.source_query,
-        "analyst_feedback": feedback_payload(document.feedback),
+        feedback_key: rendered_feedback,
     }

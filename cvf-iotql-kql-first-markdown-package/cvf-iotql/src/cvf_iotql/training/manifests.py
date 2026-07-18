@@ -55,11 +55,122 @@ class FailureRecord:
 
 @dataclass(frozen=True, slots=True)
 class RepositoryIdentity:
-    """Local source identity captured without making model runs depend on Git."""
+    """Committed source identity required by future model-engineering runs."""
 
     git_commit: str
     git_branch: str
     git_dirty: bool | None
+    git_tree: str = "unavailable"
+    source_tree_sha256: str = "unavailable"
+
+    def __post_init__(self) -> None:
+        if (
+            self.git_commit != "unavailable"
+            and re.fullmatch(r"[a-f0-9]{40}", self.git_commit) is None
+        ):
+            raise ValueError("git_commit must be a Git object ID")
+        if (
+            self.git_tree != "unavailable"
+            and re.fullmatch(r"[a-f0-9]{40}", self.git_tree) is None
+        ):
+            raise ValueError("git_tree must be a Git tree object ID")
+        if self.source_tree_sha256 != "unavailable":
+            _require_digest(self.source_tree_sha256, field_name="source_tree_sha256")
+
+
+@dataclass(frozen=True, slots=True)
+class TrainingDataCustody:
+    """Explicit train-only artifact and model/evaluator separation attestation."""
+
+    policy_id: str
+    train_artifact_path: PurePosixPath
+    train_artifact_sha256: str
+    train_records_sha256: str
+    operational_projection_id: str
+    operational_projection_records_sha256: str
+    evaluator_contract_id: str
+    evaluator_contract_records_sha256: str
+    validation_artifact_loaded: bool
+    final_test_artifact_loaded: bool
+    runtime_native_evidence_loaded: bool
+    rag_corpus_split: str
+    all_framework_records_train_scoped: bool
+
+    def __post_init__(self) -> None:
+        if self.policy_id != "explicit-train-artifact-only-v1":
+            raise ValueError("unsupported training data-custody policy")
+        if (
+            self.train_artifact_path.is_absolute()
+            or ".." in self.train_artifact_path.parts
+        ):
+            raise ValueError("train artifact path must remain repository-relative")
+        for field_name in (
+            "operational_projection_id",
+            "evaluator_contract_id",
+        ):
+            if not getattr(self, field_name).strip():
+                raise ValueError(f"{field_name} must be non-empty")
+        for field_name in (
+            "train_artifact_sha256",
+            "train_records_sha256",
+            "operational_projection_records_sha256",
+            "evaluator_contract_records_sha256",
+        ):
+            _require_digest(getattr(self, field_name), field_name=field_name)
+        if (
+            self.validation_artifact_loaded
+            or self.final_test_artifact_loaded
+            or self.runtime_native_evidence_loaded
+            or self.rag_corpus_split != "train"
+            or not self.all_framework_records_train_scoped
+        ):
+            raise ValueError("training data custody is not train-only")
+
+
+def explicit_train_data_custody(
+    *,
+    train_artifact_path: Path | None,
+    train_artifact_sha256: str | None,
+    train_records_sha256: str,
+    operational_projection_id: str | None,
+    operational_projection_records_sha256: str | None,
+    evaluator_contract_id: str | None,
+    evaluator_contract_records_sha256: str | None,
+) -> TrainingDataCustody | None:
+    """Build complete custody for remediated profiles or no custody for legacy."""
+    optional = (
+        train_artifact_path,
+        train_artifact_sha256,
+        operational_projection_id,
+        operational_projection_records_sha256,
+        evaluator_contract_id,
+        evaluator_contract_records_sha256,
+    )
+    if all(value is None for value in optional):
+        return None
+    if any(value is None for value in optional):
+        raise ValueError("explicit train custody inputs are incomplete")
+    assert train_artifact_path is not None
+    assert train_artifact_sha256 is not None
+    assert operational_projection_id is not None
+    assert operational_projection_records_sha256 is not None
+    assert evaluator_contract_id is not None
+    assert evaluator_contract_records_sha256 is not None
+    return TrainingDataCustody(
+        policy_id="explicit-train-artifact-only-v1",
+        train_artifact_path=PurePosixPath(train_artifact_path.as_posix()),
+        train_artifact_sha256=train_artifact_sha256,
+        train_records_sha256=train_records_sha256,
+        operational_projection_id=operational_projection_id,
+        operational_projection_records_sha256=(operational_projection_records_sha256),
+        evaluator_contract_id=evaluator_contract_id,
+        evaluator_contract_records_sha256=evaluator_contract_records_sha256,
+        validation_artifact_loaded=False,
+        final_test_artifact_loaded=False,
+        runtime_native_evidence_loaded=False,
+        rag_corpus_split="train",
+        all_framework_records_train_scoped=True,
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -141,6 +252,7 @@ class SFTManifest:
     model_config_sha256: str
     training_config_sha256: str
     repository: RepositoryIdentity
+    data_custody: TrainingDataCustody | None
     environment: RuntimeEnvironment | None
     inspection: ModelInspection | None
     memory: CudaMemory
@@ -167,8 +279,10 @@ class SFTManifest:
     failure: FailureRecord | None
 
     def __post_init__(self) -> None:
-        if self.schema_version != 1 or self.artifact_kind != "sft_training":
+        if self.schema_version not in {1, 2} or self.artifact_kind != "sft_training":
             raise ValueError("SFT manifest identity is unsupported")
+        if (self.schema_version == 1) != (self.data_custody is None):
+            raise ValueError("SFT manifest data custody differs from schema")
         _validate_common(
             run_id=self.run_id,
             created_at=self.created_at_utc,
@@ -236,6 +350,7 @@ class DPOManifest:
     profile_config_sha256: str
     resolved_training_config_sha256: str
     repository: RepositoryIdentity
+    data_custody: TrainingDataCustody | None
     environment: RuntimeEnvironment | None
     inspection: ModelInspection | None
     memory: CudaMemory
@@ -293,8 +408,10 @@ class DPOManifest:
     failure: FailureRecord | None
 
     def __post_init__(self) -> None:
-        if self.schema_version != 1 or self.artifact_kind != "dpo_training":
+        if self.schema_version not in {1, 2} or self.artifact_kind != "dpo_training":
             raise ValueError("DPO manifest identity is unsupported")
+        if (self.schema_version == 1) != (self.data_custody is None):
+            raise ValueError("DPO manifest data custody differs from schema")
         _validate_common(
             run_id=self.run_id,
             created_at=self.created_at_utc,
@@ -434,6 +551,7 @@ class ContextualDPOManifest:
     profile_config_sha256: str
     resolved_training_config_sha256: str
     repository: RepositoryIdentity
+    data_custody: TrainingDataCustody | None
     environment: RuntimeEnvironment | None
     inspection: ModelInspection | None
     memory: CudaMemory
@@ -497,8 +615,13 @@ class ContextualDPOManifest:
     failure: FailureRecord | None
 
     def __post_init__(self) -> None:
-        if self.schema_version != 1 or self.artifact_kind != "contextual_dpo_training":
+        if (
+            self.schema_version not in {1, 2}
+            or self.artifact_kind != "contextual_dpo_training"
+        ):
             raise ValueError("contextual DPO manifest identity is unsupported")
+        if (self.schema_version == 1) != (self.data_custody is None):
+            raise ValueError("contextual manifest data custody differs from schema")
         _validate_common(
             run_id=self.run_id,
             created_at=self.created_at_utc,
@@ -512,7 +635,11 @@ class ContextualDPOManifest:
         if (
             self.method != "contextual_preservation_dpo_qlora"
             or not self.contextual_enabled
-            or self.ordinary_baseline_mode_id != "exact-issue-014-ordinary-dpo-v1"
+            or self.ordinary_baseline_mode_id
+            not in {
+                "exact-issue-014-ordinary-dpo-v1",
+                "isolated-operational-ordinary-dpo-v1",
+            }
             or self.objective_id != "equal-record-contextual-preservation-dpo-v1"
         ):
             raise ValueError("contextual DPO manifest policy is unsupported")
@@ -672,8 +799,10 @@ def utc_now_text() -> str:
     return datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
-def collect_repository_identity(root: Path | None = None) -> RepositoryIdentity:
-    """Collect Git commit/branch/dirty state without requiring Git at runtime."""
+def collect_repository_identity(
+    root: Path | None = None, *, require_clean: bool = False
+) -> RepositoryIdentity:
+    """Collect commit, tree, source hash, and dirty state; optionally fail closed."""
     cwd = root or Path.cwd()
     try:
         commit = subprocess.run(
@@ -690,6 +819,13 @@ def collect_repository_identity(root: Path | None = None) -> RepositoryIdentity:
             capture_output=True,
             text=True,
         ).stdout.strip()
+        tree = subprocess.run(
+            ["git", "rev-parse", "HEAD^{tree}"],
+            cwd=cwd,
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
         dirty = bool(
             subprocess.run(
                 ["git", "status", "--porcelain"],
@@ -699,9 +835,27 @@ def collect_repository_identity(root: Path | None = None) -> RepositoryIdentity:
                 text=True,
             ).stdout.strip()
         )
-    except (OSError, subprocess.CalledProcessError):
-        return RepositoryIdentity("unavailable", "unavailable", None)
-    return RepositoryIdentity(commit or "unavailable", branch or "detached", dirty)
+        source_hash = hash_python_source_tree()
+    except (OSError, subprocess.CalledProcessError, ManifestError):
+        identity = RepositoryIdentity("unavailable", "unavailable", None)
+    else:
+        identity = RepositoryIdentity(
+            commit or "unavailable",
+            branch or "detached",
+            dirty,
+            tree or "unavailable",
+            source_hash,
+        )
+    if require_clean and (
+        identity.git_commit == "unavailable"
+        or identity.git_tree == "unavailable"
+        or identity.source_tree_sha256 == "unavailable"
+        or identity.git_dirty is not False
+    ):
+        raise ManifestError(
+            "training requires a clean committed source identity with Git tree"
+        )
+    return identity
 
 
 def write_manifest(
@@ -796,6 +950,13 @@ def safe_run_directory(output_root: Path, run_id: str) -> Path:
     """Return a repository-local ignored output path after strict checks."""
     if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", run_id) is None:
         raise ManifestError("run_id must be path-safe")
+    if run_id in {
+        "issue-015-12b-contextual-dpo-smoke-seed-14001",
+        "issue-015-12b-contextual-dpo-smoke-seed-14001-raw",
+    }:
+        raise ManifestError(
+            "historical Issue 015 run IDs are immutable and cannot be reused"
+        )
     if output_root.is_absolute():
         raise ManifestError("model output root must be repository-relative")
     allowed = Path("experiments/outputs").resolve()
