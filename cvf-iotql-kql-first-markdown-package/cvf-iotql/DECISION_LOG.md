@@ -1895,6 +1895,85 @@ differs; if a historical adapter is loaded; if validation/test/evaluator data
 enters a framework or prompt; or if native execution is attempted with
 anything other than the immutable sole candidate and train-only synthetic data.
 
+## D-038 — Record the Issue 015 remediation smoke disposition
+
+**Status:** Accepted
+**Date:** 2026-07-18
+**Owners:** analyst-vpaklatzis-01, Codex
+
+**Context:** The D-037 contextual run completed its sole optimizer step from
+the corrected D-036 SFT upstream. Its clean-source manifest has file SHA-256
+`efe087abe391763f6f4efe42ff49834e879581379bce4a51ab43443e34e14652`,
+semantic SHA-256
+`419c2ccfdb93015d7417d6ab2146f9793c0a0812862724dcd335b223bc6fad90`,
+and adapter SHA-256
+`defa651bdbede88f22c15525a4b672641529deaea0daa903b340131a1996a8b6`.
+The manifest records all nine framework rows as train-scoped, no validation or
+final-test artifact, no runtime native-evidence load, an unchanged fixed
+reference, and reloaded reference values.
+
+The sole D-023 candidate was written first with raw-output file SHA-256
+`25a787a967499d7c284eeed6aaeee704c6bc0e274125b52f38f1430860fe8aa0`.
+It parsed, passed static validation, and executed once under an explicit causal
+window against 288 query-visible rows from only the synthetic train scenario.
+The fixture SHA-256 was
+`c8daf4ae133cea58ed1e0721bfefbcf9340f8198010f6621ba44f7841a0e2157`;
+no hidden-label artifact was written or ingested. The verification file
+SHA-256 is
+`8dc8fc8d073992948ed14e08b29839a1c16671e921b0519fe371fcb793d140cb`.
+
+The candidate came from a non-applicable preservation pair whose operational
+context explicitly requested hourly batch reporting. It nevertheless changed
+the query's EventTime bin from one hour to five minutes. This is an observable
+preservation failure. No hidden-label behavior was evaluated and no behavioral
+credit is assigned.
+
+**Decision:** Accept the run only as a completed engineering remediation smoke
+for train-isolated SFT/contextual save, reload, reference, structured-output,
+and native-execution mechanics. Bind the actual evidence in
+`experiments/attestations/issue-015-remediation-smoke-v1.json`, file SHA-256
+`848d4934e3e15b1fae25b172e86b1d3bddeed6729e75a0735264d876cd5d6da9`.
+Do not classify the candidate as preservation-correct, do not compute research
+metrics from it, and do not use native execution success as behavioral credit.
+
+Retain all prior Issue 013–015 adapters as historical-only and generally
+warm-start-ineligible. Retain the two new remediation adapters as
+engineering-only; the corrected SFT checkpoint is scoped solely to this
+completed remediation chain, and neither new adapter is a scientific result or
+a generally approved warm start. Keep the full multi-seed and final-test gates
+closed. Independent human approval of the operational projection remains
+required before a scientific comparison.
+
+**Rationale:** The mechanics acceptance criteria are directly evidenced, while
+the one observable preservation decision is incorrect. Separating these
+outcomes avoids turning executability into model-quality evidence and preserves
+the failed near-twin behavior for later diagnosis without changing the prompt,
+candidate, expected output, or budget after inspection.
+
+**Alternatives considered:**
+
+- Generate another candidate — rejected because D-023 fixes one candidate and
+  zero retries.
+- Change the near-twin target or expected output — rejected because that would
+  adapt the protocol after inspecting model output.
+- Score the executed query against hidden labels — rejected because the smoke
+  did not preregister a behavioral evaluation and final-test access remains
+  prohibited.
+- Treat native execution as preservation success — rejected because execution
+  validity and contextual preservation are independent outcomes.
+
+**Consequences:** The Issue 015 audit remediation has complete engineering
+evidence and a visible negative preservation disposition. It supplies no
+research-performance claim. The smallest next scientific step is independent
+human review of the seven-record operational projection, followed by a
+separately preregistered multi-seed design that does not use this smoke output
+for checkpoint or protocol selection.
+
+**Validation or revisit trigger:** Revisit if any referenced file changes; if
+the historical byte audit, train-only read guard, protected-value lint, or
+native integration suite fails; or if a future protocol proposes reusing this
+candidate, adapter, or observed preservation failure as a selection signal.
+
 ## ADR template
 
 ```markdown

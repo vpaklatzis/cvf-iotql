@@ -481,7 +481,8 @@ multi-seed effectiveness, Correction Gain, Spillover Harm, preservation-rate,
 generalization, production, or performance result is claimed; generated
 model artifacts remain ignored.
 
-Research-integrity amendment (D-035, active 015R gate): the completed Issue
+Research-integrity amendment (D-035 through D-038, completed 015R engineering
+gate): the completed Issue
 015 run and every completed Issue 013–015 adapter are now classified as
 historical engineering evidence only. They are ineligible for scientific
 comparison and ineligible as warm-start checkpoints because the pre-remediation
@@ -491,8 +492,15 @@ label ID, anomaly boundary, native result row, or final-test row in framework
 input. A corrected experiment must use the separately hashed operational
 projection and evaluator contract, the immutable train-only artifact, a clean
 source commit/tree, and a new run ID. Full multi-seed training and final-test
-evaluation remain blocked until 015R is complete and its operational projection
-receives any review required for scientific use.
+evaluation remain blocked until the operational projection receives independent
+human approval and a new scientific protocol is preregistered. The corrected
+smoke used new clean-source SFT and contextual run IDs, explicit train-only
+custody, one optimizer step per stage, and one raw-first candidate. That
+candidate parsed and executed natively on train-only synthetic telemetry, but
+it changed the one-hour bin in a non-applicable hourly-reporting near twin. It
+therefore receives no preservation or behavioral credit. No ordinary-DPO
+optimizer run, full multi-seed run, validation selection, or final-test
+evaluation was performed.
 
 ### 016 — Candidate execution and reranking
 

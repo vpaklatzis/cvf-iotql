@@ -361,6 +361,18 @@ flag, train-artifact/projection/contract hashes, and negative validation/test
 access attestations. The 015R smoke retains one candidate, zero retries, zero
 repairs, and the 768-token ceiling and produces no research-performance claim.
 
+D-036 through D-038 record the completed engineering remediation. A corrected
+one-step SFT bootstrap and one-step contextual adapter were launched from clean
+commits with explicit train custody; the ordinary profile was validated only as
+the exact disabled-contextual reduction and was not trained. The sole raw-first
+candidate parsed and executed once against only synthetic train-family
+telemetry under an explicit causal window. It changed a one-hour bin to five
+minutes in a non-applicable hourly-reporting near twin, so preservation is
+incorrect and behavioral credit is zero. Hidden-label behavior and final-test
+data were not evaluated. Full multi-seed and final-test gates remain closed
+pending independent review of the operational projection and a new
+preregistration.
+
 ## 15. Preregistration checklist
 
 Before final test execution, freeze and hash:

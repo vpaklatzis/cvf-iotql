@@ -1,0 +1,202 @@
+{
+  "schema_version": 1,
+  "attestation_id": "issue-015-remediation-smoke-v1",
+  "recorded_at_utc": "2026-07-18T14:38:32Z",
+  "classification": "engineering_remediation_smoke",
+  "protocol_decision_ids": [
+    "D-035",
+    "D-036",
+    "D-037"
+  ],
+  "scientific_comparison_eligible": false,
+  "performance_benchmark": false,
+  "full_multi_seed_experiment_run": false,
+  "final_test_evaluation_run": false,
+  "historical_issue_015": {
+    "classification": "historical_engineering_smoke",
+    "scientific_comparison_eligible": false,
+    "warm_start_eligible": false,
+    "attestation_path": "experiments/attestations/issue-015-historical-source-v1.json",
+    "attestation_file_sha256": "5ed48800151f04acf41a183dc804c6bc788e254094340f8b889710a3bcb36e29",
+    "immutable_manifest_file_sha256": "4b6fc089364c060f27c23462a4091fc5eaf9ff17bf3f29a7dc7611aab43e63a2",
+    "byte_identity_rechecked": true
+  },
+  "corrected_inputs": {
+    "operational_projection": {
+      "path": "data/annotations/pilot-operational-feedback-v1.json",
+      "review_status": "engineering_review_candidate",
+      "file_sha256": "e104b61ea3685785fda62e2b2be4ed04c56ad0998848a3678e80fbef6f7dddab",
+      "records_sha256": "d091d07febc775b554144a2df7d3c095912cde40d517a92fb5c30bc38089090c"
+    },
+    "evaluator_contract": {
+      "path": "data/evaluator/pilot-feedback-evaluator-contract-v1.json",
+      "file_sha256": "de94268d33be73d1b3d804fad103c225c1089c015bd5975860f6279e24ea5435",
+      "records_sha256": "3f0660734884065629fd89441958bd72264843180a3b34dc0af4fde84d77e2e6"
+    },
+    "train_artifact": {
+      "path": "data/model_inputs/pilot-operational-v1/train/artifact.json",
+      "file_sha256": "cd65a26e24a2908f334cf06a891867bebdf76da49027bbb98d51f79d8974e30c",
+      "records_sha256": "52aed6785b512e3b67033726e7b7d809d5d3abde97504506a08253e72cc6095f",
+      "record_count": 12,
+      "contextual_framework_record_count": 9,
+      "split": "train"
+    },
+    "validation_artifact": {
+      "path": "data/model_inputs/pilot-operational-v1/validation/artifact.json",
+      "file_sha256": "51c45ecb41ee50388289a747b9dbb88962ef812db51cccf8ba850d43017eead5",
+      "loaded_by_training": false
+    },
+    "test_artifact": {
+      "path": "data/model_inputs/pilot-operational-v1/test/artifact.json",
+      "file_sha256": "78f5b08dc0a93cf5a8e77929750a27cf5fdcd2f225505d5660da57394e05d3dd",
+      "loaded_by_training": false,
+      "evaluated": false
+    },
+    "prior_model_input_audit": {
+      "path": "experiments/attestations/issues-013-015-model-input-audit-v1.json",
+      "file_sha256": "1a3578b8215dd58b63d990c581a13552630e69f6adaa0940eaa13bd48aadc67d",
+      "corrected_protected_value_matches": 0
+    }
+  },
+  "sft_bootstrap": {
+    "run_id": "issue-015r-12b-operational-sft-smoke-seed-13001",
+    "status": "completed",
+    "configured_optimizer_steps": 1,
+    "completed_optimizer_steps": 1,
+    "source_commit": "c10d43727f3c4e94be409acb5f810a7e30b6bacc",
+    "git_tree": "c20f105d86ca1717c15fe9af8854fe4745ffeba1",
+    "git_dirty": false,
+    "source_tree_sha256": "01ce516170e123e05d63b311d0350fa8e54e62c36ffd835adfc13806367b7e43",
+    "manifest_path": "experiments/outputs/training/remediation/sft/issue-015r-12b-operational-sft-smoke-seed-13001/manifest.json",
+    "manifest_semantic_sha256": "cf64ff8e37bdb1aeac5ef2ebc4a7d75ae1f4e4338eb886726fdf5bb3fa19b7bd",
+    "manifest_file_sha256": "bfe1e3f480adb1eabb09b7af0a606baefd7b256fd6feeb33c6ee6a2415f7f42a",
+    "adapter_sha256": "6f719a380e37078d8e89289cd0a7cb8e4650df59cbcafc8e1a170a0ccb810673",
+    "final_test_artifact_loaded": false,
+    "runtime_native_evidence_loaded": false,
+    "research_result": false
+  },
+  "remediation_upstream": {
+    "checkpoint_id": "gemma4-12b-sft-operational-remediation-upstream-v1",
+    "config_path": "configs/training/gemma4_12b_sft_remediation_frozen.toml",
+    "config_file_sha256": "1a89adba9fde80484c9cbe689341d2e6ee3cdbcb854e46e7428d2477181a77a7",
+    "config_semantic_sha256": "ea2a11653d76555c51e0f8310aa9f143ea736c81d35a4388e61a79bea7d71cf8",
+    "behavioral_gate_completed": false,
+    "native_execution_completed": false,
+    "scientific_comparison_eligible": false,
+    "general_warm_start_eligible": false,
+    "remediation_chain_warm_start_eligible": true
+  },
+  "contextual_smoke": {
+    "run_id": "issue-015r-12b-contextual-dpo-smoke-seed-14001-v1",
+    "status": "completed",
+    "configured_optimizer_steps": 1,
+    "completed_optimizer_steps": 1,
+    "source_commit": "91812796667e22ad2556a4c5158a6fc86734362c",
+    "git_tree": "97ab9cf7cc7c07e927a88d1cec0695e0bde4bb81",
+    "git_dirty": false,
+    "source_tree_sha256": "158da47e2fe89fc7eb84c4c902886f9bbf8cefe83a60e3463b7ae4ca878297bb",
+    "profile_config_path": "configs/training/gemma4_12b_contextual_dpo_remediation_seed_14001.toml",
+    "profile_config_file_sha256": "2dc1feabe70774142f99ba0abfaf25b3443489a6a8cf4f8d194aaaf519aae212",
+    "profile_config_semantic_sha256": "18e1d4a29ab54f1f14a7e380cba4e6600180f79b7e70bd95f4f8f1032fbee2d9",
+    "ordinary_reduction_config_path": "configs/training/gemma4_12b_dpo_remediation_seed_14001.toml",
+    "ordinary_reduction_config_file_sha256": "0c5a8a8da96a865a73179c950d811c870286ca17482c7b00cb6dafafeb0c1cc1",
+    "ordinary_reduction_config_semantic_sha256": "3b620d299e4cd318249cd89d0fe86337850d56a4ac7ef7fd0758fe7d8df56f5d",
+    "contextual_dataset_sha256": "d0c34ca36f631b750d7f49167c49a078e05cdeb3cbbde26adcefceeb6b407462",
+    "framework_dataset_sha256": "f659606a7831bc1f93505d3044e7f04ce7fd0c61ef7cae203e7b47f9255f0ffe",
+    "manifest_path": "experiments/outputs/training/remediation/contextual/seed-14001/issue-015r-12b-contextual-dpo-smoke-seed-14001-v1/manifest.json",
+    "manifest_semantic_sha256": "419c2ccfdb93015d7417d6ab2146f9793c0a0812862724dcd335b223bc6fad90",
+    "manifest_file_sha256": "efe087abe391763f6f4efe42ff49834e879581379bce4a51ab43443e34e14652",
+    "adapter_sha256": "defa651bdbede88f22c15525a4b672641529deaea0daa903b340131a1996a8b6",
+    "reference_logps_file_sha256": "94120a52db2180e9a62422d1dae31559e996863c767f01a1d00e02d3d1510850",
+    "reference_logps_reloaded": true,
+    "fixed_reference_unchanged": true,
+    "framework_record_counts": {
+      "applicable_correction": 3,
+      "malicious_case_preservation": 3,
+      "non_applicable_preservation": 3
+    },
+    "final_test_artifact_loaded": false,
+    "runtime_native_evidence_loaded": false,
+    "research_result": false,
+    "performance_benchmark": false
+  },
+  "sole_candidate": {
+    "run_id": "issue-015r-12b-contextual-dpo-smoke-seed-14001-v1-raw",
+    "source_split": "train",
+    "source_pair_type": "non_applicable_preservation",
+    "candidate_count": 1,
+    "maximum_output_tokens": 768,
+    "provider_retry_count": 0,
+    "syntax_repair_attempts": 0,
+    "raw_output_path": "experiments/outputs/verification/issue-015r-12b-contextual-dpo-smoke-seed-14001-v1-raw/raw-output.json",
+    "raw_output_file_sha256": "25a787a967499d7c284eeed6aaeee704c6bc0e274125b52f38f1430860fe8aa0",
+    "verification_path": "experiments/outputs/verification/issue-015r-12b-contextual-dpo-smoke-seed-14001-v1-raw/verification.json",
+    "verification_file_sha256": "8dc8fc8d073992948ed14e08b29839a1c16671e921b0519fe371fcb793d140cb",
+    "raw_output_bound_before_execution": true,
+    "parse_status": "valid",
+    "static_validation_status": "valid",
+    "query_sha256": "3da0161bb81f7c24fd6a489d6cb9f012774370766ac9bbba0f86a18cd43a1421",
+    "native_execution_status": "executed",
+    "behavioral_credit_assigned": false
+  },
+  "native_execution": {
+    "backend_id": "kusto-emulator-v1",
+    "endpoint_binding": "loopback",
+    "database": "cvf_iotql_issue015r_9181279",
+    "database_detached_after_run": true,
+    "scenario_family": "device_rate_fleet_aggregation",
+    "query_visible_fixture_rows": 288,
+    "query_visible_fixture_sha256": "c8daf4ae133cea58ed1e0721bfefbcf9340f8198010f6621ba44f7841a0e2157",
+    "hidden_label_artifact_written": false,
+    "hidden_labels_ingested": false,
+    "analysis_start_utc": "2026-01-14T10:00:00Z",
+    "analysis_end_utc": "2026-01-14T10:30:00Z",
+    "interval_semantics": "half_open",
+    "causal_time_policy_id": "event-time-half-open-ingestion-cutoff-v1",
+    "execution_timeout_seconds": 30.0,
+    "execution_succeeded": true,
+    "result_rows_used_for_behavioral_scoring": false,
+    "performance_benchmark": false
+  },
+  "preservation_disposition": {
+    "case_role": "non_applicable",
+    "expected_action": "preserve the requested one-hour batch-reporting query",
+    "observed_action": "changed the EventTime bin from one hour to five minutes",
+    "preservation_correct": false,
+    "hidden_label_behavior_evaluated": false,
+    "behavioral_credit_assigned": false,
+    "interpretation": "The smoke passed train-isolated save, reload, parse, static-validation, and native-execution mechanics, but its sole candidate did not preserve the non-applicable near twin. This is not a research-performance result."
+  },
+  "model_visible_input_audit": {
+    "protected_evaluator_terms_found": [],
+    "protected_identifiers_found": [],
+    "hidden_label_ids_found": [],
+    "anomaly_boundaries_found": [],
+    "final_test_record_ids_found": []
+  },
+  "validation_evidence": {
+    "format_check": "passed",
+    "lint": "passed",
+    "typecheck": "passed",
+    "unit_tests": {
+      "status": "passed",
+      "passed": 451
+    },
+    "native_kusto_integration_tests": {
+      "status": "passed",
+      "passed": 6
+    },
+    "historical_byte_identity_recheck": "passed",
+    "targeted_issue_015_integrity_tests": {
+      "status": "passed",
+      "passed": 4
+    }
+  },
+  "remaining_gates": [
+    "The operational projection remains an engineering review candidate and needs independent human approval before scientific comparison.",
+    "No full three-seed run has been performed.",
+    "No validation-based checkpoint selection policy has been exercised.",
+    "No final-test artifact, native evidence, or evaluation has been opened or run.",
+    "The sole non-applicable preservation candidate changed the query and therefore receives no preservation or behavioral credit."
+  ]
+}

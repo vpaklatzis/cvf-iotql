@@ -1,7 +1,7 @@
 # Issue 015 research-integrity remediation
 
 **Issue or milestone:** 015R — Issue 015 research-integrity remediation
-**Status:** Active
+**Status:** Complete
 **Owner:** Codex
 **Created:** 2026-07-18
 **Last updated:** 2026-07-18
@@ -387,8 +387,22 @@ actually run.
   measured SFT manifest/adapter, rendered and froze ordinary/contextual
   framework hashes, and preregistered the one-step contextual run plus sole
   candidate in D-037.
-- [ ] Commit and run the contextual remediation smoke from a clean tree.
-- [ ] Recompute historical hashes and complete validation/evidence reporting.
+- [x] 2026-07-18: Committed the contextual launch profile at
+  `91812796667e22ad2556a4c5158a6fc86734362c`, confirmed its clean Git tree and
+  preregistered source hash, and completed exactly one contextual optimizer
+  step. Adapter SHA-256 is
+  `defa651bdbede88f22c15525a4b672641529deaea0daa903b340131a1996a8b6`.
+- [x] 2026-07-18: Recorded the sole candidate before parsing, then executed its
+  statically valid KQL once through native Kusto against 288 train-family rows
+  under the explicit causal window. No hidden-label artifact was written or
+  ingested, and the disposable database was detached.
+- [x] 2026-07-18: Recorded that the candidate incorrectly changed the time bin
+  for the non-applicable hourly-reporting near twin. It receives no
+  preservation or behavioral credit and triggered no retry or expected-output
+  change.
+- [x] 2026-07-18: Recomputed historical hashes, ran all static/unit/integrity
+  gates and six native Kusto integration tests, committed a machine-readable
+  smoke attestation, and retained the full multi-seed/final-test gates.
 
 ## Discoveries and surprises
 
@@ -427,7 +441,58 @@ actually run.
 
 ## Outcomes and retrospective
 
-Pending implementation and actual validation. This section will list exact
-artifact hashes, file-read evidence, native execution disposition, historical
-byte-identity recheck, commands run, remaining risks, and every adapter
-reclassified as historical-only.
+The immutable historical Issue 015 manifest remains file SHA-256
+`4b6fc089364c060f27c23462a4091fc5eaf9ff17bf3f29a7dc7611aab43e63a2`.
+The post-hoc source attestation is file SHA-256
+`5ed48800151f04acf41a183dc804c6bc788e254094340f8b889710a3bcb36e29`.
+All ten completed prior Issue 013–015 adapters are classified as historical
+engineering evidence, scientific-comparison-ineligible, and
+warm-start-ineligible. No historical artifact was rewritten.
+
+The seven-record operational projection has records SHA-256
+`d091d07febc775b554144a2df7d3c095912cde40d517a92fb5c30bc38089090c`;
+the separate evaluator contract has records SHA-256
+`3f0660734884065629fd89441958bd72264843180a3b34dc0af4fde84d77e2e6`.
+Semantic and protected-value audits found no evaluator term, protected
+identifier, hidden-label ID, anomaly boundary, or final-test record ID in the
+corrected model-visible rows. The train artifact is the sole runtime data
+input. File-open tests cover the corrected SFT, ordinary, and contextual
+builders and observe only that train path; every corrected RAG/framework row is
+train-scoped.
+
+The corrected SFT bootstrap manifest has semantic SHA-256
+`cf64ff8e37bdb1aeac5ef2ebc4a7d75ae1f4e4338eb886726fdf5bb3fa19b7bd`
+and adapter SHA-256
+`6f719a380e37078d8e89289cd0a7cb8e4650df59cbcafc8e1a170a0ccb810673`.
+The contextual manifest has semantic SHA-256
+`419c2ccfdb93015d7417d6ab2146f9793c0a0812862724dcd335b223bc6fad90`
+and adapter SHA-256
+`defa651bdbede88f22c15525a4b672641529deaea0daa903b340131a1996a8b6`.
+Both manifests record clean commits/trees, explicit train custody, no
+validation/final-test artifact, no runtime native evidence, and
+`research_result=false`.
+
+The sole raw output file SHA-256 is
+`25a787a967499d7c284eeed6aaeee704c6bc0e274125b52f38f1430860fe8aa0`;
+its verification file SHA-256 is
+`8dc8fc8d073992948ed14e08b29839a1c16671e921b0519fe371fcb793d140cb`.
+The exact candidate parsed, passed static validation, and executed natively
+with query SHA-256
+`3da0161bb81f7c24fd6a489d6cb9f012774370766ac9bbba0f86a18cd43a1421`.
+Executability is not behavioral credit. The source pair was non-applicable and
+requested hourly reporting, but the candidate changed one hour to five
+minutes. Preservation is therefore incorrect; hidden-label behavior was not
+evaluated.
+
+Actual final checks comprised formatting, linting, mypy, 451 unit tests, four
+targeted Issue 015 integrity tests, dependency consistency, deterministic
+projection/split/audit rematerialization, corrected-profile validation, and six
+marked native Kusto integration tests. Exact commands and outcomes are listed
+in the final handoff. The complete machine record is
+`experiments/attestations/issue-015-remediation-smoke-v1.json`, file SHA-256
+`848d4934e3e15b1fae25b172e86b1d3bddeed6729e75a0735264d876cd5d6da9`.
+
+Remaining risks are explicit: the operational projection is still an
+engineering review candidate; no full seed matrix, preregistered validation
+selection, final-test access, hidden-label behavioral evaluation, or research
+comparison occurred; and the sole near-twin candidate failed preservation.

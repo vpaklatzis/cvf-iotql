@@ -587,6 +587,17 @@ Future training manifests fail closed unless launched from a clean commit and
 record the Git tree, Python source hash, dirty flag, explicit train custody, and
 negative validation/test/runtime-evidence access attestations.
 
+D-036 through D-038 complete the bounded 015R engineering rerun. The corrected
+SFT bootstrap and contextual stage each completed one optimizer step under new
+clean-source run IDs. The remediation-only frozen checkpoint explicitly records
+that it has no behavioral gate, no scientific eligibility, and no general
+warm-start eligibility. One raw-first contextual candidate parsed and executed
+against 288 query-visible rows from the synthetic train family; hidden labels
+were neither written nor ingested. Execution validity did not imply contextual
+correctness: the candidate changed the time bin in a non-applicable hourly
+batch-reporting near twin and receives no preservation or behavioral credit.
+No full seed matrix or final-test evaluation was run.
+
 ## 16. SPL replication architecture
 
 After KQL completion:

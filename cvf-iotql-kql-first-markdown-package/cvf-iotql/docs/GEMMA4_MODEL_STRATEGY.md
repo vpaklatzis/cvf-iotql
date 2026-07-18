@@ -988,6 +988,17 @@ SFT adapter rather than any historical adapter. It runs under new IDs from a
 clean committed Git tree, attempts no full multi-seed study, opens no final-test
 artifact, and cannot be reported as model-quality evidence.
 
+D-036 through D-038 record that bounded smoke. The corrected SFT and contextual
+stages each completed one optimizer step, saved reversible adapters, and bound
+clean commit/tree/source identities plus explicit train custody. The ordinary
+profile was retained only as the exact disabled-contextual baseline and was not
+optimized. The sole 768-token-budget candidate parsed and executed through the
+common provider/native evaluator, but it incorrectly applied a finer time bin
+to a non-applicable hourly-reporting near twin. It receives no preservation or
+behavioral credit. The new adapters remain engineering-only; prior Issue
+013–015 adapters remain historical-only, and no adapter from this work is a
+generally approved scientific warm start.
+
 ## 27. Evaluation and reporting requirements
 
 For each model condition, report:
