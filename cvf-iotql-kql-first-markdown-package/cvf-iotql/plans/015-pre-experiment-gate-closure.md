@@ -362,8 +362,13 @@ task; equivalent contamination checks use synthetic temporary fixtures.
   checks, and all six permitted Kusto integration tests passed. The complete
   output/hash inventory is recorded in
   `experiments/attestations/issue-015-pre-experiment-gates-v1.json`.
-- [ ] Record the final static/unit/protected-open audit, commit outcome records,
-  and verify a clean tree.
+- [x] 2026-07-18: Final checks passed: 208 files formatted, Ruff clean,
+  MyPy clean across 196 source files, dependency check clean, packet and
+  preregistration validators clean, and 465 unit tests passed. The protected
+  open trace recorded three metadata-only directory opens for each protected
+  split and zero protected artifact-file opens. This distinction is preserved
+  in `issue-015-protected-open-audit-v1` rather than claimed as mount isolation.
+- [ ] Commit the final validation attestation and verify a clean tree.
 
 ## Discoveries and surprises
 
@@ -390,6 +395,11 @@ task; equivalent contamination checks use synthetic temporary fixtures.
 - The ordinary-DPO candidate executed successfully over 368 deterministic
   query-visible telemetry rows in a disposable database. No hidden-label file
   was materialized by this gate fixture, and no native timing was recorded.
+- The full unit-suite syscall trace shows that Git/repository identity checks
+  enumerated the protected validation and test directories three times each.
+  The stricter child-file search found no file open beneath either directory.
+  Therefore the supported claim is "no protected artifact file was read," not
+  "the protected directories were absent from the process filesystem."
 
 ## Decision log
 

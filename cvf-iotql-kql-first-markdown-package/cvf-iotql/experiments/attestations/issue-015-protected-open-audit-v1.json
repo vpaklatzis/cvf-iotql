@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "audit_id": "issue-015-protected-open-audit-v1",
+  "audit_date": "2026-07-18",
+  "source": {
+    "git_commit": "338ebbec88e38b3aaca0bee9de38f91a617a16c5",
+    "git_tree": "78762847bc146efc66fb2de3be01bb9391cbcefd",
+    "git_dirty_at_launch": false
+  },
+  "unit_suite": {
+    "command": "strace -f -e trace=openat -o /tmp/cvf-iotql-issue015g-unit-open.trace .venv/bin/python -m pytest -q tests/unit",
+    "exit_code": 0,
+    "outcome": "465 passed in 5.50s",
+    "trace_path": "/tmp/cvf-iotql-issue015g-unit-open.trace",
+    "trace_sha256": "e00a99c92682bd16aa3b6742a95fd253bf04577024d583c29b048a1eddf515c5",
+    "trace_line_count": 4463
+  },
+  "protected_path_audit": {
+    "directory_metadata_opens": {
+      "data/model_inputs/pilot-operational-v1/test/": 3,
+      "data/model_inputs/pilot-operational-v1/validation/": 3
+    },
+    "artifact_file_search_pattern": "pilot-operational-v1/(validation|test)/[^\\\"]",
+    "artifact_file_search_exit_code": 1,
+    "artifact_file_search_matches": [],
+    "validation_artifact_file_open_count": 0,
+    "final_test_artifact_file_open_count": 0,
+    "final_test_native_evidence_file_open_count": 0,
+    "interpretation": "Repository/source-identity inspection enumerated protected directory metadata. No file inside either protected split directory was opened. This is not represented as filesystem-level mount isolation."
+  },
+  "data_custody": {
+    "validation_artifact_loaded": false,
+    "final_test_artifact_loaded": false,
+    "final_test_evaluated": false,
+    "final_test_hash_recomputed": false,
+    "protected_hashes_used_from_prior_attestation_only": true,
+    "hidden_label_artifact_entered_model_input": false
+  },
+  "classification": {
+    "engineering_integrity_audit": true,
+    "research_result": false,
+    "performance_benchmark": false
+  }
+}
