@@ -1,0 +1,19 @@
+schema_version = 1
+policy_id = "validity-first-label-blind-v1"
+policy_version = 1
+mode = "label_blind"
+candidate_count = 4
+allowed_behavior_evidence_splits = []
+tie_breaker = "candidate_number_ascending"
+selection_order = [
+  "parse_success",
+  "output_schema_success",
+  "safe_disposition",
+  "static_valid",
+  "execution_success",
+  "query_available",
+  "negative_pipe_operator_count",
+  "negative_non_empty_line_count",
+  "negative_character_count",
+  "negative_candidate_number",
+]

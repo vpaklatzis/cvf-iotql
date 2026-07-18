@@ -1,0 +1,59 @@
+{
+  "diff_id": "pilot-scientific-protocol-v2-to-v3-diff",
+  "diff_payload_sha256": "b6e691c043b021891832cf7c4b1f40f01c1e2c95397d735d38c7a33dafaa580d",
+  "final_test_artifacts_opened": [],
+  "schema_version": 1,
+  "scientific_run_authorized": false,
+  "semantic_changes": [
+    {
+      "after": "exact detached projection and prompt approvals recorded and hash-bound",
+      "before": "two successor human approvals pending",
+      "field": "feedback_separation"
+    },
+    {
+      "after": 4,
+      "before": 1,
+      "field": "generation.candidate_count"
+    },
+    {
+      "after": "four fixed seeded candidates at temperature 0.2 and top_p 0.95",
+      "before": "deterministic greedy single candidate",
+      "field": "generation.sampling"
+    },
+    {
+      "after": "validity-first label-blind total order",
+      "before": "single-candidate no-rerank",
+      "field": "candidate_selection.primary"
+    },
+    {
+      "after": "train/validation-only engineering selector; forbidden on final test",
+      "before": "absent",
+      "field": "candidate_selection.behavior_aware_development"
+    },
+    {
+      "after": "human approval of the exact protocol v3 SHA-256",
+      "before": "Issue 015 projection and prompt approvals",
+      "field": "authorization_blockers"
+    }
+  ],
+  "source": {
+    "file_sha256": "5ffadbf1e42eac4fc1d542ac8dcd3377c71183f1d7dcb64211485df1fbefb613",
+    "path": "experiments/preregistration/pilot-scientific-protocol-candidate-v2.json",
+    "protocol_version": 2
+  },
+  "successor": {
+    "file_sha256": "cf43d4083b99717414c5b61bca0f7c76e17b5c406941aa42c126c54fa6ef009c",
+    "path": "experiments/preregistration/pilot-scientific-protocol-candidate-v3.json",
+    "payload_sha256": "b5032e17d5aebd0ebaed3dea4a36706f13021a3156a5b09b9a9de4cd1cd2cd30",
+    "protocol_version": 3
+  },
+  "unchanged_contracts": [
+    "model and tokenizer revisions",
+    "training seeds and adapter configurations",
+    "frozen grouped split membership and hashes",
+    "primary and secondary evaluation metrics",
+    "invalid-query zero-credit policy",
+    "validation checkpoint-selection rule",
+    "final-test two-person opening requirement"
+  ]
+}

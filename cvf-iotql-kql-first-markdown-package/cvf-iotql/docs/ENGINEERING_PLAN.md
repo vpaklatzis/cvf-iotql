@@ -463,6 +463,22 @@ retrieval/evaluator provenance and every attempt outcome. The native evaluator
 uses explicit UTC half-open analysis bounds, forwards the fixed timeout,
 normalizes backend errors, and does not expose result rows to inference.
 
+Issue 016 composes that raw-first runner with a detached selection layer rather
+than changing provider or native-execution semantics. The new generation
+policy fixes four candidates, and the label-blind policy emits one complete
+feature row per candidate, a total order, and a selected-candidate summary
+bound to the canonical source-run SHA-256. The immutable local recorder refuses
+changed rewrites. Parse, validation, execution, abstention, provider, and
+all-candidate-failure outcomes remain machine-readable.
+
+The primary selector never receives behavior evidence or native rows. A
+distinct development-only policy accepts complete query-hash-bound scores from
+train or validation; its schema rejects test evidence, final-test runs,
+hidden-label model visibility, incomplete candidate coverage, duplicates, and
+stale query hashes. Native Kusto integration uses only the committed synthetic
+smoke fixture and records correctness outcomes, not execution timings or
+performance comparisons.
+
 The local `validate-baselines` command verifies both policy hashes, seven cases,
 and the three-document train index without contacting a model. Unit tests use
 deterministic provider/backend doubles. A concrete Gemma/provider adapter,
@@ -642,9 +658,12 @@ lint rejects identical canonical prompts with incompatible chosen/rejected
 targets. A separate coverage builder resolves public approved episodes through
 the canonical query-fixture catalog and frozen compiler split config, proving
 QD-01/QD-02/QD-10 remain in train, QD-07/QD-09 in validation, and QD-05 in test.
-The separate projection review, prompt-rendering review, framework-input
-manifest, semantic diff, and preregistration v2 remain pending human approval;
-no new adapter or model output is produced.
+The separate projection review and prompt-rendering review are approved through
+the detached D-042 sidecars, closing 015H without changing either reviewed
+candidate. Issue 016 then regenerates preregistration candidate v3 with the
+four-candidate generation and label-blind reranking policy. Candidate v3
+remains a blocked review artifact; no new adapter, scientific model output,
+validation selection, or final-test access is authorized.
 
 ## 16. SPL replication architecture
 
@@ -671,6 +690,9 @@ validate-baselines
 validate-sft-configs
 validate-dpo-configs
 validate-contextual-dpo-configs
+build-issue-016-preregistration
+check-issue-016-preregistration
+validate-issue-016-preregistration
 preflight-gemma4-e4b
 preflight-gemma4-12b
 smoke-sft-gemma4-e4b

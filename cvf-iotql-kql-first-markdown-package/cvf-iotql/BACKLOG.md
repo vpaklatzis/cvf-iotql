@@ -546,12 +546,13 @@ QD-07/QD-09 are validation principles, and QD-05 is the test principle.
 QD-05, QD-07, and QD-09 were not moved into train. Consequently the current
 held-out pilot measures cross-principle generalization; within-principle
 transfer appears as train supervision but has no held-out scientific outcome
-under split v1. The successor projection-only review candidate, nine-prompt
-rendering packet, exact coverage matrix, framework-input manifest, semantic
-diff, and preregistration candidate v2 are immutable and pending review. The
-remaining scientific gate is a versioned human approval binding both successor
-review hashes, followed by the v2 authorization procedure. No model training,
-validation selection, final-test read, or adapter reclassification occurred.
+under split v1. The successor projection-only review candidate and nine-prompt
+rendering packet are immutable and approved through the detached records in
+D-042. Their validators bind exact candidate/payload hashes, reviewer identity
+and UTC timestamp, frozen coverage, and the approvals' explicit refusal to
+authorize scientific training or final-test access. This closes 015H without
+modifying the reviewed artifacts. No model training, validation selection,
+final-test read, or adapter reclassification occurred.
 
 ### 016 — Candidate execution and reranking
 
@@ -568,6 +569,28 @@ Acceptance criteria:
 
 - Final test labels are never used to select a candidate.
 - Reranking features and order are recorded.
+
+Implementation record: `plans/016-candidate-execution-reranking.md`. D-043
+adds a separate best-of-four policy and preserves the historical one-candidate
+controls. Every raw response is persisted before parsing/execution, every
+parsed non-abstaining candidate is sent through the existing native causal
+evaluator, and every terminal failure remains in the run manifest. The primary
+selector is label-blind and records a complete validity/execution/simplicity
+feature row plus total order for all four candidates; it receives neither
+native result rows nor behavior labels. An explicit engineering-only variant
+accepts hashed train/validation behavior evidence and fails closed on test
+runs, test evidence, incomplete evidence, duplicate evidence, or query-hash
+mismatch.
+
+The clean-database integration proof uses only committed synthetic telemetry:
+one parse failure and one prohibited management query remain visible, two
+read-only candidates execute, and the label-blind selector chooses the simpler
+executable query. This is mechanics evidence, not a performance result.
+Preregistration candidate v3 now freezes the four-candidate budget and selector
+with `scientific_run_authorized=false`; its exact SHA-256 is
+`cf43d4083b99717414c5b61bca0f7c76e17b5c406941aa42c126c54fa6ef009c`.
+Scientific training remains blocked until a detached human approval records
+that exact candidate.
 
 ### 017 — KQL core study
 

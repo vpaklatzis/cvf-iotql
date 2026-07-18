@@ -8,6 +8,15 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import cast
 
+from cvf_iotql.baselines.config import load_baseline_config
+from cvf_iotql.baselines.reranking import load_candidate_reranking_policy
+from cvf_iotql.training.review_approvals import (
+    PROJECTION_APPROVAL_PATH,
+    PROMPT_APPROVAL_PATH,
+    approval_record_payload_sha256,
+    validate_issue_015_human_review_approvals,
+)
+
 
 class PreregistrationError(ValueError):
     """Raised when the scientific protocol candidate is incomplete or unsafe."""
@@ -32,7 +41,7 @@ def validate_preregistration_candidate(path: Path) -> PreregistrationValidation:
     data = _read(path)
     raw = _object(json.loads(data), label="protocol")
     schema_version = raw.get("schema_version")
-    if schema_version not in {1, 2}:
+    if schema_version not in {1, 2, 3}:
         raise PreregistrationError("unsupported preregistration schema")
     if raw.get("status") != "preregistration_candidate":
         raise PreregistrationError("protocol is not a preregistration candidate")
@@ -42,19 +51,25 @@ def validate_preregistration_candidate(path: Path) -> PreregistrationValidation:
         raise PreregistrationError("final test was marked opened")
     blockers = _strings(raw.get("authorization_blockers"), label="blockers")
     feedback = _object(raw.get("feedback_separation"), label="feedback_separation")
-    if (
-        feedback.get("operational_projection_human_approved") is not False
-        or feedback.get("operational_projection_approval_record") is not None
-        or not blockers
-    ):
-        raise PreregistrationError("pending human projection gate is inconsistent")
-    if schema_version == 2 and (
-        feedback.get("projection_review_human_approved") is not False
-        or feedback.get("projection_review_approval_record") is not None
-        or feedback.get("prompt_rendering_human_approved") is not False
-        or feedback.get("prompt_rendering_approval_record") is not None
-    ):
-        raise PreregistrationError("successor human review gates are inconsistent")
+    if not blockers:
+        raise PreregistrationError(
+            "pending candidate requires an authorization blocker"
+        )
+    if schema_version < 3:
+        if (
+            feedback.get("operational_projection_human_approved") is not False
+            or feedback.get("operational_projection_approval_record") is not None
+        ):
+            raise PreregistrationError("pending human projection gate is inconsistent")
+        if schema_version == 2 and (
+            feedback.get("projection_review_human_approved") is not False
+            or feedback.get("projection_review_approval_record") is not None
+            or feedback.get("prompt_rendering_human_approved") is not False
+            or feedback.get("prompt_rendering_approval_record") is not None
+        ):
+            raise PreregistrationError("successor human review gates are inconsistent")
+    else:
+        _validate_successor_approvals(feedback, blockers=blockers)
     _verify_hash(
         Path(_text(feedback, "operational_projection_path")),
         _digest(feedback, "operational_projection_file_sha256"),
@@ -67,7 +82,7 @@ def validate_preregistration_candidate(path: Path) -> PreregistrationValidation:
         Path(_text(feedback, "review_packet_path")),
         _digest(feedback, "review_packet_file_sha256"),
     )
-    if schema_version == 2:
+    if schema_version >= 2:
         _verify_hash(
             Path(_text(feedback, "projection_review_path")),
             _digest(feedback, "projection_review_file_sha256"),
@@ -109,13 +124,18 @@ def validate_preregistration_candidate(path: Path) -> PreregistrationValidation:
         Path(_text(generation, "config_path")),
         _digest(generation, "config_file_sha256"),
     )
+    expected_generation_budget = (
+        (4, 0, 0, 768) if schema_version == 3 else (1, 0, 0, 768)
+    )
     if (
         generation.get("candidate_count"),
         generation.get("provider_retry_count"),
         generation.get("syntax_repair_attempts"),
         generation.get("max_output_tokens"),
-    ) != (1, 0, 0, 768):
+    ) != expected_generation_budget:
         raise PreregistrationError("generation budget differs from frozen policy")
+    if schema_version == 3:
+        _validate_issue_016_protocol(raw, generation=generation)
     evaluation = _object(raw.get("evaluation"), label="evaluation")
     _verify_hash(
         Path(_text(evaluation, "config_path")),
@@ -157,7 +177,7 @@ def validate_preregistration_candidate(path: Path) -> PreregistrationValidation:
         preservation.get("pair_types"), label="preservation pairs"
     ):
         raise PreregistrationError("preservation branch lacks malicious cases")
-    if schema_version == 2:
+    if schema_version >= 2:
         prompt_contracts = _object(
             raw.get("prompt_contracts"), label="prompt_contracts"
         )
@@ -213,6 +233,158 @@ def validate_preregistration_candidate(path: Path) -> PreregistrationValidation:
         final_test_opened=False,
         protected_artifacts_opened_by_validator=(),
     )
+
+
+def _validate_successor_approvals(
+    feedback: dict[str, object],
+    *,
+    blockers: tuple[str, ...],
+) -> None:
+    expected_blocker = (
+        "Human approval of the exact post-Issue-016 preregistration candidate "
+        "SHA-256 has not been recorded.",
+    )
+    if blockers != expected_blocker:
+        raise PreregistrationError("post-Issue-016 authorization blocker differs")
+    if (
+        feedback.get("operational_projection_human_approved") is not True
+        or feedback.get("projection_review_human_approved") is not True
+        or feedback.get("prompt_rendering_human_approved") is not True
+    ):
+        raise PreregistrationError("Issue 015 successor approvals are not recorded")
+    projection_path = Path(_text(feedback, "projection_review_approval_record"))
+    prompt_path = Path(_text(feedback, "prompt_rendering_approval_record"))
+    if (
+        projection_path != PROJECTION_APPROVAL_PATH
+        or Path(_text(feedback, "operational_projection_approval_record"))
+        != PROJECTION_APPROVAL_PATH
+        or prompt_path != PROMPT_APPROVAL_PATH
+    ):
+        raise PreregistrationError("Issue 015 approval path differs")
+    projection_file_sha256 = _digest(feedback, "projection_review_approval_file_sha256")
+    prompt_file_sha256 = _digest(feedback, "prompt_rendering_approval_file_sha256")
+    _verify_hash(projection_path, projection_file_sha256)
+    _verify_hash(prompt_path, prompt_file_sha256)
+    projection_record = _object(
+        json.loads(_read(projection_path)), label="projection approval"
+    )
+    prompt_record = _object(json.loads(_read(prompt_path)), label="prompt approval")
+    if approval_record_payload_sha256(projection_record) != _digest(
+        feedback, "projection_review_approval_payload_sha256"
+    ) or approval_record_payload_sha256(prompt_record) != _digest(
+        feedback, "prompt_rendering_approval_payload_sha256"
+    ):
+        raise PreregistrationError("Issue 015 approval payload hash differs")
+    approvals = validate_issue_015_human_review_approvals(
+        projection_approval_path=projection_path,
+        prompt_approval_path=prompt_path,
+    )
+    if (
+        approvals.projection_approval_file_sha256 != projection_file_sha256
+        or approvals.prompt_approval_file_sha256 != prompt_file_sha256
+        or approvals.scientific_training_authorized
+        or approvals.final_test_access_authorized
+        or approvals.protected_split_artifacts_opened
+    ):
+        raise PreregistrationError("Issue 015 approval custody differs")
+
+
+def _validate_issue_016_protocol(
+    raw: dict[str, object],
+    *,
+    generation: dict[str, object],
+) -> None:
+    generation_config = load_baseline_config(Path(_text(generation, "config_path")))
+    if (
+        generation_config.config_sha256 != _digest(generation, "config_semantic_sha256")
+        or generation_config.policy_id != "pilot-candidate-rerank-generation-v1"
+        or generation_config.candidate_count != 4
+        or generation_config.generation_seed != 16001
+        or generation_config.temperature != 0.2
+        or generation_config.top_p != 0.95
+        or generation_config.do_sample is not True
+        or generation_config.selection_policy_id != "validity-first-label-blind-v1"
+        or generation.get("candidate_seeds") != [16001, 16002, 16003, 16004]
+    ):
+        raise PreregistrationError("Issue 016 generation policy differs")
+
+    selection = _object(raw.get("candidate_selection"), label="candidate_selection")
+    primary = _object(selection.get("primary"), label="candidate_selection.primary")
+    behavior = _object(
+        selection.get("behavior_aware_development"),
+        label="candidate_selection.behavior_aware_development",
+    )
+    execution = _object(
+        selection.get("execution"), label="candidate_selection.execution"
+    )
+    primary_path = Path(_text(primary, "config_path"))
+    behavior_path = Path(_text(behavior, "config_path"))
+    _verify_hash(primary_path, _digest(primary, "config_file_sha256"))
+    _verify_hash(behavior_path, _digest(behavior, "config_file_sha256"))
+    primary_policy = load_candidate_reranking_policy(primary_path)
+    behavior_policy = load_candidate_reranking_policy(behavior_path)
+    if (
+        primary_policy.config_sha256 != _digest(primary, "config_semantic_sha256")
+        or primary.get("mode") != "label_blind"
+        or primary.get("policy_id") != primary_policy.policy_id
+        or primary.get("candidate_count") != 4
+        or primary.get("selection_order") != list(primary_policy.selection_order)
+        or primary.get("final_test_selector") is not True
+        or primary.get("behavior_evidence_used") is not False
+        or primary.get("final_test_labels_used") is not False
+        or primary.get("native_result_rows_available_to_selector") is not False
+    ):
+        raise PreregistrationError("label-blind candidate selector differs")
+    if (
+        behavior_policy.config_sha256 != _digest(behavior, "config_semantic_sha256")
+        or behavior.get("mode") != "behavior_aware_development"
+        or behavior.get("policy_id") != behavior_policy.policy_id
+        or behavior.get("candidate_count") != 4
+        or behavior.get("selection_order") != list(behavior_policy.selection_order)
+        or behavior.get("allowed_source_splits") != ["train", "validation"]
+        or behavior.get("final_test_eligible") is not False
+        or behavior.get("final_test_labels_allowed") is not False
+    ):
+        raise PreregistrationError("development candidate selector differs")
+    if (
+        execution.get("execute_every_parsed_non_abstaining_candidate") is not True
+        or execution.get("raw_output_recorded_before_parse_and_execution") is not True
+        or execution.get("candidate_failures_retained") is not True
+        or execution.get("execution_timeout_seconds") != 30.0
+        or execution.get("invalid_or_non_executable_behavioral_credit") != 0
+        or execution.get("native_rows_returned_to_model_or_selector") is not False
+        or execution.get("performance_benchmark") is not False
+    ):
+        raise PreregistrationError("candidate execution custody differs")
+
+    implementation = _object(
+        raw.get("issue_016_engineering_gate"), label="issue_016_engineering_gate"
+    )
+    if (
+        implementation.get("engineering_only") is not True
+        or implementation.get("scientific_training_performed") is not False
+        or implementation.get("scientific_model_generation_performed") is not False
+        or implementation.get("final_test_artifact_opened") is not False
+        or implementation.get("candidate_selection_record_schema_version") != 1
+    ):
+        raise PreregistrationError("Issue 016 engineering disposition differs")
+    source_files = _object(
+        implementation.get("source_file_sha256"),
+        label="issue_016_engineering_gate.source_file_sha256",
+    )
+    required_sources = {
+        "src/cvf_iotql/baselines/config.py",
+        "src/cvf_iotql/baselines/evaluator.py",
+        "src/cvf_iotql/baselines/reranking.py",
+        "src/cvf_iotql/baselines/runner.py",
+        "src/cvf_iotql/training/preregistration.py",
+    }
+    if set(source_files) != required_sources:
+        raise PreregistrationError("Issue 016 source-file binding differs")
+    for source_path, source_sha256 in source_files.items():
+        if not isinstance(source_sha256, str):
+            raise PreregistrationError("Issue 016 source hash must be text")
+        _verify_hash(Path(source_path), source_sha256)
 
 
 def _verify_hash(path: Path, expected: str) -> None:

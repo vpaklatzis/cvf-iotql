@@ -55,10 +55,21 @@ ISSUE_015_PRESERVATION_CONFIG ?= configs/evaluation/issue_015_gate_preservation_
 ISSUE_015_PRESERVATION_METHOD ?=
 ISSUE_015_PRESERVATION_RUN_ID ?=
 ISSUE_015_PRESERVATION_NATIVE_ARGS ?= --kusto-config $(KUSTO_CONFIG) --initialize-pilot-fixture
+ISSUE_016_PREREGISTRATION ?= experiments/preregistration/pilot-scientific-protocol-candidate-v3.json
 
 .PHONY: format format-check lint typecheck test test-integration validate-data validate-feedback compile-feedback validate-baselines validate-sft-configs validate-dpo-configs validate-contextual-dpo-configs validate-sft-gate validate-frozen-sft generate-pilot kusto-health kusto-up kusto-down kusto-initialize smoke-kusto preflight-gemma4-e4b preflight-gemma4-12b smoke-sft-gemma4-e4b smoke-sft-gemma4-12b smoke-dpo-gemma4-12b smoke-contextual-dpo-gemma4-12b verify-gemma4-adapter verify-gemma4-12b-adapter verify-dpo-adapter verify-contextual-dpo-adapter verify-sft-gate
 .PHONY: materialize-issue-015-remediation audit-issue-015-remediation validate-remediation-sft validate-remediation-contextual smoke-remediation-sft smoke-remediation-contextual-dpo verify-remediation-contextual-dpo
 .PHONY: build-issue-015-gate-packet check-issue-015-gate-packet validate-issue-015-preregistration run-issue-015-preference-diagnostic smoke-issue-015-ordinary-dpo run-issue-015-preservation-diagnostic
+.PHONY: build-issue-016-preregistration check-issue-016-preregistration validate-issue-016-preregistration
+
+build-issue-016-preregistration:
+	$(PYTHON) scripts/build_issue_016_preregistration.py --write
+
+check-issue-016-preregistration:
+	$(PYTHON) scripts/build_issue_016_preregistration.py --check
+
+validate-issue-016-preregistration:
+	$(PYTHON) scripts/validate_issue_016_preregistration.py --protocol $(ISSUE_016_PREREGISTRATION)
 
 build-issue-015-gate-packet:
 	$(PYTHON) scripts/build_issue_015_gate_packet.py --write

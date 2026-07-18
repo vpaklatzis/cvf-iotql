@@ -328,6 +328,24 @@ A validity-first selector may use:
 
 Never use final test labels to select among candidates.
 
+### Frozen Issue 016 candidate-selection amendment
+
+D-043 preserves the historical one-candidate controls and freezes a separate
+post-Issue-016 protocol candidate with four generation seeds (`16001` through
+`16004`), zero retries, zero repairs, a 768-token ceiling, low-temperature
+sampling, and a 30-second correctness timeout. Every raw response is written
+before parsing or execution; every parsed non-abstaining query is executed
+before selection, and all failure dispositions remain visible.
+
+The primary selector is `validity-first-label-blind-v1`. It records parse,
+output-schema, safe-disposition, static-validity, execution, query-availability,
+and static query-complexity features plus the complete order. It receives no
+native rows, hidden labels, behavior scores, or final-test labels. A separately
+typed behavior-aware selector may consume complete, query-hash-bound evidence
+only from train or validation and is forbidden on test. Native timing is not a
+ranking feature or performance benchmark. Invalid or non-executable selected
+queries still receive zero behavioral credit under the Issue 008 evaluator.
+
 ### Frozen Issue 011 pilot generation policy
 
 Before any model output or final-test inspection, D-023 freezes
@@ -340,6 +358,11 @@ ceiling, seed, and execution timeout. Every provider response is recorded
 before first-pass parsing or execution. Changing the number of attempts or the
 selection procedure requires a new protocol amendment that states whether
 model or final-test results were inspected.
+
+This historical policy remains the exact Issue 011/012 engineering control;
+it is not modified in place by D-043. Any post-Issue-016 scientific comparison
+uses the separately reviewed four-candidate policy only after preregistration
+candidate v3 receives detached human approval.
 
 ### Issue 015 research-integrity amendment
 
@@ -403,16 +426,20 @@ Every prompt renders a neutral operational task instead of a scenario-family or
 construction-role value. The frozen split remains QD-01/QD-02/QD-10 in train,
 QD-07/QD-09 in validation, and QD-05 in test. Its held-out evaluation therefore
 tests cross-principle generalization; it does not supply a held-out
-within-principle transfer outcome. The separate projection and prompt packets
-both require human approval before scientific training.
+within-principle transfer outcome. D-042 records detached human approvals for
+the exact projection and prompt packets without modifying either reviewed
+artifact. Those approvals close 015H but explicitly do not authorize
+scientific training or final-test access.
 
 The machine-readable preregistration candidate freezes the common revisions,
-split attestations, seeds, method configurations, `1/0/0/768` generation
-budget, metrics, validation-only selection policy, disabled early stopping,
-invalid-query policy, and two-person final-test opening procedure. Scientific
-training remains unauthorized until a versioned human decision approves the
-exact operational-projection packet; final-test opening additionally requires
-the preregistered protocol approval and checkpoint-freeze ceremony.
+split attestations, seeds, method configurations, `4/0/0/768` generation
+budget, exact label-blind selection order, metrics, validation-only checkpoint
+selection policy, disabled early stopping, invalid-query policy, and two-person
+final-test opening procedure. Candidate v3 SHA-256
+`cf43d4083b99717414c5b61bca0f7c76e17b5c406941aa42c126c54fa6ef009c`
+remains unauthorized until a versioned human decision approves that exact
+artifact. Final-test opening additionally requires completed scientific runs,
+frozen checkpoint hashes, and the separate two-person first-open ceremony.
 
 ## 15. Preregistration checklist
 

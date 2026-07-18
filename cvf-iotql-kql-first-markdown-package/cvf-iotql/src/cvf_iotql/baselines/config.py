@@ -128,6 +128,57 @@ class BaselineGenerationConfig:
                 raise ValueError(
                     "pilot-baseline-generation-v1 values are frozen by D-023"
                 )
+        if self.policy_id == "pilot-candidate-rerank-generation-v1":
+            reranking_values = (
+                self.policy_version,
+                self.response_schema_id,
+                self.generation_seed,
+                self.candidate_count,
+                self.provider_retry_count,
+                self.syntax_repair_attempts,
+                self.temperature,
+                self.top_p,
+                self.do_sample,
+                self.max_input_tokens,
+                self.max_output_tokens,
+                self.thinking_enabled,
+                self.execution_timeout_seconds,
+                self.selection_policy_id,
+                self.selection_order,
+            )
+            expected_reranking_values = (
+                1,
+                "cvf-iotql-model-output-v1",
+                16001,
+                4,
+                0,
+                0,
+                0.2,
+                0.95,
+                True,
+                4096,
+                768,
+                False,
+                30.0,
+                "validity-first-label-blind-v1",
+                (
+                    "parse_success",
+                    "output_schema_success",
+                    "safe_disposition",
+                    "static_valid",
+                    "execution_success",
+                    "query_available",
+                    "negative_pipe_operator_count",
+                    "negative_non_empty_line_count",
+                    "negative_character_count",
+                    "negative_candidate_number",
+                ),
+            )
+            if reranking_values != expected_reranking_values:
+                raise ValueError(
+                    "pilot-candidate-rerank-generation-v1 values are frozen by "
+                    "Issue 016"
+                )
         _require_digest(self.config_sha256, field_name="config_sha256")
 
     @property

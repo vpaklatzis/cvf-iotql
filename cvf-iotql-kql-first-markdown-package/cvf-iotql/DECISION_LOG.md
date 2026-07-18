@@ -2209,6 +2209,143 @@ identifier, transfer feedback is added, conditioned feedback differs from its
 projection hash, or a future protocol introduces a held-out within-principle
 transfer partition.
 
+## D-042 — Accept the Issue 015 operational-prompt successor through detached approvals
+
+**Status:** Accepted  
+**Date:** 2026-07-18  
+**Decision owner:** `analyst-vpaklatzis-01`  
+**Decision timestamp:** `2026-07-18T19:14:16Z`
+
+**Context:** D-041 produced two immutable review candidates and kept their
+human-review fields unfilled. The reviewer subsequently approved the exact
+projection-only candidate and exact nine-prompt packet while expressly
+withholding authorization for scientific training, final-test access, model
+outputs, experiment results, and performance claims.
+
+**Decision:** Record two detached, versioned approval sidecars rather than
+editing either reviewed candidate. The projection approval binds candidate
+SHA-256
+`641eb558411a0a406bb71e990149ba5d6201e5bafb9f08eba32e7d5279145489`;
+its approval file SHA-256 is
+`a5aa00e2bd65ffa4f94fb0e036cd9c08e4b2d22d91156b9133940dfc7dc99055`
+and approval-payload SHA-256 is
+`7f6bde876eeb3bad3e7141e536ce41077746ae7b9a2a6b8e9e2a32cc99b6e4df`.
+The prompt approval binds packet SHA-256
+`5d8c7dfff3f752c098c6eabfcac64f4de2758b4f555356567c9c8c47bea46feb`;
+its approval file SHA-256 is
+`03028bbbd63f57e6d1a0be267435937d6c6aae8b54286cb746591d160227bf08`
+and approval-payload SHA-256 is
+`1ee3e56496416ff6b9a959522ce7be43b2c88c406ab2f896a951318f6030ba9b`.
+
+The records preserve reviewer `analyst-vpaklatzis-01`, role `SOC Analyst`, and
+the exact UTC timestamp above. No confidence value was supplied, so confidence
+is stored as `null` with status `not_stated_in_approval`. Close 015H after the
+validator confirms candidate and payload hashes, all reviewer attestations,
+the frozen principle coverage, and explicit false science/final-test
+authorizations.
+
+**Rationale:** Detached records preserve immutable review custody and avoid
+representing automation as having filled human fields. Explicitly preserving
+the approval's narrow scope prevents prompt review from becoming implicit
+experiment authorization.
+
+**Alternatives considered:**
+
+- Set the candidate status fields to accepted in place — rejected because it
+  would change the exact reviewed bytes.
+- Infer reviewer confidence from prior catalog reviews — rejected because this
+  approval did not state confidence.
+- Treat prompt approval as scientific launch authorization — rejected because
+  the reviewer expressly excluded it.
+
+**Consequences:** The Issue 015 operational-prompt successor is closed. All
+existing adapters remain engineering-only and warm-start-ineligible. Candidate
+count and reranking are governed next by Issue 016, after which a new exact
+preregistration requires its own human approval.
+
+**Validation or revisit trigger:** Revisit if either approval, reviewed
+candidate, approval payload, coverage matrix, or reviewer scope changes.
+
+## D-043 — Freeze best-of-four label-blind candidate selection for protocol review
+
+**Status:** Accepted for engineering; scientific protocol approval pending  
+**Date:** 2026-07-18  
+**Owners:** analyst-vpaklatzis-01, Codex
+
+**Context:** The historical D-023 controls use one candidate and no reranking.
+Issue 016 requires multiple native candidate execution, a validity-first
+selector, and an optional behavior-aware development variant without allowing
+final-test labels to select an answer. Candidate count and selection alter the
+inference protocol, so the prior preregistration candidate cannot authorize the
+scientific run.
+
+**Decision:** Preserve D-023 and add a separate best-of-four policy. For each
+method, use candidate seeds `16001` through `16004`, zero provider retries,
+zero repairs, a 768-token maximum, `temperature=0.2`, `top_p=0.95`, sampling
+enabled, thinking disabled, and a 30-second correctness timeout. Record each
+raw response before parsing or execution, execute every parsed non-abstaining
+query, retain every failure, and create a detached selection record bound to
+the complete run manifest.
+
+The primary and final-test selector is `validity-first-label-blind-v1`. Its
+complete lexicographic order is parse success, output-schema success, safe
+disposition, static validity, native execution success, query availability,
+then fewer pipe operators, non-empty lines, and characters, with candidate
+number ascending as the final tie-breaker. It receives no result rows,
+behavior score, hidden labels, or final-test labels. The separate
+`validity-behavior-simplicity-development-v1` policy may add a hashed behavior
+score only from train or validation evidence; it rejects test runs and test
+evidence and is ineligible for final-test selection.
+
+The immutable configuration file/semantic SHA-256 pairs are:
+
+- generation:
+  `62bf28a23d85120995374f40c39279211f7d91274ada6d828e37da5ff4e18bf7` /
+  `aa2bb694056ec933274f7e929a74efa9050f0cd6e04e4d3e9940228676d68665`;
+- label-blind selection:
+  `944871a746c6b90985f5d168959be5f88242e62334f24767b69615fc41551f95` /
+  `2b05c7dd0ab839f53c3d6962b87d427adc0892e2a3831867128a13fdba20e8b6`;
+- behavior-aware development selection:
+  `be906c6266409957604a3544db572bea3eacbe7d0b32df5f540b14001d28b5fa` /
+  `183bdb9601bc5f0e2eb3a33d70afeb321aeb8327c83855c155777afd549b7259`.
+
+Publish preregistration candidate v3 with file SHA-256
+`cf43d4083b99717414c5b61bca0f7c76e17b5c406941aa42c126c54fa6ef009c`
+and payload SHA-256
+`b5032e17d5aebd0ebaed3dea4a36706f13021a3156a5b09b9a9de4cd1cd2cd30`.
+It binds the Issue 015 detached approvals and Issue 016 source/config hashes,
+retains `scientific_run_authorized=false` and `final_test_opened=false`, and
+has one blocker: human approval of that exact post-Issue-016 candidate. The v2
+candidate remains immutable but is superseded for launch review.
+
+**Rationale:** A detached label-blind selector permits bounded candidate choice
+without feeding native rows or benchmark labels back into inference. A
+separate typed development selector makes any train/validation behavior use
+visible and prevents an optional score from silently entering final-test
+selection.
+
+**Alternatives considered:**
+
+- Modify the historical one-candidate config — rejected because it would
+  invalidate prior engineering manifests.
+- Use final-test interval credit to rerank — rejected as direct test leakage.
+- Return native result rows to the model or selector — rejected because it
+  changes the method and can expose evaluator behavior.
+- Use native execution timing as a complexity signal — rejected because the
+  emulator path is correctness-only, not a performance benchmark.
+
+**Consequences:** Issue 016 engineering mechanics are implemented and natively
+tested, but no scientific model generation, training, validation selection, or
+final-test evaluation has occurred. Simplicity is only a deterministic
+label-blind tie-breaker and may prefer a semantically weak executable query;
+that risk must remain visible in evaluation rather than being corrected with
+candidate-specific rules. Scientific launch remains blocked on approval of
+the exact v3 preregistration.
+
+**Validation or revisit trigger:** Revisit if candidate count, sampling,
+ranking order, timeout, label access, method budget, split custody, or the v3
+preregistration bytes change.
+
 ## ADR template
 
 ```markdown

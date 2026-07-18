@@ -1,0 +1,33 @@
+{
+  "append_policy": {
+    "approval_must_be_a_new_detached_versioned_record": true,
+    "automation_must_not_fill_human_fields": true,
+    "final_test_access_not_authorized_by_preregistration_approval": true,
+    "protocol_candidate_must_not_be_modified": true,
+    "scientific_training_blocked_until_acceptance": true
+  },
+  "request_payload_sha256": "85b9c1b5fe296b02051dfdf0bb276f5d671d16621c436ada929cdb3f810435f2",
+  "requested_attestations": {
+    "candidate_count_and_generation_budget_approved": null,
+    "checkpoint_selection_and_early_stopping_approved": null,
+    "decision": null,
+    "label_blind_primary_order_approved": null,
+    "metrics_and_invalid_query_policy_approved": null,
+    "reviewed_at_utc": null,
+    "reviewer_id": null,
+    "reviewer_role": null,
+    "split_and_final_test_custody_approved": null,
+    "train_validation_only_behavior_selector_approved": null
+  },
+  "review_request_id": "pilot-scientific-protocol-candidate-v3-review-request",
+  "review_request_version": 1,
+  "reviewed_artifact": {
+    "file_sha256": "cf43d4083b99717414c5b61bca0f7c76e17b5c406941aa42c126c54fa6ef009c",
+    "path": "experiments/preregistration/pilot-scientific-protocol-candidate-v3.json",
+    "payload_sha256": "b5032e17d5aebd0ebaed3dea4a36706f13021a3156a5b09b9a9de4cd1cd2cd30",
+    "protocol_id": "cvf-iotql-pilot-scientific-protocol-candidate-v3",
+    "protocol_version": 3
+  },
+  "schema_version": 1,
+  "status": "pending_human_review"
+}
