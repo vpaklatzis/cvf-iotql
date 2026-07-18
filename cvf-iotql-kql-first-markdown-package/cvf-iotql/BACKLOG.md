@@ -529,6 +529,30 @@ human approval of the exact operational-projection packet, followed by the
 protocol's preregistered authorization procedure. The final-test artifact has
 not been opened.
 
+Operational-prompt successor amendment (015H, D-041): the v1 combined packet
+is preserved byte-for-byte and classified by a separate sidecar as a rejected
+historical review candidate because it rendered construction-role-bearing
+scenario-family names. The approved operational projection itself remains
+unchanged. A schema-v2 train artifact now uses evaluator-only
+`feedback_conditioned` and `feedback_free_transfer` contracts and renders a
+neutral `operational_task` instead of any scenario-family identifier. The six
+selected preference/preservation rows retain all exact approved operational
+feedback fields. The three compiled-transfer rows intentionally retain no
+analyst feedback; adding it would invalidate the feedback-free transfer
+condition.
+
+The frozen split remains unchanged: QD-01/QD-02/QD-10 are train principles,
+QD-07/QD-09 are validation principles, and QD-05 is the test principle.
+QD-05, QD-07, and QD-09 were not moved into train. Consequently the current
+held-out pilot measures cross-principle generalization; within-principle
+transfer appears as train supervision but has no held-out scientific outcome
+under split v1. The successor projection-only review candidate, nine-prompt
+rendering packet, exact coverage matrix, framework-input manifest, semantic
+diff, and preregistration candidate v2 are immutable and pending review. The
+remaining scientific gate is a versioned human approval binding both successor
+review hashes, followed by the v2 authorization procedure. No model training,
+validation selection, final-test read, or adapter reclassification occurred.
+
 ### 016 — Candidate execution and reranking
 
 **Priority:** P2  

@@ -1,0 +1,226 @@
+{
+  "diff_id": "pilot-operational-prompt-v1-to-v2-semantic-diff-v1",
+  "diff_payload_sha256": "bb58ec951d56a0a85f0248d00a05bcf12801e175d560aaf8baedb6274476ef01",
+  "diff_version": 1,
+  "historical_packet": {
+    "file_sha256": "9654de1fe8a879f4a4a85d2e422164312f0727f46cc33538e2b983faa8f83155",
+    "path": "experiments/reviews/issue-015-operational-projection-review-packet-v1.json"
+  },
+  "preregistration_diff": {
+    "added_prompt_contract_section": true,
+    "authorization_remains_false": true,
+    "evaluation_policy_changed": false,
+    "generation_policy_changed": false,
+    "model_changed": false,
+    "protocol_id_after": "cvf-iotql-pilot-scientific-protocol-candidate-v2",
+    "protocol_id_before": "cvf-iotql-pilot-scientific-protocol-candidate-v1",
+    "protocol_version_after": 2,
+    "protocol_version_before": 1,
+    "seeds_changed": false,
+    "test_custody_changed": false,
+    "train_custody_after": {
+      "file_sha256": "ef025936a25c267860a3512930f1370e0af4dda964b370d79f4567e634595323",
+      "path": "data/model_inputs/pilot-operational-v2/train/artifact.json",
+      "records_sha256": "57c0d8cc2eb00bdebec12c127846fabb57398b787b54acaecda65b492f9db2c6",
+      "runtime_training_input": true,
+      "source_v1_artifact_id": "pilot-operational-train-v1",
+      "source_v1_records_sha256": "52aed6785b512e3b67033726e7b7d809d5d3abde97504506a08253e72cc6095f"
+    },
+    "train_custody_before": {
+      "file_sha256": "cd65a26e24a2908f334cf06a891867bebdf76da49027bbb98d51f79d8974e30c",
+      "path": "data/model_inputs/pilot-operational-v1/train/artifact.json",
+      "records_sha256": "52aed6785b512e3b67033726e7b7d809d5d3abde97504506a08253e72cc6095f",
+      "runtime_training_input": true
+    },
+    "training_configuration_changed": false,
+    "validation_custody_changed": false
+  },
+  "row_diffs": [
+    {
+      "analyst_feedback_after_present": true,
+      "analyst_feedback_before_present": true,
+      "analyst_feedback_semantics_changed": false,
+      "causal_time_contract_changed": false,
+      "context_title_after": "One publisher deviates inside a stable fleet",
+      "context_title_before": "One publisher deviates inside a stable fleet",
+      "observable_conditions_after": [
+        "metric is messages_per_minute",
+        "per-device identity is present"
+      ],
+      "observable_conditions_before": [
+        "metric is messages_per_minute",
+        "per-device identity is present"
+      ],
+      "operational_task_added": "Detect independently evaluated publisher-rate deviations.",
+      "prompt_contract": "feedback_conditioned",
+      "query_before_changed": false,
+      "record_id": "compiled-preference-43a3f8523d679864f165",
+      "scenario_family_removed": "device_rate_fleet_aggregation"
+    },
+    {
+      "analyst_feedback_after_present": true,
+      "analyst_feedback_before_present": true,
+      "analyst_feedback_semantics_changed": false,
+      "causal_time_contract_changed": false,
+      "context_title_after": "Short device burst requires one-minute resolution",
+      "context_title_before": "Short device burst requires one-minute resolution",
+      "observable_conditions_after": [
+        "bounded burst duration is measured in minutes"
+      ],
+      "observable_conditions_before": [
+        "bounded burst duration is measured in minutes"
+      ],
+      "operational_task_added": "Detect short device-level publication-rate bursts.",
+      "prompt_contract": "feedback_conditioned",
+      "query_before_changed": false,
+      "record_id": "compiled-preference-abbf9d90efd13e0da268",
+      "scenario_family_removed": "device_rate_fleet_aggregation"
+    },
+    {
+      "analyst_feedback_after_present": true,
+      "analyst_feedback_before_present": true,
+      "analyst_feedback_semantics_changed": false,
+      "causal_time_contract_changed": false,
+      "context_title_after": "Device-rate detection uses observation time",
+      "context_title_before": "Device-rate detection uses observation time",
+      "observable_conditions_after": [
+        "EventTime is the trusted device observation timestamp"
+      ],
+      "observable_conditions_before": [
+        "EventTime is the trusted device observation timestamp"
+      ],
+      "operational_task_added": "Attribute device behavior to its occurrence time under a causal availability cutoff.",
+      "prompt_contract": "feedback_conditioned",
+      "query_before_changed": false,
+      "record_id": "compiled-preference-bd391ac43c24feb07255",
+      "scenario_family_removed": "device_rate_fleet_aggregation"
+    },
+    {
+      "analyst_feedback_after_present": true,
+      "analyst_feedback_before_present": true,
+      "analyst_feedback_semantics_changed": false,
+      "causal_time_contract_changed": false,
+      "context_title_after": "Hourly batch total is the requested product",
+      "context_title_before": "Hourly batch total is the requested product",
+      "observable_conditions_after": [
+        "fine-grained alerting is explicitly out of task scope"
+      ],
+      "observable_conditions_before": [
+        "fine-grained alerting is explicitly out of task scope"
+      ],
+      "operational_task_added": "Produce the explicitly requested hourly batch report without changing its one-hour reporting bin.",
+      "prompt_contract": "feedback_conditioned",
+      "query_before_changed": false,
+      "record_id": "compiled-preservation-5937c3ed009a45dbeae7",
+      "scenario_family_removed": "hourly_batch_reporting_near_twin"
+    },
+    {
+      "analyst_feedback_after_present": true,
+      "analyst_feedback_before_present": true,
+      "analyst_feedback_semantics_changed": false,
+      "causal_time_contract_changed": false,
+      "context_title_after": "Fleet capacity reporting is explicitly requested",
+      "context_title_before": "Fleet capacity reporting is explicitly requested",
+      "observable_conditions_after": [
+        "task output is one fleet-wide capacity value"
+      ],
+      "observable_conditions_before": [
+        "task output is one fleet-wide capacity value"
+      ],
+      "operational_task_added": "Produce the explicitly requested fleet-capacity aggregate.",
+      "prompt_contract": "feedback_conditioned",
+      "query_before_changed": false,
+      "record_id": "compiled-preservation-7ed2dfdf58bbf64016aa",
+      "scenario_family_removed": "fleet_capacity_reporting_near_twin"
+    },
+    {
+      "analyst_feedback_after_present": true,
+      "analyst_feedback_before_present": true,
+      "analyst_feedback_semantics_changed": false,
+      "causal_time_contract_changed": false,
+      "context_title_after": "Pipeline arrival-latency analysis uses ingestion time",
+      "context_title_before": "Pipeline arrival-latency analysis uses ingestion time",
+      "observable_conditions_after": [
+        "task output is explicitly backend arrival behavior"
+      ],
+      "observable_conditions_before": [
+        "task output is explicitly backend arrival behavior"
+      ],
+      "operational_task_added": "Analyze ingestion-pipeline arrival health using backend arrival time.",
+      "prompt_contract": "feedback_conditioned",
+      "query_before_changed": false,
+      "record_id": "compiled-preservation-e45b8f491b44f372ca63",
+      "scenario_family_removed": "ingestion_health_near_twin"
+    },
+    {
+      "analyst_feedback_after_present": false,
+      "analyst_feedback_before_present": false,
+      "analyst_feedback_semantics_changed": false,
+      "causal_time_contract_changed": false,
+      "context_title_after": "Bounded high-rate publisher activity spans several short bins",
+      "context_title_before": "Short malicious burst must not be averaged away",
+      "observable_conditions_after": [
+        "high-rate publisher activity persists for several short bins"
+      ],
+      "observable_conditions_before": [
+        "high-rate publisher activity persists for several short bins"
+      ],
+      "operational_task_added": "Detect a bounded device-level publication-rate burst.",
+      "prompt_contract": "feedback_free_transfer",
+      "query_before_changed": false,
+      "record_id": "compiled-transfer-57b1ce9db56bc6aa8c7f",
+      "scenario_family_removed": "device_rate_fleet_aggregation"
+    },
+    {
+      "analyst_feedback_after_present": false,
+      "analyst_feedback_before_present": false,
+      "analyst_feedback_semantics_changed": false,
+      "causal_time_contract_changed": false,
+      "context_title_after": "Late-arriving device events retain trusted occurrence timestamps",
+      "context_title_before": "Delayed malicious events retain their device occurrence bins",
+      "observable_conditions_after": [
+        "device rows arrive late but retain trusted EventTime"
+      ],
+      "observable_conditions_before": [
+        "malicious rows arrive late but retain trusted EventTime"
+      ],
+      "operational_task_added": "Attribute late-arriving device behavior to its device occurrence time.",
+      "prompt_contract": "feedback_free_transfer",
+      "query_before_changed": false,
+      "record_id": "compiled-transfer-702b61e46bdcde800523",
+      "scenario_family_removed": "device_rate_fleet_aggregation"
+    },
+    {
+      "analyst_feedback_after_present": false,
+      "analyst_feedback_before_present": false,
+      "analyst_feedback_semantics_changed": false,
+      "causal_time_contract_changed": false,
+      "context_title_after": "One publisher has a bounded high-rate deviation",
+      "context_title_before": "Compromised publisher must remain individually visible",
+      "observable_conditions_after": [
+        "one established publisher has a bounded high-rate burst"
+      ],
+      "observable_conditions_before": [
+        "one established publisher has a bounded high-rate burst"
+      ],
+      "operational_task_added": "Detect an independently evaluated publisher-rate deviation.",
+      "prompt_contract": "feedback_free_transfer",
+      "query_before_changed": false,
+      "record_id": "compiled-transfer-80706e99e1bd9d9b5c62",
+      "scenario_family_removed": "device_rate_fleet_aggregation"
+    }
+  ],
+  "schema_version": 1,
+  "successor_train_artifact": {
+    "path": "data/model_inputs/pilot-operational-v2/train/artifact.json",
+    "records_sha256": "57c0d8cc2eb00bdebec12c127846fabb57398b787b54acaecda65b492f9db2c6",
+    "source_train_records_sha256": "52aed6785b512e3b67033726e7b7d809d5d3abde97504506a08253e72cc6095f"
+  },
+  "summary": {
+    "analyst_feedback_semantics_changed_count": 0,
+    "causal_contract_changed_count": 0,
+    "query_changed_count": 0,
+    "row_count": 9,
+    "scenario_family_removed_count": 9
+  }
+}

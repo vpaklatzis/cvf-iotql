@@ -1,0 +1,98 @@
+{
+  "contextual_preference_dataset_sha256": "8d6e8404f629310e972d6df7d328c65861213d26be216446e8c1b3486b1b2f59",
+  "framework_record_count": 9,
+  "manifest_id": "pilot-operational-framework-inputs-v2",
+  "manifest_payload_sha256": "845fd8ca2134841b2368df0e2b96128f6704e787a6d04ec47534d0b2ec5ca430",
+  "manifest_version": 2,
+  "model_training_performed": false,
+  "ordinary_preference_dataset_sha256": "54186c03b5ea1a6bae1ce7076fbb4be9e8269324aaea7d78fd2efdc72a9d25c7",
+  "prompt_compiler_policy_id": "operational-prompt-contracts-v2",
+  "prompt_contract_counts": {
+    "feedback_conditioned": 6,
+    "feedback_free_transfer": 3
+  },
+  "records": [
+    {
+      "chosen_completion_sha256": "5a4cc2ce0a787af8f18c57b1f1866a8d13b431ae37b67d42eccdcca8ef03ced8",
+      "prompt_contract": "feedback_conditioned",
+      "prompt_messages_sha256": "1ac3526641d66aaa6fea5b5bf8a34561d9f11a055d5d6440a0f83137a9eff37c",
+      "record_id": "compiled-preference-43a3f8523d679864f165",
+      "rejected_completion_sha256": "6590a74f2f411f378d4f37fa47facd80e086d3587064f235ebbd30b678d3d357",
+      "rendered_prompt_sha256": "dc70dca5ae2155d45dffda2a36ca29a833f2db06180c5549b0a87f6015ad6237"
+    },
+    {
+      "chosen_completion_sha256": "babf4fa469cde7f105b025989e6273b89d4b6288da558f801bb5d15e0a02ee26",
+      "prompt_contract": "feedback_conditioned",
+      "prompt_messages_sha256": "183ae2eba91bf90aa7b9043e0f6713151d715082b799d8a62efcc7f579bebad0",
+      "record_id": "compiled-preference-abbf9d90efd13e0da268",
+      "rejected_completion_sha256": "a24a8eeb888b8d2fe98939927808c95a557cf541c9944cd72f8cdd86dacdfcbf",
+      "rendered_prompt_sha256": "f8212561126015b6d9677a3a9e93a0b58fb8d594bad9b26b1a3b4c16bfae286e"
+    },
+    {
+      "chosen_completion_sha256": "fce4985e2d0378a184c03e65bda6d02e77ff7ef2421bcec9f26513a08072ec65",
+      "prompt_contract": "feedback_conditioned",
+      "prompt_messages_sha256": "f2a9740a9df3639df8cc1d27669ce988b9e98b672a9bc8431947779156a0310c",
+      "record_id": "compiled-preference-bd391ac43c24feb07255",
+      "rejected_completion_sha256": "02c7627a0739db02f3585e8d19bc0be037bc721b8cda0d8bc6f26205a56af553",
+      "rendered_prompt_sha256": "b19e1f5201f1ee068d3049596040986fc33b84a8534f23a8f3f38612bbcfd1a2"
+    },
+    {
+      "chosen_completion_sha256": "a528a7e6c83006185441e66b9495462ba11593c2693311848abcad66209a654b",
+      "prompt_contract": "feedback_conditioned",
+      "prompt_messages_sha256": "71cacbf7d3031568952b0d00918aa62bca4a3e1b373a8549303b6c89acbd5ea1",
+      "record_id": "compiled-preservation-5937c3ed009a45dbeae7",
+      "rejected_completion_sha256": "eea5554bfdeb221b87650d0b4174b8c92b9496f96800f568f1e42912907eb6bc",
+      "rendered_prompt_sha256": "c5a44718b7e6df7af0ce61a29eeeab32a03a0d2eb02d870de05324dc1a577df9"
+    },
+    {
+      "chosen_completion_sha256": "e80c6a6688b7c8c85e5d28b99982e2e3eea44ace9249d1f1f35224b1439147d2",
+      "prompt_contract": "feedback_conditioned",
+      "prompt_messages_sha256": "154743de623100e78ed7542f189c94ee7b3f7e3f9ec51ef365c6b0b80a29c4c7",
+      "record_id": "compiled-preservation-7ed2dfdf58bbf64016aa",
+      "rejected_completion_sha256": "6a28cf58bbf633423117ba1fb1c2845bd4dbde65b68998683c0e5f5ddba34147",
+      "rendered_prompt_sha256": "f904b6b2471965d87b1c17c7ce4393e4ac5ecedf1fc905f27c4a59fee3b300b4"
+    },
+    {
+      "chosen_completion_sha256": "280368bd2cbe0bfd7e8ae0003757b0bc3a9884fb0475a6bead22a204bffbbc54",
+      "prompt_contract": "feedback_conditioned",
+      "prompt_messages_sha256": "d5015f44790038c5092f9ed9f385d038631a293df412f236083934cfff5e1d99",
+      "record_id": "compiled-preservation-e45b8f491b44f372ca63",
+      "rejected_completion_sha256": "bccfa3388ab1015e20b1475b640b1d58f4b99a2279b9bf6e96040bcd8e890f54",
+      "rendered_prompt_sha256": "abfe8984053077aec26c39a08914a0843baba93ebf7d0ae1362a9a0d3467eace"
+    },
+    {
+      "chosen_completion_sha256": "babf4fa469cde7f105b025989e6273b89d4b6288da558f801bb5d15e0a02ee26",
+      "prompt_contract": "feedback_free_transfer",
+      "prompt_messages_sha256": "50db30a31945245e943bea1880b7b703eb075563293ec5ba32cb88a7bbc29d77",
+      "record_id": "compiled-transfer-57b1ce9db56bc6aa8c7f",
+      "rejected_completion_sha256": "a24a8eeb888b8d2fe98939927808c95a557cf541c9944cd72f8cdd86dacdfcbf",
+      "rendered_prompt_sha256": "9f87814675c4baf27049f2d2bff18fa491021a042dd939a76ee85c21cd2b823c"
+    },
+    {
+      "chosen_completion_sha256": "fce4985e2d0378a184c03e65bda6d02e77ff7ef2421bcec9f26513a08072ec65",
+      "prompt_contract": "feedback_free_transfer",
+      "prompt_messages_sha256": "fa6f77b67cd717b8a961ed4fb898afaddadf3c1a1a0d0c7621732670a960d652",
+      "record_id": "compiled-transfer-702b61e46bdcde800523",
+      "rejected_completion_sha256": "02c7627a0739db02f3585e8d19bc0be037bc721b8cda0d8bc6f26205a56af553",
+      "rendered_prompt_sha256": "fb734ccb929e3a6e99489ba218c3c33f3e02f120e65f97979eb6938a78c840cf"
+    },
+    {
+      "chosen_completion_sha256": "5a4cc2ce0a787af8f18c57b1f1866a8d13b431ae37b67d42eccdcca8ef03ced8",
+      "prompt_contract": "feedback_free_transfer",
+      "prompt_messages_sha256": "868bf6923c3b6f75115b04135344c423653c3616b0fe1ca78cf1bfce7c2cc8e7",
+      "record_id": "compiled-transfer-80706e99e1bd9d9b5c62",
+      "rejected_completion_sha256": "6590a74f2f411f378d4f37fa47facd80e086d3587064f235ebbd30b678d3d357",
+      "rendered_prompt_sha256": "37a32847c56d1fd5fa2bae655d07eee5f4502e1bb9d908b2383f7f7ba2dfa2e2"
+    }
+  ],
+  "rendered_framework_dataset_sha256": "f50fd3dca07363316884cc9b0b315480c6d336e84a92b597368265d5b4a71d2a",
+  "schema_version": 1,
+  "scientific_eligibility": "pending_human_review_and_preregistration",
+  "sft_training_dataset_sha256": "85b954ecf980ab46efc21e7ab01df15a1e1a38b9d43f4727d3a49b1cf1ff2416",
+  "train_artifact": {
+    "file_sha256": "ef025936a25c267860a3512930f1370e0af4dda964b370d79f4567e634595323",
+    "path": "data/model_inputs/pilot-operational-v2/train/artifact.json",
+    "records_sha256": "57c0d8cc2eb00bdebec12c127846fabb57398b787b54acaecda65b492f9db2c6"
+  },
+  "validation_or_test_artifacts_opened": []
+}

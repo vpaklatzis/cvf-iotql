@@ -626,6 +626,26 @@ committed and hash-bound. Training launch remains blocked on a versioned human
 approval of the exact packet, and the protected final-test artifact remains
 unopened.
 
+015H (D-041) preserves that packet as a rejected historical candidate and
+introduces a schema-v2 train-only prompt compiler. Each record carries an
+evaluator-only `feedback_conditioned` or `feedback_free_transfer` contract.
+The renderer never receives that contract, a scenario family, pair/context
+role, mutation, fixture, evidence, split, or accepted-query identifier. It
+receives a neutral `operational_task`, observable constraints, the KQL task,
+and causal-time contract. Conditioned rows additionally receive the exact
+hash-bound operational projection; transfer rows fail if any analyst-feedback
+field is present.
+
+The successor is derived only from the explicit v1 train artifact and unchanged
+projection. It does not rebuild or open validation/test artifacts. Dataset-level
+lint rejects identical canonical prompts with incompatible chosen/rejected
+targets. A separate coverage builder resolves public approved episodes through
+the canonical query-fixture catalog and frozen compiler split config, proving
+QD-01/QD-02/QD-10 remain in train, QD-07/QD-09 in validation, and QD-05 in test.
+The separate projection review, prompt-rendering review, framework-input
+manifest, semantic diff, and preregistration v2 remain pending human approval;
+no new adapter or model output is produced.
+
 ## 16. SPL replication architecture
 
 After KQL completion:

@@ -999,6 +999,19 @@ behavioral credit. The new adapters remain engineering-only; prior Issue
 013–015 adapters remain historical-only, and no adapter from this work is a
 generally approved scientific warm start.
 
+Prompt-contract amendment (2026-07-18): D-041 rejects the combined v1 review
+packet, without changing its bytes or the operational projection, because raw
+scenario-family values disclosed construction roles. The successor train input
+renders neutral operational tasks. Six selected rows are
+`feedback_conditioned` and carry the exact five-field operational projection;
+three compiled-transfer rows are `feedback_free_transfer` and deliberately
+carry no analyst feedback. The contract itself is evaluator-only. The official
+Gemma processor-rendered framework SHA-256 is
+`f50fd3dca07363316884cc9b0b315480c6d336e84a92b597368265d5b4a71d2a`.
+This is an input identity, not a training or model-quality result. No Gemma
+adapter was trained for the amendment, and all existing adapters remain
+engineering-only.
+
 ## 27. Evaluation and reporting requirements
 
 For each model condition, report:

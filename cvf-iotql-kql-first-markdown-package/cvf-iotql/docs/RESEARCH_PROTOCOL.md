@@ -392,6 +392,20 @@ inspected train-family outcomes cannot select a scientific method, checkpoint,
 hyperparameter, or warm start. No validation or final-test artifact was opened,
 and no hidden-label artifact entered a model input.
 
+D-041 supersedes only the v1 prompt-review candidate, not the operational
+projection or split. Future model-facing train inputs distinguish
+`feedback_conditioned` from `feedback_free_transfer` in evaluator-only
+metadata. Conditioned rows contain the exact approved diagnosis, operational
+critique, applicability, non-applicability, and desired-change fields. Transfer
+rows intentionally omit all analyst feedback because supplying the source
+critique would turn feedback transfer into immediate feedback conditioning.
+Every prompt renders a neutral operational task instead of a scenario-family or
+construction-role value. The frozen split remains QD-01/QD-02/QD-10 in train,
+QD-07/QD-09 in validation, and QD-05 in test. Its held-out evaluation therefore
+tests cross-principle generalization; it does not supply a held-out
+within-principle transfer outcome. The separate projection and prompt packets
+both require human approval before scientific training.
+
 The machine-readable preregistration candidate freezes the common revisions,
 split attestations, seeds, method configurations, `1/0/0/768` generation
 budget, metrics, validation-only selection policy, disabled early stopping,

@@ -1,0 +1,22 @@
+{
+  "decision": "rejected_historical_review_candidate",
+  "decision_owner": "analyst-vpaklatzis-01",
+  "decision_reason": "Rendered scenario-family values disclosed construction roles and the packet did not express row-type-specific feedback contracts.",
+  "decision_source": "explicit_user_instruction",
+  "decision_timestamp_utc": "2026-07-18T18:04:02Z",
+  "disposition_id": "pilot-operational-review-packet-v1-rejection-v1",
+  "disposition_payload_sha256": "80cce4eacde0cdc1dc369bf6322cb22ef79ad62332e5666cff31310346c71950",
+  "disposition_version": 1,
+  "historical_packet": {
+    "byte_identity_preserved": true,
+    "file_sha256": "9654de1fe8a879f4a4a85d2e422164312f0727f46cc33538e2b983faa8f83155",
+    "path": "experiments/reviews/issue-015-operational-projection-review-packet-v1.json"
+  },
+  "schema_version": 1,
+  "scientific_training_authorized": false,
+  "successor_packet": {
+    "file_sha256": "5d8c7dfff3f752c098c6eabfcac64f4de2758b4f555356567c9c8c47bea46feb",
+    "path": "experiments/reviews/issue-015-operational-prompt-review-candidate-v2.json",
+    "review_status": "pending_human_review"
+  }
+}

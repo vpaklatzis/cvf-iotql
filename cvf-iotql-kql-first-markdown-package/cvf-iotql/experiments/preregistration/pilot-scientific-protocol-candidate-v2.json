@@ -1,0 +1,333 @@
+{
+  "authorization_blockers": [
+    "A versioned human approval of the exact projection-only review candidate has not been recorded.",
+    "A versioned human approval of the exact successor prompt-rendering packet has not been recorded."
+  ],
+  "checkpoint_selection": {
+    "candidate_optimizer_steps": [
+      2,
+      4,
+      6,
+      8,
+      10
+    ],
+    "final_test_used": false,
+    "same_rule_for_all_adapted_methods": true,
+    "selection_rule": [
+      "maximize valid and natively executable query count",
+      "maximize validation correction-success count",
+      "maximize validation preservation-success count",
+      "minimize validation spillover-event count",
+      "choose the earliest optimizer step as the final tie-breaker"
+    ],
+    "validation_artifact_may_be_loaded": true,
+    "validation_never_enters_gradients": true,
+    "validation_never_enters_rag": true
+  },
+  "early_stopping": {
+    "enabled": false,
+    "reason": "Run the fixed ten-step schedule and apply the frozen validation-only checkpoint selector afterward."
+  },
+  "evaluation": {
+    "causal_replay": true,
+    "composite_score_is_only_output": false,
+    "config_file_sha256": "ad537d97e15c39744a6105fbd7a5cc38a31b4da2bc3a7d8b02c8011d34ea7b00",
+    "config_path": "configs/evaluation/pilot.toml",
+    "execution_timeout_seconds": 30.0,
+    "interval_semantics": "half_open",
+    "invalid_or_non_executable_behavioral_credit": 0,
+    "minimum_interval_iou": 0.5,
+    "performance_benchmark": false,
+    "point_bin_width_seconds": 60,
+    "policy_id": "pilot-evaluation-v1",
+    "post_cutoff_perturbation_required": true,
+    "primary_metrics": [
+      "correction_gain",
+      "spillover_harm"
+    ],
+    "secondary_metrics": [
+      "preservation_rate",
+      "transfer_success",
+      "query_parse_success",
+      "query_execution_success",
+      "output_schema_success",
+      "interval_precision",
+      "interval_recall",
+      "point_precision",
+      "point_recall",
+      "false_alerts_per_device_day",
+      "onset_delay",
+      "duplicate_alerts",
+      "recovery_delay",
+      "abstention_precision",
+      "abstention_recall",
+      "unsafe_answer_rate",
+      "excessive_abstention_rate"
+    ]
+  },
+  "feedback_separation": {
+    "evaluator_contract_file_sha256": "de94268d33be73d1b3d804fad103c225c1089c015bd5975860f6279e24ea5435",
+    "evaluator_contract_model_visible": false,
+    "evaluator_contract_path": "data/evaluator/pilot-feedback-evaluator-contract-v1.json",
+    "evaluator_contract_records_sha256": "3f0660734884065629fd89441958bd72264843180a3b34dc0af4fde84d77e2e6",
+    "historical_packet_disposition_path": "experiments/reviews/issue-015-operational-projection-review-packet-v1-disposition.json",
+    "model_visible_fields": [
+      "diagnosis",
+      "operational_critique",
+      "apply_when",
+      "do_not_apply_when",
+      "desired_changes"
+    ],
+    "operational_projection_approval_record": null,
+    "operational_projection_file_sha256": "e104b61ea3685785fda62e2b2be4ed04c56ad0998848a3678e80fbef6f7dddab",
+    "operational_projection_human_approved": false,
+    "operational_projection_path": "data/annotations/pilot-operational-feedback-v1.json",
+    "operational_projection_records_sha256": "d091d07febc775b554144a2df7d3c095912cde40d517a92fb5c30bc38089090c",
+    "projection_review_approval_record": null,
+    "projection_review_file_sha256": "641eb558411a0a406bb71e990149ba5d6201e5bafb9f08eba32e7d5279145489",
+    "projection_review_human_approved": false,
+    "projection_review_path": "experiments/reviews/issue-015-operational-projection-review-candidate-v2.json",
+    "prompt_contract_policy_id": "operational-prompt-contracts-v2",
+    "prompt_rendering_approval_record": null,
+    "prompt_rendering_human_approved": false,
+    "review_packet_file_sha256": "5d8c7dfff3f752c098c6eabfcac64f4de2758b4f555356567c9c8c47bea46feb",
+    "review_packet_path": "experiments/reviews/issue-015-operational-prompt-review-candidate-v2.json"
+  },
+  "final_test_opened": false,
+  "final_test_opening_procedure": {
+    "approvers_must_be_independent": true,
+    "opening_steps": [
+      "append a signed first-open record with UTC timestamp and both reviewer identities",
+      "mount the final-test artifact read-only into an evaluation-only process",
+      "keep training, retrieval indexing, repair, reranking, and checkpoint selection disabled",
+      "execute every frozen method under the same generation and native-execution budget",
+      "record invalid, parse-failed, and execution-failed outputs with zero behavioral credit",
+      "publish all primary and secondary metrics without replacing them with a composite"
+    ],
+    "post_open_changes": "Any protocol amendment after first open must state that final-test data were inspected; no retraining or checkpoint reselection may be reported as confirmatory under this version.",
+    "preconditions": [
+      "record human approval of this exact protocol version and SHA-256",
+      "complete all method and seed training from clean committed sources",
+      "freeze validation-selected checkpoint hashes before opening final test",
+      "record raw model output for every method before any final-test execution",
+      "verify train, validation, and attested final-test hashes without changing expected outputs",
+      "record human approval of the exact projection-only review candidate",
+      "record human approval of the exact successor prompt-rendering packet"
+    ],
+    "required_approver_count": 2
+  },
+  "full_multi_seed_experiment_run": false,
+  "generation": {
+    "candidate_count": 1,
+    "config_file_sha256": "d39d5d383783b49b4f209d3385f4be32633ce9931ce184aac3c741b95ffd88a2",
+    "config_path": "configs/baselines/pilot.toml",
+    "do_sample": false,
+    "max_output_tokens": 768,
+    "policy_id": "pilot-baseline-generation-v1",
+    "provider_retry_count": 0,
+    "selection_policy_id": "single-candidate-no-rerank-v1",
+    "syntax_repair_attempts": 0,
+    "temperature": 0.0,
+    "thinking_enabled": false,
+    "top_p": 1.0
+  },
+  "historical_checkpoint_policy": {
+    "all_existing_adapters_remain_engineering_only": true,
+    "gate_closure_disposable_adapters": "engineering_only",
+    "issue_013_to_015_pre_remediation_adapters": "engineering_only",
+    "issue_015_remediation_contextual_adapter": "engineering_only",
+    "issue_015_remediation_sft_adapter": "engineering_only",
+    "scientific_warm_start_eligible": false,
+    "successor_prompt_compiler_trained_adapter": false
+  },
+  "model": {
+    "model_config_file_sha256": "5bc5771e9ca4e8b413f6004f339c69b556f8d970688eefa28f70af467979e252",
+    "model_config_path": "configs/models/gemma4_12b_primary.toml",
+    "model_config_semantic_sha256": "260b61d5975da06f6bc261795331a448473fcd2954e943c60bf28e1c6e3e74ad",
+    "model_id": "google/gemma-4-12B-it",
+    "model_revision": "12ace6d648d72bd41519e140f1185f34d38c7e3d",
+    "one_base_model_across_methods": true,
+    "provider_id": "local-gemma4-transformers",
+    "thinking_enabled": false,
+    "tokenizer_id": "google/gemma-4-12B-it",
+    "tokenizer_revision": "12ace6d648d72bd41519e140f1185f34d38c7e3d"
+  },
+  "prior_test_results_inspected": false,
+  "prompt_contracts": {
+    "feedback_conditioned_fields": [
+      "apply_when",
+      "desired_changes",
+      "diagnosis",
+      "do_not_apply_when",
+      "operational_critique"
+    ],
+    "feedback_free_transfer_excludes_analyst_feedback": true,
+    "framework_input_manifest_file_sha256": "94408f08832714ef2556abe0cfd90756887471d1cb90e4561411d03486a60b4b",
+    "framework_input_manifest_path": "experiments/manifests/issue-015-operational-framework-inputs-v2.json",
+    "policy_id": "operational-prompt-contracts-v2",
+    "principle_coverage_matrix_file_sha256": "707f3944bad2a6b5839bff77a246a7a0f37d00c3c426ebc81d44ec1ab185977b",
+    "principle_coverage_matrix_path": "experiments/reviews/issue-015-principle-split-coverage-v1.json",
+    "prompt_contract_metadata_model_visible": false,
+    "scientific_measurement_scope": [
+      "cross_principle_generalization"
+    ]
+  },
+  "protocol_id": "cvf-iotql-pilot-scientific-protocol-candidate-v2",
+  "protocol_payload_sha256": "162f4197cba74cfced18c909951192206019b09f6f9aaebdb54265d39aef3947",
+  "protocol_version": 2,
+  "schema_version": 2,
+  "scientific_run_authorized": false,
+  "seeds": {
+    "generation_seed": 11001,
+    "paired_seed_mapping": [
+      {
+        "preference_seed": 14001,
+        "sft_seed": 13001
+      },
+      {
+        "preference_seed": 14002,
+        "sft_seed": 13002
+      },
+      {
+        "preference_seed": 14003,
+        "sft_seed": 13003
+      }
+    ],
+    "preference_training_seeds": [
+      14001,
+      14002,
+      14003
+    ],
+    "sft_training_seeds": [
+      13001,
+      13002,
+      13003
+    ]
+  },
+  "split_custody": {
+    "coverage_matrix_file_sha256": "707f3944bad2a6b5839bff77a246a7a0f37d00c3c426ebc81d44ec1ab185977b",
+    "coverage_matrix_path": "experiments/reviews/issue-015-principle-split-coverage-v1.json",
+    "native_evidence_by_split_required": true,
+    "protected_split_hashes_carried_forward_without_opening": true,
+    "rag_corpus_split": "train",
+    "split_policy_id": "pilot-scenario-family-split-v1",
+    "test": {
+      "checkpoint_selection_input": false,
+      "file_sha256": "78f5b08dc0a93cf5a8e77929750a27cf5fdcd2f225505d5660da57394e05d3dd",
+      "hash_source": "experiments/attestations/issue-015-remediation-smoke-v1.json",
+      "opened_while_preparing_protocol": false,
+      "path": "data/model_inputs/pilot-operational-v1/test/artifact.json",
+      "rag_input": false,
+      "training_input": false
+    },
+    "test_native_evidence_unavailable_to_training": true,
+    "train": {
+      "file_sha256": "ef025936a25c267860a3512930f1370e0af4dda964b370d79f4567e634595323",
+      "path": "data/model_inputs/pilot-operational-v2/train/artifact.json",
+      "records_sha256": "57c0d8cc2eb00bdebec12c127846fabb57398b787b54acaecda65b492f9db2c6",
+      "runtime_training_input": true,
+      "source_v1_artifact_id": "pilot-operational-train-v1",
+      "source_v1_records_sha256": "52aed6785b512e3b67033726e7b7d809d5d3abde97504506a08253e72cc6095f"
+    },
+    "validation": {
+      "checkpoint_selection_only": true,
+      "file_sha256": "51c45ecb41ee50388289a747b9dbb88962ef812db51cccf8ba850d43017eead5",
+      "gradient_input": false,
+      "hash_source": "experiments/attestations/issue-015-remediation-smoke-v1.json",
+      "path": "data/model_inputs/pilot-operational-v1/validation/artifact.json",
+      "rag_input": false
+    }
+  },
+  "status": "preregistration_candidate",
+  "training": {
+    "branch_upstream_policy": "For each paired seed, ordinary, contextual, and contextual-plus-preservation branches start from the same clean SFT checkpoint for that seed. No Issue 013-015 engineering adapter is eligible.",
+    "common": {
+      "deterministic_algorithms": true,
+      "gradient_accumulation_steps": 16,
+      "gradient_checkpointing": true,
+      "max_grad_norm": 1.0,
+      "max_length": 2048,
+      "optimizer": "adamw_torch_fused",
+      "per_device_train_batch_size": 1,
+      "push_to_hub": false,
+      "save_adapter_only": true,
+      "source_identity_policy": "clean-commit-tree-source-hash-v1",
+      "use_cache": false
+    },
+    "contextual_dpo": {
+      "beta": 0.1,
+      "fixed_reference": true,
+      "learning_rate": 1e-05,
+      "loss_type": "sigmoid",
+      "max_optimizer_steps": 10,
+      "method": "contextual_dpo_qlora",
+      "pair_types": [
+        "applicable_correction",
+        "non_applicable_preservation"
+      ],
+      "source_record_ids": [
+        "compiled-preference-43a3f8523d679864f165",
+        "compiled-preference-abbf9d90efd13e0da268",
+        "compiled-preference-bd391ac43c24feb07255",
+        "compiled-preservation-5937c3ed009a45dbeae7",
+        "compiled-preservation-7ed2dfdf58bbf64016aa",
+        "compiled-preservation-e45b8f491b44f372ca63"
+      ]
+    },
+    "contextual_dpo_plus_preservation": {
+      "beta": 0.1,
+      "fixed_reference": true,
+      "learning_rate": 1e-05,
+      "loss_type": "sigmoid",
+      "max_optimizer_steps": 10,
+      "method": "contextual_preservation_dpo_qlora",
+      "pair_types": [
+        "applicable_correction",
+        "non_applicable_preservation",
+        "malicious_case_preservation"
+      ],
+      "source_record_ids": [
+        "compiled-preference-43a3f8523d679864f165",
+        "compiled-preference-abbf9d90efd13e0da268",
+        "compiled-preference-bd391ac43c24feb07255",
+        "compiled-preservation-5937c3ed009a45dbeae7",
+        "compiled-preservation-7ed2dfdf58bbf64016aa",
+        "compiled-preservation-e45b8f491b44f372ca63",
+        "compiled-transfer-57b1ce9db56bc6aa8c7f",
+        "compiled-transfer-702b61e46bdcde800523",
+        "compiled-transfer-80706e99e1bd9d9b5c62"
+      ]
+    },
+    "ordinary_dpo": {
+      "beta": 0.1,
+      "explicit_preservation_examples_included": false,
+      "fixed_reference": true,
+      "learning_rate": 1e-05,
+      "loss_type": "sigmoid",
+      "max_optimizer_steps": 10,
+      "method": "dpo_qlora",
+      "pair_types": [
+        "applicable_correction"
+      ],
+      "precompute_reference_log_probabilities": true
+    },
+    "sft": {
+      "completion_only_loss": true,
+      "learning_rate": 0.0001,
+      "lora": {
+        "alpha": 16,
+        "bias": "none",
+        "dropout": 0.05,
+        "rank": 16,
+        "task_type": "CAUSAL_LM",
+        "train_embeddings": false,
+        "train_lm_head": false
+      },
+      "max_optimizer_steps": 10,
+      "method": "sft_qlora",
+      "source_profile_file_sha256": "dd05a928566e1d541b470ff3bd4378ce9243a756bda8eef6a240c9c03637ab5f",
+      "source_profile_path": "configs/training/gemma4_12b_sft_remediation.toml",
+      "source_profile_semantic_sha256": "da95c5b1b1d7ad05ee667fed6015d18680f68e3de3f6229b63aa4886ecf6549d"
+    }
+  }
+}

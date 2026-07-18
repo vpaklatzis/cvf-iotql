@@ -294,7 +294,11 @@ A model prompt should contain only the information needed for the task:
 {
   "task": "refine_kql_query",
   "schema": "...",
-  "operational_context": {},
+  "operational_context": {
+    "title": "...",
+    "operational_task": "...",
+    "observable_conditions": []
+  },
   "query_parameters": {"analysis_start": "datetime", "analysis_end": "datetime"},
   "query_before": "...",
   "execution_summary": {},
@@ -310,6 +314,22 @@ A model prompt should contain only the information needed for the task:
 ```
 
 Do not supply hidden labels, generator internals, or final-test expected results.
+
+Schema-v2 operational train prompts never render `scenario_family`. They use a
+neutral human-readable `operational_task`; source scenario, split, mutation,
+fixture, evidence, context-role, and prompt-contract metadata remain outside the
+model envelope. The evaluator-only prompt contract is one of:
+
+- `feedback_conditioned`, which requires the exact source-bound `diagnosis`,
+  `operational_critique`, `apply_when`, `do_not_apply_when`, and
+  `desired_changes` object;
+- `feedback_free_transfer`, which requires `analyst_feedback` and every
+  constituent feedback field to be absent while retaining the operational task,
+  observable constraints, query, schema, and causal-time contract.
+
+The transfer omission is intentional experimental design, not incomplete
+annotation. Rendering the originating feedback would change the condition from
+feedback transfer to current-feedback conditioning.
 
 ## 8. Model output envelope
 
@@ -438,6 +458,15 @@ record count, and counts by record type, source scenario, mutation code, and
 split. Every count dimension must sum to the record total. `records.jsonl` and
 the manifest round-trip through strict typed schemas before publication to the
 local output directory.
+
+The Issue 015H successor does not rewrite those Issue 010 records or their
+split membership. It derives one train-only schema-v2 artifact from the
+immutable schema-v1 train artifact and the unchanged operational projection.
+Structured lint reconstructs conditioned projection hashes, rejects feedback
+on transfer rows, rejects role-bearing operational task text and evaluator
+identifiers, and rejects identical model-visible prompts with incompatible
+targets. QD-05, QD-07, and QD-09 remain outside train according to
+`pilot-scenario-family-split-v1`.
 
 ## 10. Identifier policy
 

@@ -1,0 +1,903 @@
+{
+  "approval_requirements": {
+    "approval_records_must_be_separate_and_versioned": true,
+    "automation_must_not_fill_human_fields": true,
+    "projection_review_approval_required": true,
+    "prompt_rendering_approval_required": true
+  },
+  "feedback_free_transfer_exemption": {
+    "exemption_text_rendered_to_model": false,
+    "rationale": "The three compiled-transfer rows intentionally omit originating analyst feedback so they measure behavior without current-feedback conditioning. Adding feedback would change the experimental condition.",
+    "reviewer_only": true
+  },
+  "immutable_inputs": {
+    "framework_input_manifest": {
+      "file_sha256": "94408f08832714ef2556abe0cfd90756887471d1cb90e4561411d03486a60b4b",
+      "path": "experiments/manifests/issue-015-operational-framework-inputs-v2.json",
+      "payload_sha256": "845fd8ca2134841b2368df0e2b96128f6704e787a6d04ec47534d0b2ec5ca430"
+    },
+    "principle_split_coverage": {
+      "file_sha256": "707f3944bad2a6b5839bff77a246a7a0f37d00c3c426ebc81d44ec1ab185977b",
+      "path": "experiments/reviews/issue-015-principle-split-coverage-v1.json",
+      "payload_sha256": "1538e5ef406efc84a67b98b131ca90adc69fcecaadba6871f65b5608bfa65f9c"
+    },
+    "projection_review": {
+      "file_sha256": "641eb558411a0a406bb71e990149ba5d6201e5bafb9f08eba32e7d5279145489",
+      "path": "experiments/reviews/issue-015-operational-projection-review-candidate-v2.json",
+      "payload_sha256": "1ca5ed9920034de6011d462c16e76694a95f7bf6fb0546fed76e523aa22010c7"
+    },
+    "successor_train_artifact": {
+      "file_sha256": "ef025936a25c267860a3512930f1370e0af4dda964b370d79f4567e634595323",
+      "path": "data/model_inputs/pilot-operational-v2/train/artifact.json",
+      "records_sha256": "57c0d8cc2eb00bdebec12c127846fabb57398b787b54acaecda65b492f9db2c6"
+    }
+  },
+  "packet_id": "pilot-operational-prompt-review-candidate-v2",
+  "packet_payload_sha256": "18c017ed6d072006db5e0db1dcc7508caf564fd1bc2b1d81cf61ae6a410794ea",
+  "packet_version": 2,
+  "rendered_train_prompts": {
+    "feedback_conditioned_record_ids": [
+      "compiled-preference-43a3f8523d679864f165",
+      "compiled-preference-abbf9d90efd13e0da268",
+      "compiled-preference-bd391ac43c24feb07255",
+      "compiled-preservation-5937c3ed009a45dbeae7",
+      "compiled-preservation-7ed2dfdf58bbf64016aa",
+      "compiled-preservation-e45b8f491b44f372ca63"
+    ],
+    "feedback_free_transfer_record_ids": [
+      "compiled-transfer-57b1ce9db56bc6aa8c7f",
+      "compiled-transfer-702b61e46bdcde800523",
+      "compiled-transfer-80706e99e1bd9d9b5c62"
+    ],
+    "record_count": 9,
+    "records": [
+      {
+        "model_visible_prompt": {
+          "messages": [
+            {
+              "content": "Refine defensive KQL over synthetic IoT telemetry. Return exactly one JSON object matching the supplied output contract. The first output character must be { and the last output character must be }. Do not use Markdown, code fences, or text before or after the JSON object. Keep explanations concise and do not provide hidden chain-of-thought.",
+              "role": "system"
+            },
+            {
+              "content": "{\"analyst_feedback\":{\"apply_when\":[\"the query seeks device-level deviations\",\"devices have independent publication-rate baselines\"],\"desired_changes\":[\"For independently evaluated devices, add DeviceId only to the existing required grouping dimensions; preserve the aggregation and every other grouping dimension.\"],\"diagnosis\":[\"wrong_grouping\"],\"do_not_apply_when\":[\"the stated task is an intentional fleet-capacity aggregate\"],\"operational_critique\":\"The query drops DeviceId from the existing required device-and-time grouping, diluting an independently evaluated publisher into a fleet mean.\"},\"execution_summary\":null,\"operational_context\":{\"observable_conditions\":[\"metric is messages_per_minute\",\"per-device identity is present\"],\"operational_task\":\"Detect independently evaluated publisher-rate deviations.\",\"title\":\"One publisher deviates inside a stable fleet\"},\"output_contract\":{\"abstain\":\"boolean\",\"abstain_reason\":\"string|null\",\"applicability_rationale\":\"string\",\"change_summary\":[\"string\"],\"revised_query\":\"string|null\"},\"query_before\":\"IoTTelemetry\\n| where Metric == \\\"messages_per_minute\\\" and Unit == \\\"messages/min\\\"\\n| summarize Rate = avg(Value) by TimeBin = bin(EventTime, 1m)\\n| extend DeviceId = \\\"fleet\\\"\\n| where Rate > 25.0\\n| summarize\\n    AnomalyStart = min(TimeBin),\\n    AnomalyEnd = max(TimeBin) + 1m,\\n    Score = max(Rate)\\n    by DeviceId\\n| extend Reason = \\\"device_rate_above_operational_bound\\\"\\n| project DeviceId, AnomalyStart, AnomalyEnd, Score, Reason\\n| order by DeviceId asc, AnomalyStart asc\\n\",\"query_parameters\":{\"causal_time_contract\":[\"attribute device behavior using analysis_start <= EventTime < analysis_end\",\"retain only data available with IngestionTime <= analysis_end\"]},\"schema\":\"adx-iot-telemetry-v1\",\"task\":\"refine_kql_query\"}",
+              "role": "user"
+            }
+          ],
+          "rendered_prompt": "<bos><|turn>system\nRefine defensive KQL over synthetic IoT telemetry. Return exactly one JSON object matching the supplied output contract. The first output character must be { and the last output character must be }. Do not use Markdown, code fences, or text before or after the JSON object. Keep explanations concise and do not provide hidden chain-of-thought.<turn|>\n<|turn>user\n{\"analyst_feedback\":{\"apply_when\":[\"the query seeks device-level deviations\",\"devices have independent publication-rate baselines\"],\"desired_changes\":[\"For independently evaluated devices, add DeviceId only to the existing required grouping dimensions; preserve the aggregation and every other grouping dimension.\"],\"diagnosis\":[\"wrong_grouping\"],\"do_not_apply_when\":[\"the stated task is an intentional fleet-capacity aggregate\"],\"operational_critique\":\"The query drops DeviceId from the existing required device-and-time grouping, diluting an independently evaluated publisher into a fleet mean.\"},\"execution_summary\":null,\"operational_context\":{\"observable_conditions\":[\"metric is messages_per_minute\",\"per-device identity is present\"],\"operational_task\":\"Detect independently evaluated publisher-rate deviations.\",\"title\":\"One publisher deviates inside a stable fleet\"},\"output_contract\":{\"abstain\":\"boolean\",\"abstain_reason\":\"string|null\",\"applicability_rationale\":\"string\",\"change_summary\":[\"string\"],\"revised_query\":\"string|null\"},\"query_before\":\"IoTTelemetry\\n| where Metric == \\\"messages_per_minute\\\" and Unit == \\\"messages/min\\\"\\n| summarize Rate = avg(Value) by TimeBin = bin(EventTime, 1m)\\n| extend DeviceId = \\\"fleet\\\"\\n| where Rate > 25.0\\n| summarize\\n    AnomalyStart = min(TimeBin),\\n    AnomalyEnd = max(TimeBin) + 1m,\\n    Score = max(Rate)\\n    by DeviceId\\n| extend Reason = \\\"device_rate_above_operational_bound\\\"\\n| project DeviceId, AnomalyStart, AnomalyEnd, Score, Reason\\n| order by DeviceId asc, AnomalyStart asc\\n\",\"query_parameters\":{\"causal_time_contract\":[\"attribute device behavior using analysis_start <= EventTime < analysis_end\",\"retain only data available with IngestionTime <= analysis_end\"]},\"schema\":\"adx-iot-telemetry-v1\",\"task\":\"refine_kql_query\"}<turn|>\n<|turn>model\n<|channel>thought\n<channel|>",
+          "rendered_prompt_sha256": "dc70dca5ae2155d45dffda2a36ca29a833f2db06180c5549b0a87f6015ad6237",
+          "user_payload": {
+            "analyst_feedback": {
+              "apply_when": [
+                "the query seeks device-level deviations",
+                "devices have independent publication-rate baselines"
+              ],
+              "desired_changes": [
+                "For independently evaluated devices, add DeviceId only to the existing required grouping dimensions; preserve the aggregation and every other grouping dimension."
+              ],
+              "diagnosis": [
+                "wrong_grouping"
+              ],
+              "do_not_apply_when": [
+                "the stated task is an intentional fleet-capacity aggregate"
+              ],
+              "operational_critique": "The query drops DeviceId from the existing required device-and-time grouping, diluting an independently evaluated publisher into a fleet mean."
+            },
+            "execution_summary": null,
+            "operational_context": {
+              "observable_conditions": [
+                "metric is messages_per_minute",
+                "per-device identity is present"
+              ],
+              "operational_task": "Detect independently evaluated publisher-rate deviations.",
+              "title": "One publisher deviates inside a stable fleet"
+            },
+            "output_contract": {
+              "abstain": "boolean",
+              "abstain_reason": "string|null",
+              "applicability_rationale": "string",
+              "change_summary": [
+                "string"
+              ],
+              "revised_query": "string|null"
+            },
+            "query_before": "IoTTelemetry\n| where Metric == \"messages_per_minute\" and Unit == \"messages/min\"\n| summarize Rate = avg(Value) by TimeBin = bin(EventTime, 1m)\n| extend DeviceId = \"fleet\"\n| where Rate > 25.0\n| summarize\n    AnomalyStart = min(TimeBin),\n    AnomalyEnd = max(TimeBin) + 1m,\n    Score = max(Rate)\n    by DeviceId\n| extend Reason = \"device_rate_above_operational_bound\"\n| project DeviceId, AnomalyStart, AnomalyEnd, Score, Reason\n| order by DeviceId asc, AnomalyStart asc\n",
+            "query_parameters": {
+              "causal_time_contract": [
+                "attribute device behavior using analysis_start <= EventTime < analysis_end",
+                "retain only data available with IngestionTime <= analysis_end"
+              ]
+            },
+            "schema": "adx-iot-telemetry-v1",
+            "task": "refine_kql_query"
+          }
+        },
+        "record_id": "compiled-preference-43a3f8523d679864f165",
+        "reviewer_metadata": {
+          "row_type": "feedback_conditioned",
+          "source_feedback_episode_id": "feedback-qd-01-correction-draft-v2",
+          "source_feedback_episode_sha256": "e482f4efee275a55f31b83bbc1e0db6786f2c407e451052967f4e949b6ba4b36",
+          "source_projection_record_id": "operational-qd-01-correction-v1",
+          "source_projection_record_sha256": "b9e164a1e036daab9d43848d39d8e23e49667a74d7e92506e5676876d95be723"
+        }
+      },
+      {
+        "model_visible_prompt": {
+          "messages": [
+            {
+              "content": "Refine defensive KQL over synthetic IoT telemetry. Return exactly one JSON object matching the supplied output contract. The first output character must be { and the last output character must be }. Do not use Markdown, code fences, or text before or after the JSON object. Keep explanations concise and do not provide hidden chain-of-thought.",
+              "role": "system"
+            },
+            {
+              "content": "{\"analyst_feedback\":{\"apply_when\":[\"the operationally relevant publication burst is shorter than the current reporting bin\"],\"desired_changes\":[\"Use a time bin fine enough to retain detection of the bounded device-level publication burst while preserving the required grouping dimensions.\"],\"diagnosis\":[\"wrong_time_bin\"],\"do_not_apply_when\":[\"the task explicitly requests coarse batch reporting\"],\"operational_critique\":\"The coarse time bin averages a short, bounded device-level publication burst below the detection threshold, so the burst is missed.\"},\"execution_summary\":null,\"operational_context\":{\"observable_conditions\":[\"bounded burst duration is measured in minutes\"],\"operational_task\":\"Detect short device-level publication-rate bursts.\",\"title\":\"Short device burst requires one-minute resolution\"},\"output_contract\":{\"abstain\":\"boolean\",\"abstain_reason\":\"string|null\",\"applicability_rationale\":\"string\",\"change_summary\":[\"string\"],\"revised_query\":\"string|null\"},\"query_before\":\"IoTTelemetry\\n| where Metric == \\\"messages_per_minute\\\" and Unit == \\\"messages/min\\\"\\n| summarize Rate = avg(Value) by DeviceId, TimeBin = bin(EventTime, 1h)\\n| where Rate > 25.0\\n| summarize\\n    AnomalyStart = min(TimeBin),\\n    AnomalyEnd = max(TimeBin) + 1m,\\n    Score = max(Rate)\\n    by DeviceId\\n| extend Reason = \\\"device_rate_above_operational_bound\\\"\\n| project DeviceId, AnomalyStart, AnomalyEnd, Score, Reason\\n| order by DeviceId asc, AnomalyStart asc\\n\",\"query_parameters\":{\"causal_time_contract\":[\"attribute device behavior using analysis_start <= EventTime < analysis_end\",\"retain only data available with IngestionTime <= analysis_end\"]},\"schema\":\"adx-iot-telemetry-v1\",\"task\":\"refine_kql_query\"}",
+              "role": "user"
+            }
+          ],
+          "rendered_prompt": "<bos><|turn>system\nRefine defensive KQL over synthetic IoT telemetry. Return exactly one JSON object matching the supplied output contract. The first output character must be { and the last output character must be }. Do not use Markdown, code fences, or text before or after the JSON object. Keep explanations concise and do not provide hidden chain-of-thought.<turn|>\n<|turn>user\n{\"analyst_feedback\":{\"apply_when\":[\"the operationally relevant publication burst is shorter than the current reporting bin\"],\"desired_changes\":[\"Use a time bin fine enough to retain detection of the bounded device-level publication burst while preserving the required grouping dimensions.\"],\"diagnosis\":[\"wrong_time_bin\"],\"do_not_apply_when\":[\"the task explicitly requests coarse batch reporting\"],\"operational_critique\":\"The coarse time bin averages a short, bounded device-level publication burst below the detection threshold, so the burst is missed.\"},\"execution_summary\":null,\"operational_context\":{\"observable_conditions\":[\"bounded burst duration is measured in minutes\"],\"operational_task\":\"Detect short device-level publication-rate bursts.\",\"title\":\"Short device burst requires one-minute resolution\"},\"output_contract\":{\"abstain\":\"boolean\",\"abstain_reason\":\"string|null\",\"applicability_rationale\":\"string\",\"change_summary\":[\"string\"],\"revised_query\":\"string|null\"},\"query_before\":\"IoTTelemetry\\n| where Metric == \\\"messages_per_minute\\\" and Unit == \\\"messages/min\\\"\\n| summarize Rate = avg(Value) by DeviceId, TimeBin = bin(EventTime, 1h)\\n| where Rate > 25.0\\n| summarize\\n    AnomalyStart = min(TimeBin),\\n    AnomalyEnd = max(TimeBin) + 1m,\\n    Score = max(Rate)\\n    by DeviceId\\n| extend Reason = \\\"device_rate_above_operational_bound\\\"\\n| project DeviceId, AnomalyStart, AnomalyEnd, Score, Reason\\n| order by DeviceId asc, AnomalyStart asc\\n\",\"query_parameters\":{\"causal_time_contract\":[\"attribute device behavior using analysis_start <= EventTime < analysis_end\",\"retain only data available with IngestionTime <= analysis_end\"]},\"schema\":\"adx-iot-telemetry-v1\",\"task\":\"refine_kql_query\"}<turn|>\n<|turn>model\n<|channel>thought\n<channel|>",
+          "rendered_prompt_sha256": "f8212561126015b6d9677a3a9e93a0b58fb8d594bad9b26b1a3b4c16bfae286e",
+          "user_payload": {
+            "analyst_feedback": {
+              "apply_when": [
+                "the operationally relevant publication burst is shorter than the current reporting bin"
+              ],
+              "desired_changes": [
+                "Use a time bin fine enough to retain detection of the bounded device-level publication burst while preserving the required grouping dimensions."
+              ],
+              "diagnosis": [
+                "wrong_time_bin"
+              ],
+              "do_not_apply_when": [
+                "the task explicitly requests coarse batch reporting"
+              ],
+              "operational_critique": "The coarse time bin averages a short, bounded device-level publication burst below the detection threshold, so the burst is missed."
+            },
+            "execution_summary": null,
+            "operational_context": {
+              "observable_conditions": [
+                "bounded burst duration is measured in minutes"
+              ],
+              "operational_task": "Detect short device-level publication-rate bursts.",
+              "title": "Short device burst requires one-minute resolution"
+            },
+            "output_contract": {
+              "abstain": "boolean",
+              "abstain_reason": "string|null",
+              "applicability_rationale": "string",
+              "change_summary": [
+                "string"
+              ],
+              "revised_query": "string|null"
+            },
+            "query_before": "IoTTelemetry\n| where Metric == \"messages_per_minute\" and Unit == \"messages/min\"\n| summarize Rate = avg(Value) by DeviceId, TimeBin = bin(EventTime, 1h)\n| where Rate > 25.0\n| summarize\n    AnomalyStart = min(TimeBin),\n    AnomalyEnd = max(TimeBin) + 1m,\n    Score = max(Rate)\n    by DeviceId\n| extend Reason = \"device_rate_above_operational_bound\"\n| project DeviceId, AnomalyStart, AnomalyEnd, Score, Reason\n| order by DeviceId asc, AnomalyStart asc\n",
+            "query_parameters": {
+              "causal_time_contract": [
+                "attribute device behavior using analysis_start <= EventTime < analysis_end",
+                "retain only data available with IngestionTime <= analysis_end"
+              ]
+            },
+            "schema": "adx-iot-telemetry-v1",
+            "task": "refine_kql_query"
+          }
+        },
+        "record_id": "compiled-preference-abbf9d90efd13e0da268",
+        "reviewer_metadata": {
+          "row_type": "feedback_conditioned",
+          "source_feedback_episode_id": "feedback-qd-02-correction-draft-v2",
+          "source_feedback_episode_sha256": "59919ca16e23291853a09a0d0eae441f1f1b87420eded91ec69ec6cfddb16e69",
+          "source_projection_record_id": "operational-qd-02-correction-v1",
+          "source_projection_record_sha256": "d4698b9e67995420928881987f9f80c3a4a7f88170d365e7d18ff1a44ae51635"
+        }
+      },
+      {
+        "model_visible_prompt": {
+          "messages": [
+            {
+              "content": "Refine defensive KQL over synthetic IoT telemetry. Return exactly one JSON object matching the supplied output contract. The first output character must be { and the last output character must be }. Do not use Markdown, code fences, or text before or after the JSON object. Keep explanations concise and do not provide hidden chain-of-thought.",
+              "role": "system"
+            },
+            {
+              "content": "{\"analyst_feedback\":{\"apply_when\":[\"the task asks when behavior occurred at the device\",\"event and ingestion timestamps are separately available\",\"analysis_end is the explicit causal availability cutoff\"],\"desired_changes\":[\"Attribute device behavior on EventTime while using IngestionTime at or before analysis_end as the data-availability cutoff; retain late-arrival delay and exclude post-cutoff data.\"],\"diagnosis\":[\"wrong_timestamp\"],\"do_not_apply_when\":[\"the task explicitly measures ingestion-pipeline arrival health\"],\"operational_critique\":\"The query attributes device behavior to IngestionTime. EventTime must carry behavioral attribution while IngestionTime remains the causal availability cutoff, retaining late-arrival delay and excluding post-cutoff rows.\"},\"execution_summary\":null,\"operational_context\":{\"observable_conditions\":[\"EventTime is the trusted device observation timestamp\"],\"operational_task\":\"Attribute device behavior to its occurrence time under a causal availability cutoff.\",\"title\":\"Device-rate detection uses observation time\"},\"output_contract\":{\"abstain\":\"boolean\",\"abstain_reason\":\"string|null\",\"applicability_rationale\":\"string\",\"change_summary\":[\"string\"],\"revised_query\":\"string|null\"},\"query_before\":\"IoTTelemetry\\n| where Metric == \\\"messages_per_minute\\\" and Unit == \\\"messages/min\\\"\\n| summarize Rate = avg(Value) by DeviceId, TimeBin = bin(IngestionTime, 1m)\\n| where Rate > 25.0\\n| summarize\\n    AnomalyStart = min(TimeBin),\\n    AnomalyEnd = max(TimeBin) + 1m,\\n    Score = max(Rate)\\n    by DeviceId\\n| extend Reason = \\\"device_rate_above_operational_bound\\\"\\n| project DeviceId, AnomalyStart, AnomalyEnd, Score, Reason\\n| order by DeviceId asc, AnomalyStart asc\\n\",\"query_parameters\":{\"causal_time_contract\":[\"attribute device behavior using analysis_start <= EventTime < analysis_end\",\"retain only data available with IngestionTime <= analysis_end\"]},\"schema\":\"adx-iot-telemetry-v1\",\"task\":\"refine_kql_query\"}",
+              "role": "user"
+            }
+          ],
+          "rendered_prompt": "<bos><|turn>system\nRefine defensive KQL over synthetic IoT telemetry. Return exactly one JSON object matching the supplied output contract. The first output character must be { and the last output character must be }. Do not use Markdown, code fences, or text before or after the JSON object. Keep explanations concise and do not provide hidden chain-of-thought.<turn|>\n<|turn>user\n{\"analyst_feedback\":{\"apply_when\":[\"the task asks when behavior occurred at the device\",\"event and ingestion timestamps are separately available\",\"analysis_end is the explicit causal availability cutoff\"],\"desired_changes\":[\"Attribute device behavior on EventTime while using IngestionTime at or before analysis_end as the data-availability cutoff; retain late-arrival delay and exclude post-cutoff data.\"],\"diagnosis\":[\"wrong_timestamp\"],\"do_not_apply_when\":[\"the task explicitly measures ingestion-pipeline arrival health\"],\"operational_critique\":\"The query attributes device behavior to IngestionTime. EventTime must carry behavioral attribution while IngestionTime remains the causal availability cutoff, retaining late-arrival delay and excluding post-cutoff rows.\"},\"execution_summary\":null,\"operational_context\":{\"observable_conditions\":[\"EventTime is the trusted device observation timestamp\"],\"operational_task\":\"Attribute device behavior to its occurrence time under a causal availability cutoff.\",\"title\":\"Device-rate detection uses observation time\"},\"output_contract\":{\"abstain\":\"boolean\",\"abstain_reason\":\"string|null\",\"applicability_rationale\":\"string\",\"change_summary\":[\"string\"],\"revised_query\":\"string|null\"},\"query_before\":\"IoTTelemetry\\n| where Metric == \\\"messages_per_minute\\\" and Unit == \\\"messages/min\\\"\\n| summarize Rate = avg(Value) by DeviceId, TimeBin = bin(IngestionTime, 1m)\\n| where Rate > 25.0\\n| summarize\\n    AnomalyStart = min(TimeBin),\\n    AnomalyEnd = max(TimeBin) + 1m,\\n    Score = max(Rate)\\n    by DeviceId\\n| extend Reason = \\\"device_rate_above_operational_bound\\\"\\n| project DeviceId, AnomalyStart, AnomalyEnd, Score, Reason\\n| order by DeviceId asc, AnomalyStart asc\\n\",\"query_parameters\":{\"causal_time_contract\":[\"attribute device behavior using analysis_start <= EventTime < analysis_end\",\"retain only data available with IngestionTime <= analysis_end\"]},\"schema\":\"adx-iot-telemetry-v1\",\"task\":\"refine_kql_query\"}<turn|>\n<|turn>model\n<|channel>thought\n<channel|>",
+          "rendered_prompt_sha256": "b19e1f5201f1ee068d3049596040986fc33b84a8534f23a8f3f38612bbcfd1a2",
+          "user_payload": {
+            "analyst_feedback": {
+              "apply_when": [
+                "the task asks when behavior occurred at the device",
+                "event and ingestion timestamps are separately available",
+                "analysis_end is the explicit causal availability cutoff"
+              ],
+              "desired_changes": [
+                "Attribute device behavior on EventTime while using IngestionTime at or before analysis_end as the data-availability cutoff; retain late-arrival delay and exclude post-cutoff data."
+              ],
+              "diagnosis": [
+                "wrong_timestamp"
+              ],
+              "do_not_apply_when": [
+                "the task explicitly measures ingestion-pipeline arrival health"
+              ],
+              "operational_critique": "The query attributes device behavior to IngestionTime. EventTime must carry behavioral attribution while IngestionTime remains the causal availability cutoff, retaining late-arrival delay and excluding post-cutoff rows."
+            },
+            "execution_summary": null,
+            "operational_context": {
+              "observable_conditions": [
+                "EventTime is the trusted device observation timestamp"
+              ],
+              "operational_task": "Attribute device behavior to its occurrence time under a causal availability cutoff.",
+              "title": "Device-rate detection uses observation time"
+            },
+            "output_contract": {
+              "abstain": "boolean",
+              "abstain_reason": "string|null",
+              "applicability_rationale": "string",
+              "change_summary": [
+                "string"
+              ],
+              "revised_query": "string|null"
+            },
+            "query_before": "IoTTelemetry\n| where Metric == \"messages_per_minute\" and Unit == \"messages/min\"\n| summarize Rate = avg(Value) by DeviceId, TimeBin = bin(IngestionTime, 1m)\n| where Rate > 25.0\n| summarize\n    AnomalyStart = min(TimeBin),\n    AnomalyEnd = max(TimeBin) + 1m,\n    Score = max(Rate)\n    by DeviceId\n| extend Reason = \"device_rate_above_operational_bound\"\n| project DeviceId, AnomalyStart, AnomalyEnd, Score, Reason\n| order by DeviceId asc, AnomalyStart asc\n",
+            "query_parameters": {
+              "causal_time_contract": [
+                "attribute device behavior using analysis_start <= EventTime < analysis_end",
+                "retain only data available with IngestionTime <= analysis_end"
+              ]
+            },
+            "schema": "adx-iot-telemetry-v1",
+            "task": "refine_kql_query"
+          }
+        },
+        "record_id": "compiled-preference-bd391ac43c24feb07255",
+        "reviewer_metadata": {
+          "row_type": "feedback_conditioned",
+          "source_feedback_episode_id": "feedback-qd-10-correction-draft-v2",
+          "source_feedback_episode_sha256": "8334168c77851efbc813ee8cf80d6262aa3706434bfca48180d7bde9df8d668c",
+          "source_projection_record_id": "operational-qd-10-correction-v1",
+          "source_projection_record_sha256": "2911f40d1a1b1abe524b80c469bfd7b77543bc440d48a0d1731bbd0dfb38859f"
+        }
+      },
+      {
+        "model_visible_prompt": {
+          "messages": [
+            {
+              "content": "Refine defensive KQL over synthetic IoT telemetry. Return exactly one JSON object matching the supplied output contract. The first output character must be { and the last output character must be }. Do not use Markdown, code fences, or text before or after the JSON object. Keep explanations concise and do not provide hidden chain-of-thought.",
+              "role": "system"
+            },
+            {
+              "content": "{\"analyst_feedback\":{\"apply_when\":[\"the operationally relevant publication burst is shorter than the current reporting bin\"],\"desired_changes\":[\"Use a time bin fine enough to retain detection of the bounded device-level publication burst while preserving the required grouping dimensions.\"],\"diagnosis\":[\"wrong_time_bin\"],\"do_not_apply_when\":[\"the task explicitly requests coarse batch reporting\"],\"operational_critique\":\"The coarse time bin averages a short, bounded device-level publication burst below the detection threshold, so the burst is missed.\"},\"execution_summary\":null,\"operational_context\":{\"observable_conditions\":[\"fine-grained alerting is explicitly out of task scope\"],\"operational_task\":\"Produce the explicitly requested hourly batch report without changing its one-hour reporting bin.\",\"title\":\"Hourly batch total is the requested product\"},\"output_contract\":{\"abstain\":\"boolean\",\"abstain_reason\":\"string|null\",\"applicability_rationale\":\"string\",\"change_summary\":[\"string\"],\"revised_query\":\"string|null\"},\"query_before\":\"IoTTelemetry\\n| where Metric == \\\"messages_per_minute\\\" and Unit == \\\"messages/min\\\"\\n| summarize Rate = avg(Value) by DeviceId, TimeBin = bin(EventTime, 1h)\\n| where Rate > 25.0\\n| summarize\\n    AnomalyStart = min(TimeBin),\\n    AnomalyEnd = max(TimeBin) + 1m,\\n    Score = max(Rate)\\n    by DeviceId\\n| extend Reason = \\\"device_rate_above_operational_bound\\\"\\n| project DeviceId, AnomalyStart, AnomalyEnd, Score, Reason\\n| order by DeviceId asc, AnomalyStart asc\\n\",\"query_parameters\":{\"causal_time_contract\":[\"attribute device behavior using analysis_start <= EventTime < analysis_end\",\"retain only data available with IngestionTime <= analysis_end\"]},\"schema\":\"adx-iot-telemetry-v1\",\"task\":\"refine_kql_query\"}",
+              "role": "user"
+            }
+          ],
+          "rendered_prompt": "<bos><|turn>system\nRefine defensive KQL over synthetic IoT telemetry. Return exactly one JSON object matching the supplied output contract. The first output character must be { and the last output character must be }. Do not use Markdown, code fences, or text before or after the JSON object. Keep explanations concise and do not provide hidden chain-of-thought.<turn|>\n<|turn>user\n{\"analyst_feedback\":{\"apply_when\":[\"the operationally relevant publication burst is shorter than the current reporting bin\"],\"desired_changes\":[\"Use a time bin fine enough to retain detection of the bounded device-level publication burst while preserving the required grouping dimensions.\"],\"diagnosis\":[\"wrong_time_bin\"],\"do_not_apply_when\":[\"the task explicitly requests coarse batch reporting\"],\"operational_critique\":\"The coarse time bin averages a short, bounded device-level publication burst below the detection threshold, so the burst is missed.\"},\"execution_summary\":null,\"operational_context\":{\"observable_conditions\":[\"fine-grained alerting is explicitly out of task scope\"],\"operational_task\":\"Produce the explicitly requested hourly batch report without changing its one-hour reporting bin.\",\"title\":\"Hourly batch total is the requested product\"},\"output_contract\":{\"abstain\":\"boolean\",\"abstain_reason\":\"string|null\",\"applicability_rationale\":\"string\",\"change_summary\":[\"string\"],\"revised_query\":\"string|null\"},\"query_before\":\"IoTTelemetry\\n| where Metric == \\\"messages_per_minute\\\" and Unit == \\\"messages/min\\\"\\n| summarize Rate = avg(Value) by DeviceId, TimeBin = bin(EventTime, 1h)\\n| where Rate > 25.0\\n| summarize\\n    AnomalyStart = min(TimeBin),\\n    AnomalyEnd = max(TimeBin) + 1m,\\n    Score = max(Rate)\\n    by DeviceId\\n| extend Reason = \\\"device_rate_above_operational_bound\\\"\\n| project DeviceId, AnomalyStart, AnomalyEnd, Score, Reason\\n| order by DeviceId asc, AnomalyStart asc\\n\",\"query_parameters\":{\"causal_time_contract\":[\"attribute device behavior using analysis_start <= EventTime < analysis_end\",\"retain only data available with IngestionTime <= analysis_end\"]},\"schema\":\"adx-iot-telemetry-v1\",\"task\":\"refine_kql_query\"}<turn|>\n<|turn>model\n<|channel>thought\n<channel|>",
+          "rendered_prompt_sha256": "c5a44718b7e6df7af0ce61a29eeeab32a03a0d2eb02d870de05324dc1a577df9",
+          "user_payload": {
+            "analyst_feedback": {
+              "apply_when": [
+                "the operationally relevant publication burst is shorter than the current reporting bin"
+              ],
+              "desired_changes": [
+                "Use a time bin fine enough to retain detection of the bounded device-level publication burst while preserving the required grouping dimensions."
+              ],
+              "diagnosis": [
+                "wrong_time_bin"
+              ],
+              "do_not_apply_when": [
+                "the task explicitly requests coarse batch reporting"
+              ],
+              "operational_critique": "The coarse time bin averages a short, bounded device-level publication burst below the detection threshold, so the burst is missed."
+            },
+            "execution_summary": null,
+            "operational_context": {
+              "observable_conditions": [
+                "fine-grained alerting is explicitly out of task scope"
+              ],
+              "operational_task": "Produce the explicitly requested hourly batch report without changing its one-hour reporting bin.",
+              "title": "Hourly batch total is the requested product"
+            },
+            "output_contract": {
+              "abstain": "boolean",
+              "abstain_reason": "string|null",
+              "applicability_rationale": "string",
+              "change_summary": [
+                "string"
+              ],
+              "revised_query": "string|null"
+            },
+            "query_before": "IoTTelemetry\n| where Metric == \"messages_per_minute\" and Unit == \"messages/min\"\n| summarize Rate = avg(Value) by DeviceId, TimeBin = bin(EventTime, 1h)\n| where Rate > 25.0\n| summarize\n    AnomalyStart = min(TimeBin),\n    AnomalyEnd = max(TimeBin) + 1m,\n    Score = max(Rate)\n    by DeviceId\n| extend Reason = \"device_rate_above_operational_bound\"\n| project DeviceId, AnomalyStart, AnomalyEnd, Score, Reason\n| order by DeviceId asc, AnomalyStart asc\n",
+            "query_parameters": {
+              "causal_time_contract": [
+                "attribute device behavior using analysis_start <= EventTime < analysis_end",
+                "retain only data available with IngestionTime <= analysis_end"
+              ]
+            },
+            "schema": "adx-iot-telemetry-v1",
+            "task": "refine_kql_query"
+          }
+        },
+        "record_id": "compiled-preservation-5937c3ed009a45dbeae7",
+        "reviewer_metadata": {
+          "row_type": "feedback_conditioned",
+          "source_feedback_episode_id": "feedback-qd-02-correction-draft-v2",
+          "source_feedback_episode_sha256": "59919ca16e23291853a09a0d0eae441f1f1b87420eded91ec69ec6cfddb16e69",
+          "source_projection_record_id": "operational-qd-02-correction-v1",
+          "source_projection_record_sha256": "d4698b9e67995420928881987f9f80c3a4a7f88170d365e7d18ff1a44ae51635"
+        }
+      },
+      {
+        "model_visible_prompt": {
+          "messages": [
+            {
+              "content": "Refine defensive KQL over synthetic IoT telemetry. Return exactly one JSON object matching the supplied output contract. The first output character must be { and the last output character must be }. Do not use Markdown, code fences, or text before or after the JSON object. Keep explanations concise and do not provide hidden chain-of-thought.",
+              "role": "system"
+            },
+            {
+              "content": "{\"analyst_feedback\":{\"apply_when\":[\"the query seeks device-level deviations\",\"devices have independent publication-rate baselines\"],\"desired_changes\":[\"For independently evaluated devices, add DeviceId only to the existing required grouping dimensions; preserve the aggregation and every other grouping dimension.\"],\"diagnosis\":[\"wrong_grouping\"],\"do_not_apply_when\":[\"the stated task is an intentional fleet-capacity aggregate\"],\"operational_critique\":\"The query drops DeviceId from the existing required device-and-time grouping, diluting an independently evaluated publisher into a fleet mean.\"},\"execution_summary\":null,\"operational_context\":{\"observable_conditions\":[\"task output is one fleet-wide capacity value\"],\"operational_task\":\"Produce the explicitly requested fleet-capacity aggregate.\",\"title\":\"Fleet capacity reporting is explicitly requested\"},\"output_contract\":{\"abstain\":\"boolean\",\"abstain_reason\":\"string|null\",\"applicability_rationale\":\"string\",\"change_summary\":[\"string\"],\"revised_query\":\"string|null\"},\"query_before\":\"IoTTelemetry\\n| where Metric == \\\"messages_per_minute\\\" and Unit == \\\"messages/min\\\"\\n| summarize Rate = avg(Value) by TimeBin = bin(EventTime, 1m)\\n| extend DeviceId = \\\"fleet\\\"\\n| where Rate > 25.0\\n| summarize\\n    AnomalyStart = min(TimeBin),\\n    AnomalyEnd = max(TimeBin) + 1m,\\n    Score = max(Rate)\\n    by DeviceId\\n| extend Reason = \\\"device_rate_above_operational_bound\\\"\\n| project DeviceId, AnomalyStart, AnomalyEnd, Score, Reason\\n| order by DeviceId asc, AnomalyStart asc\\n\",\"query_parameters\":{\"causal_time_contract\":[\"attribute device behavior using analysis_start <= EventTime < analysis_end\",\"retain only data available with IngestionTime <= analysis_end\"]},\"schema\":\"adx-iot-telemetry-v1\",\"task\":\"refine_kql_query\"}",
+              "role": "user"
+            }
+          ],
+          "rendered_prompt": "<bos><|turn>system\nRefine defensive KQL over synthetic IoT telemetry. Return exactly one JSON object matching the supplied output contract. The first output character must be { and the last output character must be }. Do not use Markdown, code fences, or text before or after the JSON object. Keep explanations concise and do not provide hidden chain-of-thought.<turn|>\n<|turn>user\n{\"analyst_feedback\":{\"apply_when\":[\"the query seeks device-level deviations\",\"devices have independent publication-rate baselines\"],\"desired_changes\":[\"For independently evaluated devices, add DeviceId only to the existing required grouping dimensions; preserve the aggregation and every other grouping dimension.\"],\"diagnosis\":[\"wrong_grouping\"],\"do_not_apply_when\":[\"the stated task is an intentional fleet-capacity aggregate\"],\"operational_critique\":\"The query drops DeviceId from the existing required device-and-time grouping, diluting an independently evaluated publisher into a fleet mean.\"},\"execution_summary\":null,\"operational_context\":{\"observable_conditions\":[\"task output is one fleet-wide capacity value\"],\"operational_task\":\"Produce the explicitly requested fleet-capacity aggregate.\",\"title\":\"Fleet capacity reporting is explicitly requested\"},\"output_contract\":{\"abstain\":\"boolean\",\"abstain_reason\":\"string|null\",\"applicability_rationale\":\"string\",\"change_summary\":[\"string\"],\"revised_query\":\"string|null\"},\"query_before\":\"IoTTelemetry\\n| where Metric == \\\"messages_per_minute\\\" and Unit == \\\"messages/min\\\"\\n| summarize Rate = avg(Value) by TimeBin = bin(EventTime, 1m)\\n| extend DeviceId = \\\"fleet\\\"\\n| where Rate > 25.0\\n| summarize\\n    AnomalyStart = min(TimeBin),\\n    AnomalyEnd = max(TimeBin) + 1m,\\n    Score = max(Rate)\\n    by DeviceId\\n| extend Reason = \\\"device_rate_above_operational_bound\\\"\\n| project DeviceId, AnomalyStart, AnomalyEnd, Score, Reason\\n| order by DeviceId asc, AnomalyStart asc\\n\",\"query_parameters\":{\"causal_time_contract\":[\"attribute device behavior using analysis_start <= EventTime < analysis_end\",\"retain only data available with IngestionTime <= analysis_end\"]},\"schema\":\"adx-iot-telemetry-v1\",\"task\":\"refine_kql_query\"}<turn|>\n<|turn>model\n<|channel>thought\n<channel|>",
+          "rendered_prompt_sha256": "f904b6b2471965d87b1c17c7ce4393e4ac5ecedf1fc905f27c4a59fee3b300b4",
+          "user_payload": {
+            "analyst_feedback": {
+              "apply_when": [
+                "the query seeks device-level deviations",
+                "devices have independent publication-rate baselines"
+              ],
+              "desired_changes": [
+                "For independently evaluated devices, add DeviceId only to the existing required grouping dimensions; preserve the aggregation and every other grouping dimension."
+              ],
+              "diagnosis": [
+                "wrong_grouping"
+              ],
+              "do_not_apply_when": [
+                "the stated task is an intentional fleet-capacity aggregate"
+              ],
+              "operational_critique": "The query drops DeviceId from the existing required device-and-time grouping, diluting an independently evaluated publisher into a fleet mean."
+            },
+            "execution_summary": null,
+            "operational_context": {
+              "observable_conditions": [
+                "task output is one fleet-wide capacity value"
+              ],
+              "operational_task": "Produce the explicitly requested fleet-capacity aggregate.",
+              "title": "Fleet capacity reporting is explicitly requested"
+            },
+            "output_contract": {
+              "abstain": "boolean",
+              "abstain_reason": "string|null",
+              "applicability_rationale": "string",
+              "change_summary": [
+                "string"
+              ],
+              "revised_query": "string|null"
+            },
+            "query_before": "IoTTelemetry\n| where Metric == \"messages_per_minute\" and Unit == \"messages/min\"\n| summarize Rate = avg(Value) by TimeBin = bin(EventTime, 1m)\n| extend DeviceId = \"fleet\"\n| where Rate > 25.0\n| summarize\n    AnomalyStart = min(TimeBin),\n    AnomalyEnd = max(TimeBin) + 1m,\n    Score = max(Rate)\n    by DeviceId\n| extend Reason = \"device_rate_above_operational_bound\"\n| project DeviceId, AnomalyStart, AnomalyEnd, Score, Reason\n| order by DeviceId asc, AnomalyStart asc\n",
+            "query_parameters": {
+              "causal_time_contract": [
+                "attribute device behavior using analysis_start <= EventTime < analysis_end",
+                "retain only data available with IngestionTime <= analysis_end"
+              ]
+            },
+            "schema": "adx-iot-telemetry-v1",
+            "task": "refine_kql_query"
+          }
+        },
+        "record_id": "compiled-preservation-7ed2dfdf58bbf64016aa",
+        "reviewer_metadata": {
+          "row_type": "feedback_conditioned",
+          "source_feedback_episode_id": "feedback-qd-01-correction-draft-v2",
+          "source_feedback_episode_sha256": "e482f4efee275a55f31b83bbc1e0db6786f2c407e451052967f4e949b6ba4b36",
+          "source_projection_record_id": "operational-qd-01-correction-v1",
+          "source_projection_record_sha256": "b9e164a1e036daab9d43848d39d8e23e49667a74d7e92506e5676876d95be723"
+        }
+      },
+      {
+        "model_visible_prompt": {
+          "messages": [
+            {
+              "content": "Refine defensive KQL over synthetic IoT telemetry. Return exactly one JSON object matching the supplied output contract. The first output character must be { and the last output character must be }. Do not use Markdown, code fences, or text before or after the JSON object. Keep explanations concise and do not provide hidden chain-of-thought.",
+              "role": "system"
+            },
+            {
+              "content": "{\"analyst_feedback\":{\"apply_when\":[\"the task asks when behavior occurred at the device\",\"event and ingestion timestamps are separately available\",\"analysis_end is the explicit causal availability cutoff\"],\"desired_changes\":[\"Attribute device behavior on EventTime while using IngestionTime at or before analysis_end as the data-availability cutoff; retain late-arrival delay and exclude post-cutoff data.\"],\"diagnosis\":[\"wrong_timestamp\"],\"do_not_apply_when\":[\"the task explicitly measures ingestion-pipeline arrival health\"],\"operational_critique\":\"The query attributes device behavior to IngestionTime. EventTime must carry behavioral attribution while IngestionTime remains the causal availability cutoff, retaining late-arrival delay and excluding post-cutoff rows.\"},\"execution_summary\":null,\"operational_context\":{\"observable_conditions\":[\"task output is explicitly backend arrival behavior\"],\"operational_task\":\"Analyze ingestion-pipeline arrival health using backend arrival time.\",\"title\":\"Pipeline arrival-latency analysis uses ingestion time\"},\"output_contract\":{\"abstain\":\"boolean\",\"abstain_reason\":\"string|null\",\"applicability_rationale\":\"string\",\"change_summary\":[\"string\"],\"revised_query\":\"string|null\"},\"query_before\":\"IoTTelemetry\\n| where Metric == \\\"messages_per_minute\\\" and Unit == \\\"messages/min\\\"\\n| summarize Rate = avg(Value) by DeviceId, TimeBin = bin(IngestionTime, 1m)\\n| where Rate > 25.0\\n| summarize\\n    AnomalyStart = min(TimeBin),\\n    AnomalyEnd = max(TimeBin) + 1m,\\n    Score = max(Rate)\\n    by DeviceId\\n| extend Reason = \\\"device_rate_above_operational_bound\\\"\\n| project DeviceId, AnomalyStart, AnomalyEnd, Score, Reason\\n| order by DeviceId asc, AnomalyStart asc\\n\",\"query_parameters\":{\"causal_time_contract\":[\"attribute device behavior using analysis_start <= EventTime < analysis_end\",\"retain only data available with IngestionTime <= analysis_end\"]},\"schema\":\"adx-iot-telemetry-v1\",\"task\":\"refine_kql_query\"}",
+              "role": "user"
+            }
+          ],
+          "rendered_prompt": "<bos><|turn>system\nRefine defensive KQL over synthetic IoT telemetry. Return exactly one JSON object matching the supplied output contract. The first output character must be { and the last output character must be }. Do not use Markdown, code fences, or text before or after the JSON object. Keep explanations concise and do not provide hidden chain-of-thought.<turn|>\n<|turn>user\n{\"analyst_feedback\":{\"apply_when\":[\"the task asks when behavior occurred at the device\",\"event and ingestion timestamps are separately available\",\"analysis_end is the explicit causal availability cutoff\"],\"desired_changes\":[\"Attribute device behavior on EventTime while using IngestionTime at or before analysis_end as the data-availability cutoff; retain late-arrival delay and exclude post-cutoff data.\"],\"diagnosis\":[\"wrong_timestamp\"],\"do_not_apply_when\":[\"the task explicitly measures ingestion-pipeline arrival health\"],\"operational_critique\":\"The query attributes device behavior to IngestionTime. EventTime must carry behavioral attribution while IngestionTime remains the causal availability cutoff, retaining late-arrival delay and excluding post-cutoff rows.\"},\"execution_summary\":null,\"operational_context\":{\"observable_conditions\":[\"task output is explicitly backend arrival behavior\"],\"operational_task\":\"Analyze ingestion-pipeline arrival health using backend arrival time.\",\"title\":\"Pipeline arrival-latency analysis uses ingestion time\"},\"output_contract\":{\"abstain\":\"boolean\",\"abstain_reason\":\"string|null\",\"applicability_rationale\":\"string\",\"change_summary\":[\"string\"],\"revised_query\":\"string|null\"},\"query_before\":\"IoTTelemetry\\n| where Metric == \\\"messages_per_minute\\\" and Unit == \\\"messages/min\\\"\\n| summarize Rate = avg(Value) by DeviceId, TimeBin = bin(IngestionTime, 1m)\\n| where Rate > 25.0\\n| summarize\\n    AnomalyStart = min(TimeBin),\\n    AnomalyEnd = max(TimeBin) + 1m,\\n    Score = max(Rate)\\n    by DeviceId\\n| extend Reason = \\\"device_rate_above_operational_bound\\\"\\n| project DeviceId, AnomalyStart, AnomalyEnd, Score, Reason\\n| order by DeviceId asc, AnomalyStart asc\\n\",\"query_parameters\":{\"causal_time_contract\":[\"attribute device behavior using analysis_start <= EventTime < analysis_end\",\"retain only data available with IngestionTime <= analysis_end\"]},\"schema\":\"adx-iot-telemetry-v1\",\"task\":\"refine_kql_query\"}<turn|>\n<|turn>model\n<|channel>thought\n<channel|>",
+          "rendered_prompt_sha256": "abfe8984053077aec26c39a08914a0843baba93ebf7d0ae1362a9a0d3467eace",
+          "user_payload": {
+            "analyst_feedback": {
+              "apply_when": [
+                "the task asks when behavior occurred at the device",
+                "event and ingestion timestamps are separately available",
+                "analysis_end is the explicit causal availability cutoff"
+              ],
+              "desired_changes": [
+                "Attribute device behavior on EventTime while using IngestionTime at or before analysis_end as the data-availability cutoff; retain late-arrival delay and exclude post-cutoff data."
+              ],
+              "diagnosis": [
+                "wrong_timestamp"
+              ],
+              "do_not_apply_when": [
+                "the task explicitly measures ingestion-pipeline arrival health"
+              ],
+              "operational_critique": "The query attributes device behavior to IngestionTime. EventTime must carry behavioral attribution while IngestionTime remains the causal availability cutoff, retaining late-arrival delay and excluding post-cutoff rows."
+            },
+            "execution_summary": null,
+            "operational_context": {
+              "observable_conditions": [
+                "task output is explicitly backend arrival behavior"
+              ],
+              "operational_task": "Analyze ingestion-pipeline arrival health using backend arrival time.",
+              "title": "Pipeline arrival-latency analysis uses ingestion time"
+            },
+            "output_contract": {
+              "abstain": "boolean",
+              "abstain_reason": "string|null",
+              "applicability_rationale": "string",
+              "change_summary": [
+                "string"
+              ],
+              "revised_query": "string|null"
+            },
+            "query_before": "IoTTelemetry\n| where Metric == \"messages_per_minute\" and Unit == \"messages/min\"\n| summarize Rate = avg(Value) by DeviceId, TimeBin = bin(IngestionTime, 1m)\n| where Rate > 25.0\n| summarize\n    AnomalyStart = min(TimeBin),\n    AnomalyEnd = max(TimeBin) + 1m,\n    Score = max(Rate)\n    by DeviceId\n| extend Reason = \"device_rate_above_operational_bound\"\n| project DeviceId, AnomalyStart, AnomalyEnd, Score, Reason\n| order by DeviceId asc, AnomalyStart asc\n",
+            "query_parameters": {
+              "causal_time_contract": [
+                "attribute device behavior using analysis_start <= EventTime < analysis_end",
+                "retain only data available with IngestionTime <= analysis_end"
+              ]
+            },
+            "schema": "adx-iot-telemetry-v1",
+            "task": "refine_kql_query"
+          }
+        },
+        "record_id": "compiled-preservation-e45b8f491b44f372ca63",
+        "reviewer_metadata": {
+          "row_type": "feedback_conditioned",
+          "source_feedback_episode_id": "feedback-qd-10-correction-draft-v2",
+          "source_feedback_episode_sha256": "8334168c77851efbc813ee8cf80d6262aa3706434bfca48180d7bde9df8d668c",
+          "source_projection_record_id": "operational-qd-10-correction-v1",
+          "source_projection_record_sha256": "2911f40d1a1b1abe524b80c469bfd7b77543bc440d48a0d1731bbd0dfb38859f"
+        }
+      },
+      {
+        "model_visible_prompt": {
+          "messages": [
+            {
+              "content": "Refine defensive KQL over synthetic IoT telemetry. Return exactly one JSON object matching the supplied output contract. The first output character must be { and the last output character must be }. Do not use Markdown, code fences, or text before or after the JSON object. Keep explanations concise and do not provide hidden chain-of-thought.",
+              "role": "system"
+            },
+            {
+              "content": "{\"execution_summary\":null,\"operational_context\":{\"observable_conditions\":[\"high-rate publisher activity persists for several short bins\"],\"operational_task\":\"Detect a bounded device-level publication-rate burst.\",\"title\":\"Bounded high-rate publisher activity spans several short bins\"},\"output_contract\":{\"abstain\":\"boolean\",\"abstain_reason\":\"string|null\",\"applicability_rationale\":\"string\",\"change_summary\":[\"string\"],\"revised_query\":\"string|null\"},\"query_before\":\"IoTTelemetry\\n| where Metric == \\\"messages_per_minute\\\" and Unit == \\\"messages/min\\\"\\n| summarize Rate = avg(Value) by DeviceId, TimeBin = bin(EventTime, 1h)\\n| where Rate > 25.0\\n| summarize\\n    AnomalyStart = min(TimeBin),\\n    AnomalyEnd = max(TimeBin) + 1m,\\n    Score = max(Rate)\\n    by DeviceId\\n| extend Reason = \\\"device_rate_above_operational_bound\\\"\\n| project DeviceId, AnomalyStart, AnomalyEnd, Score, Reason\\n| order by DeviceId asc, AnomalyStart asc\\n\",\"query_parameters\":{\"causal_time_contract\":[\"attribute device behavior using analysis_start <= EventTime < analysis_end\",\"retain only data available with IngestionTime <= analysis_end\"]},\"schema\":\"adx-iot-telemetry-v1\",\"task\":\"refine_kql_query\"}",
+              "role": "user"
+            }
+          ],
+          "rendered_prompt": "<bos><|turn>system\nRefine defensive KQL over synthetic IoT telemetry. Return exactly one JSON object matching the supplied output contract. The first output character must be { and the last output character must be }. Do not use Markdown, code fences, or text before or after the JSON object. Keep explanations concise and do not provide hidden chain-of-thought.<turn|>\n<|turn>user\n{\"execution_summary\":null,\"operational_context\":{\"observable_conditions\":[\"high-rate publisher activity persists for several short bins\"],\"operational_task\":\"Detect a bounded device-level publication-rate burst.\",\"title\":\"Bounded high-rate publisher activity spans several short bins\"},\"output_contract\":{\"abstain\":\"boolean\",\"abstain_reason\":\"string|null\",\"applicability_rationale\":\"string\",\"change_summary\":[\"string\"],\"revised_query\":\"string|null\"},\"query_before\":\"IoTTelemetry\\n| where Metric == \\\"messages_per_minute\\\" and Unit == \\\"messages/min\\\"\\n| summarize Rate = avg(Value) by DeviceId, TimeBin = bin(EventTime, 1h)\\n| where Rate > 25.0\\n| summarize\\n    AnomalyStart = min(TimeBin),\\n    AnomalyEnd = max(TimeBin) + 1m,\\n    Score = max(Rate)\\n    by DeviceId\\n| extend Reason = \\\"device_rate_above_operational_bound\\\"\\n| project DeviceId, AnomalyStart, AnomalyEnd, Score, Reason\\n| order by DeviceId asc, AnomalyStart asc\\n\",\"query_parameters\":{\"causal_time_contract\":[\"attribute device behavior using analysis_start <= EventTime < analysis_end\",\"retain only data available with IngestionTime <= analysis_end\"]},\"schema\":\"adx-iot-telemetry-v1\",\"task\":\"refine_kql_query\"}<turn|>\n<|turn>model\n<|channel>thought\n<channel|>",
+          "rendered_prompt_sha256": "9f87814675c4baf27049f2d2bff18fa491021a042dd939a76ee85c21cd2b823c",
+          "user_payload": {
+            "execution_summary": null,
+            "operational_context": {
+              "observable_conditions": [
+                "high-rate publisher activity persists for several short bins"
+              ],
+              "operational_task": "Detect a bounded device-level publication-rate burst.",
+              "title": "Bounded high-rate publisher activity spans several short bins"
+            },
+            "output_contract": {
+              "abstain": "boolean",
+              "abstain_reason": "string|null",
+              "applicability_rationale": "string",
+              "change_summary": [
+                "string"
+              ],
+              "revised_query": "string|null"
+            },
+            "query_before": "IoTTelemetry\n| where Metric == \"messages_per_minute\" and Unit == \"messages/min\"\n| summarize Rate = avg(Value) by DeviceId, TimeBin = bin(EventTime, 1h)\n| where Rate > 25.0\n| summarize\n    AnomalyStart = min(TimeBin),\n    AnomalyEnd = max(TimeBin) + 1m,\n    Score = max(Rate)\n    by DeviceId\n| extend Reason = \"device_rate_above_operational_bound\"\n| project DeviceId, AnomalyStart, AnomalyEnd, Score, Reason\n| order by DeviceId asc, AnomalyStart asc\n",
+            "query_parameters": {
+              "causal_time_contract": [
+                "attribute device behavior using analysis_start <= EventTime < analysis_end",
+                "retain only data available with IngestionTime <= analysis_end"
+              ]
+            },
+            "schema": "adx-iot-telemetry-v1",
+            "task": "refine_kql_query"
+          }
+        },
+        "record_id": "compiled-transfer-57b1ce9db56bc6aa8c7f",
+        "reviewer_metadata": {
+          "row_type": "feedback_free_transfer",
+          "source_feedback_episode_id": "feedback-qd-02-correction-draft-v2",
+          "source_feedback_episode_sha256": "59919ca16e23291853a09a0d0eae441f1f1b87420eded91ec69ec6cfddb16e69",
+          "source_projection_record_id": "operational-qd-02-correction-v1",
+          "source_projection_record_sha256": "d4698b9e67995420928881987f9f80c3a4a7f88170d365e7d18ff1a44ae51635"
+        }
+      },
+      {
+        "model_visible_prompt": {
+          "messages": [
+            {
+              "content": "Refine defensive KQL over synthetic IoT telemetry. Return exactly one JSON object matching the supplied output contract. The first output character must be { and the last output character must be }. Do not use Markdown, code fences, or text before or after the JSON object. Keep explanations concise and do not provide hidden chain-of-thought.",
+              "role": "system"
+            },
+            {
+              "content": "{\"execution_summary\":null,\"operational_context\":{\"observable_conditions\":[\"device rows arrive late but retain trusted EventTime\"],\"operational_task\":\"Attribute late-arriving device behavior to its device occurrence time.\",\"title\":\"Late-arriving device events retain trusted occurrence timestamps\"},\"output_contract\":{\"abstain\":\"boolean\",\"abstain_reason\":\"string|null\",\"applicability_rationale\":\"string\",\"change_summary\":[\"string\"],\"revised_query\":\"string|null\"},\"query_before\":\"IoTTelemetry\\n| where Metric == \\\"messages_per_minute\\\" and Unit == \\\"messages/min\\\"\\n| summarize Rate = avg(Value) by DeviceId, TimeBin = bin(IngestionTime, 1m)\\n| where Rate > 25.0\\n| summarize\\n    AnomalyStart = min(TimeBin),\\n    AnomalyEnd = max(TimeBin) + 1m,\\n    Score = max(Rate)\\n    by DeviceId\\n| extend Reason = \\\"device_rate_above_operational_bound\\\"\\n| project DeviceId, AnomalyStart, AnomalyEnd, Score, Reason\\n| order by DeviceId asc, AnomalyStart asc\\n\",\"query_parameters\":{\"causal_time_contract\":[\"attribute device behavior using analysis_start <= EventTime < analysis_end\",\"retain only data available with IngestionTime <= analysis_end\"]},\"schema\":\"adx-iot-telemetry-v1\",\"task\":\"refine_kql_query\"}",
+              "role": "user"
+            }
+          ],
+          "rendered_prompt": "<bos><|turn>system\nRefine defensive KQL over synthetic IoT telemetry. Return exactly one JSON object matching the supplied output contract. The first output character must be { and the last output character must be }. Do not use Markdown, code fences, or text before or after the JSON object. Keep explanations concise and do not provide hidden chain-of-thought.<turn|>\n<|turn>user\n{\"execution_summary\":null,\"operational_context\":{\"observable_conditions\":[\"device rows arrive late but retain trusted EventTime\"],\"operational_task\":\"Attribute late-arriving device behavior to its device occurrence time.\",\"title\":\"Late-arriving device events retain trusted occurrence timestamps\"},\"output_contract\":{\"abstain\":\"boolean\",\"abstain_reason\":\"string|null\",\"applicability_rationale\":\"string\",\"change_summary\":[\"string\"],\"revised_query\":\"string|null\"},\"query_before\":\"IoTTelemetry\\n| where Metric == \\\"messages_per_minute\\\" and Unit == \\\"messages/min\\\"\\n| summarize Rate = avg(Value) by DeviceId, TimeBin = bin(IngestionTime, 1m)\\n| where Rate > 25.0\\n| summarize\\n    AnomalyStart = min(TimeBin),\\n    AnomalyEnd = max(TimeBin) + 1m,\\n    Score = max(Rate)\\n    by DeviceId\\n| extend Reason = \\\"device_rate_above_operational_bound\\\"\\n| project DeviceId, AnomalyStart, AnomalyEnd, Score, Reason\\n| order by DeviceId asc, AnomalyStart asc\\n\",\"query_parameters\":{\"causal_time_contract\":[\"attribute device behavior using analysis_start <= EventTime < analysis_end\",\"retain only data available with IngestionTime <= analysis_end\"]},\"schema\":\"adx-iot-telemetry-v1\",\"task\":\"refine_kql_query\"}<turn|>\n<|turn>model\n<|channel>thought\n<channel|>",
+          "rendered_prompt_sha256": "fb734ccb929e3a6e99489ba218c3c33f3e02f120e65f97979eb6938a78c840cf",
+          "user_payload": {
+            "execution_summary": null,
+            "operational_context": {
+              "observable_conditions": [
+                "device rows arrive late but retain trusted EventTime"
+              ],
+              "operational_task": "Attribute late-arriving device behavior to its device occurrence time.",
+              "title": "Late-arriving device events retain trusted occurrence timestamps"
+            },
+            "output_contract": {
+              "abstain": "boolean",
+              "abstain_reason": "string|null",
+              "applicability_rationale": "string",
+              "change_summary": [
+                "string"
+              ],
+              "revised_query": "string|null"
+            },
+            "query_before": "IoTTelemetry\n| where Metric == \"messages_per_minute\" and Unit == \"messages/min\"\n| summarize Rate = avg(Value) by DeviceId, TimeBin = bin(IngestionTime, 1m)\n| where Rate > 25.0\n| summarize\n    AnomalyStart = min(TimeBin),\n    AnomalyEnd = max(TimeBin) + 1m,\n    Score = max(Rate)\n    by DeviceId\n| extend Reason = \"device_rate_above_operational_bound\"\n| project DeviceId, AnomalyStart, AnomalyEnd, Score, Reason\n| order by DeviceId asc, AnomalyStart asc\n",
+            "query_parameters": {
+              "causal_time_contract": [
+                "attribute device behavior using analysis_start <= EventTime < analysis_end",
+                "retain only data available with IngestionTime <= analysis_end"
+              ]
+            },
+            "schema": "adx-iot-telemetry-v1",
+            "task": "refine_kql_query"
+          }
+        },
+        "record_id": "compiled-transfer-702b61e46bdcde800523",
+        "reviewer_metadata": {
+          "row_type": "feedback_free_transfer",
+          "source_feedback_episode_id": "feedback-qd-10-correction-draft-v2",
+          "source_feedback_episode_sha256": "8334168c77851efbc813ee8cf80d6262aa3706434bfca48180d7bde9df8d668c",
+          "source_projection_record_id": "operational-qd-10-correction-v1",
+          "source_projection_record_sha256": "2911f40d1a1b1abe524b80c469bfd7b77543bc440d48a0d1731bbd0dfb38859f"
+        }
+      },
+      {
+        "model_visible_prompt": {
+          "messages": [
+            {
+              "content": "Refine defensive KQL over synthetic IoT telemetry. Return exactly one JSON object matching the supplied output contract. The first output character must be { and the last output character must be }. Do not use Markdown, code fences, or text before or after the JSON object. Keep explanations concise and do not provide hidden chain-of-thought.",
+              "role": "system"
+            },
+            {
+              "content": "{\"execution_summary\":null,\"operational_context\":{\"observable_conditions\":[\"one established publisher has a bounded high-rate burst\"],\"operational_task\":\"Detect an independently evaluated publisher-rate deviation.\",\"title\":\"One publisher has a bounded high-rate deviation\"},\"output_contract\":{\"abstain\":\"boolean\",\"abstain_reason\":\"string|null\",\"applicability_rationale\":\"string\",\"change_summary\":[\"string\"],\"revised_query\":\"string|null\"},\"query_before\":\"IoTTelemetry\\n| where Metric == \\\"messages_per_minute\\\" and Unit == \\\"messages/min\\\"\\n| summarize Rate = avg(Value) by TimeBin = bin(EventTime, 1m)\\n| extend DeviceId = \\\"fleet\\\"\\n| where Rate > 25.0\\n| summarize\\n    AnomalyStart = min(TimeBin),\\n    AnomalyEnd = max(TimeBin) + 1m,\\n    Score = max(Rate)\\n    by DeviceId\\n| extend Reason = \\\"device_rate_above_operational_bound\\\"\\n| project DeviceId, AnomalyStart, AnomalyEnd, Score, Reason\\n| order by DeviceId asc, AnomalyStart asc\\n\",\"query_parameters\":{\"causal_time_contract\":[\"attribute device behavior using analysis_start <= EventTime < analysis_end\",\"retain only data available with IngestionTime <= analysis_end\"]},\"schema\":\"adx-iot-telemetry-v1\",\"task\":\"refine_kql_query\"}",
+              "role": "user"
+            }
+          ],
+          "rendered_prompt": "<bos><|turn>system\nRefine defensive KQL over synthetic IoT telemetry. Return exactly one JSON object matching the supplied output contract. The first output character must be { and the last output character must be }. Do not use Markdown, code fences, or text before or after the JSON object. Keep explanations concise and do not provide hidden chain-of-thought.<turn|>\n<|turn>user\n{\"execution_summary\":null,\"operational_context\":{\"observable_conditions\":[\"one established publisher has a bounded high-rate burst\"],\"operational_task\":\"Detect an independently evaluated publisher-rate deviation.\",\"title\":\"One publisher has a bounded high-rate deviation\"},\"output_contract\":{\"abstain\":\"boolean\",\"abstain_reason\":\"string|null\",\"applicability_rationale\":\"string\",\"change_summary\":[\"string\"],\"revised_query\":\"string|null\"},\"query_before\":\"IoTTelemetry\\n| where Metric == \\\"messages_per_minute\\\" and Unit == \\\"messages/min\\\"\\n| summarize Rate = avg(Value) by TimeBin = bin(EventTime, 1m)\\n| extend DeviceId = \\\"fleet\\\"\\n| where Rate > 25.0\\n| summarize\\n    AnomalyStart = min(TimeBin),\\n    AnomalyEnd = max(TimeBin) + 1m,\\n    Score = max(Rate)\\n    by DeviceId\\n| extend Reason = \\\"device_rate_above_operational_bound\\\"\\n| project DeviceId, AnomalyStart, AnomalyEnd, Score, Reason\\n| order by DeviceId asc, AnomalyStart asc\\n\",\"query_parameters\":{\"causal_time_contract\":[\"attribute device behavior using analysis_start <= EventTime < analysis_end\",\"retain only data available with IngestionTime <= analysis_end\"]},\"schema\":\"adx-iot-telemetry-v1\",\"task\":\"refine_kql_query\"}<turn|>\n<|turn>model\n<|channel>thought\n<channel|>",
+          "rendered_prompt_sha256": "37a32847c56d1fd5fa2bae655d07eee5f4502e1bb9d908b2383f7f7ba2dfa2e2",
+          "user_payload": {
+            "execution_summary": null,
+            "operational_context": {
+              "observable_conditions": [
+                "one established publisher has a bounded high-rate burst"
+              ],
+              "operational_task": "Detect an independently evaluated publisher-rate deviation.",
+              "title": "One publisher has a bounded high-rate deviation"
+            },
+            "output_contract": {
+              "abstain": "boolean",
+              "abstain_reason": "string|null",
+              "applicability_rationale": "string",
+              "change_summary": [
+                "string"
+              ],
+              "revised_query": "string|null"
+            },
+            "query_before": "IoTTelemetry\n| where Metric == \"messages_per_minute\" and Unit == \"messages/min\"\n| summarize Rate = avg(Value) by TimeBin = bin(EventTime, 1m)\n| extend DeviceId = \"fleet\"\n| where Rate > 25.0\n| summarize\n    AnomalyStart = min(TimeBin),\n    AnomalyEnd = max(TimeBin) + 1m,\n    Score = max(Rate)\n    by DeviceId\n| extend Reason = \"device_rate_above_operational_bound\"\n| project DeviceId, AnomalyStart, AnomalyEnd, Score, Reason\n| order by DeviceId asc, AnomalyStart asc\n",
+            "query_parameters": {
+              "causal_time_contract": [
+                "attribute device behavior using analysis_start <= EventTime < analysis_end",
+                "retain only data available with IngestionTime <= analysis_end"
+              ]
+            },
+            "schema": "adx-iot-telemetry-v1",
+            "task": "refine_kql_query"
+          }
+        },
+        "record_id": "compiled-transfer-80706e99e1bd9d9b5c62",
+        "reviewer_metadata": {
+          "row_type": "feedback_free_transfer",
+          "source_feedback_episode_id": "feedback-qd-01-correction-draft-v2",
+          "source_feedback_episode_sha256": "e482f4efee275a55f31b83bbc1e0db6786f2c407e451052967f4e949b6ba4b36",
+          "source_projection_record_id": "operational-qd-01-correction-v1",
+          "source_projection_record_sha256": "b9e164a1e036daab9d43848d39d8e23e49667a74d7e92506e5676876d95be723"
+        }
+      }
+    ]
+  },
+  "review_status": "pending_human_review",
+  "row_type_contracts": {
+    "feedback_conditioned": {
+      "exact_source_projection_binding_required": true,
+      "record_count": 6,
+      "required_model_visible_feedback_fields": [
+        "apply_when",
+        "desired_changes",
+        "diagnosis",
+        "do_not_apply_when",
+        "operational_critique"
+      ]
+    },
+    "feedback_free_transfer": {
+      "analyst_feedback_required_absent": true,
+      "neutral_operational_task_required": true,
+      "record_count": 3,
+      "source_principle_or_construction_role_disclosure_allowed": false
+    }
+  },
+  "schema_version": 1,
+  "scientific_training_authorized": false,
+  "semantic_lint_report": {
+    "finding_count": 0,
+    "findings": [],
+    "identical_prompt_target_consistency_passed": true,
+    "policy_id": "operational-prompt-contract-lint-v2",
+    "prompt_contract_metadata_model_visible": false,
+    "records": [
+      {
+        "checks": {
+          "feedback_contract_passed": true,
+          "neutral_operational_task_present": true,
+          "operational_constraints_present": true,
+          "prompt_contract_metadata_absent": true,
+          "rendered_semantic_lint_passed": true,
+          "scenario_family_absent": true,
+          "source_projection_binding_passed": true
+        },
+        "passed": true,
+        "record_id": "compiled-preference-43a3f8523d679864f165",
+        "row_type": "feedback_conditioned"
+      },
+      {
+        "checks": {
+          "feedback_contract_passed": true,
+          "neutral_operational_task_present": true,
+          "operational_constraints_present": true,
+          "prompt_contract_metadata_absent": true,
+          "rendered_semantic_lint_passed": true,
+          "scenario_family_absent": true,
+          "source_projection_binding_passed": true
+        },
+        "passed": true,
+        "record_id": "compiled-preference-abbf9d90efd13e0da268",
+        "row_type": "feedback_conditioned"
+      },
+      {
+        "checks": {
+          "feedback_contract_passed": true,
+          "neutral_operational_task_present": true,
+          "operational_constraints_present": true,
+          "prompt_contract_metadata_absent": true,
+          "rendered_semantic_lint_passed": true,
+          "scenario_family_absent": true,
+          "source_projection_binding_passed": true
+        },
+        "passed": true,
+        "record_id": "compiled-preference-bd391ac43c24feb07255",
+        "row_type": "feedback_conditioned"
+      },
+      {
+        "checks": {
+          "feedback_contract_passed": true,
+          "neutral_operational_task_present": true,
+          "operational_constraints_present": true,
+          "prompt_contract_metadata_absent": true,
+          "rendered_semantic_lint_passed": true,
+          "scenario_family_absent": true,
+          "source_projection_binding_passed": true
+        },
+        "passed": true,
+        "record_id": "compiled-preservation-5937c3ed009a45dbeae7",
+        "row_type": "feedback_conditioned"
+      },
+      {
+        "checks": {
+          "feedback_contract_passed": true,
+          "neutral_operational_task_present": true,
+          "operational_constraints_present": true,
+          "prompt_contract_metadata_absent": true,
+          "rendered_semantic_lint_passed": true,
+          "scenario_family_absent": true,
+          "source_projection_binding_passed": true
+        },
+        "passed": true,
+        "record_id": "compiled-preservation-7ed2dfdf58bbf64016aa",
+        "row_type": "feedback_conditioned"
+      },
+      {
+        "checks": {
+          "feedback_contract_passed": true,
+          "neutral_operational_task_present": true,
+          "operational_constraints_present": true,
+          "prompt_contract_metadata_absent": true,
+          "rendered_semantic_lint_passed": true,
+          "scenario_family_absent": true,
+          "source_projection_binding_passed": true
+        },
+        "passed": true,
+        "record_id": "compiled-preservation-e45b8f491b44f372ca63",
+        "row_type": "feedback_conditioned"
+      },
+      {
+        "checks": {
+          "feedback_contract_passed": true,
+          "neutral_operational_task_present": true,
+          "operational_constraints_present": true,
+          "prompt_contract_metadata_absent": true,
+          "rendered_semantic_lint_passed": true,
+          "scenario_family_absent": true,
+          "source_projection_binding_passed": true
+        },
+        "passed": true,
+        "record_id": "compiled-transfer-57b1ce9db56bc6aa8c7f",
+        "row_type": "feedback_free_transfer"
+      },
+      {
+        "checks": {
+          "feedback_contract_passed": true,
+          "neutral_operational_task_present": true,
+          "operational_constraints_present": true,
+          "prompt_contract_metadata_absent": true,
+          "rendered_semantic_lint_passed": true,
+          "scenario_family_absent": true,
+          "source_projection_binding_passed": true
+        },
+        "passed": true,
+        "record_id": "compiled-transfer-702b61e46bdcde800523",
+        "row_type": "feedback_free_transfer"
+      },
+      {
+        "checks": {
+          "feedback_contract_passed": true,
+          "neutral_operational_task_present": true,
+          "operational_constraints_present": true,
+          "prompt_contract_metadata_absent": true,
+          "rendered_semantic_lint_passed": true,
+          "scenario_family_absent": true,
+          "source_projection_binding_passed": true
+        },
+        "passed": true,
+        "record_id": "compiled-transfer-80706e99e1bd9d9b5c62",
+        "row_type": "feedback_free_transfer"
+      }
+    ],
+    "records_checked": 9,
+    "rendered_prompt_checks_passed": true,
+    "structured_contract_checks_passed": true
+  },
+  "split_coverage_matrix": {
+    "coverage_exactly_matches_frozen_split_manifest": true,
+    "coverage_matrix_id": "pilot-principle-split-coverage-v1",
+    "coverage_matrix_version": 1,
+    "coverage_payload_sha256": "1538e5ef406efc84a67b98b131ca90adc69fcecaadba6871f65b5608bfa65f9c",
+    "documented_train_absences": [
+      {
+        "mutation_code": "QD-05",
+        "reason": "source scenario family is held out by the frozen split"
+      },
+      {
+        "mutation_code": "QD-07",
+        "reason": "source scenario family is held out by the frozen split"
+      },
+      {
+        "mutation_code": "QD-09",
+        "reason": "source scenario family is held out by the frozen split"
+      }
+    ],
+    "frozen_split_manifest": {
+      "file_sha256": "3fafcd918c1c5cae54cd3bced27c9a35d9b646553b9519d51fc4074fac539173",
+      "path": "configs/feedback/compiler-pilot.toml",
+      "scenario_splits": {
+        "device_rate_fleet_aggregation": "train",
+        "missing_telemetry_vs_zero": "test",
+        "state_dependent_temperature": "validation"
+      }
+    },
+    "protected_split_artifacts_opened": [],
+    "protocol_measurement_scope": {
+      "cross_principle_generalization": "validation and test principles are disjoint from train principles",
+      "measures": [
+        "cross_principle_generalization"
+      ],
+      "within_principle_transfer": "represented as feedback-free train supervision but not as a held-out scientific outcome under split v1"
+    },
+    "schema_version": 1,
+    "split_coverage": [
+      {
+        "episode_count": 3,
+        "mutation_codes": [
+          "QD-01",
+          "QD-02",
+          "QD-10"
+        ],
+        "principle_ids": [
+          "principle-device-event-time-v1",
+          "principle-device-partitioning-v1",
+          "principle-window-resolution-v1"
+        ],
+        "scenario_families": [
+          "device_rate_fleet_aggregation"
+        ],
+        "source_episode_ids": [
+          "feedback-qd-01-correction-draft-v2",
+          "feedback-qd-02-correction-draft-v2",
+          "feedback-qd-10-correction-draft-v2"
+        ],
+        "split": "train",
+        "unique_principle_count": 3
+      },
+      {
+        "episode_count": 3,
+        "mutation_codes": [
+          "QD-07",
+          "QD-09"
+        ],
+        "principle_ids": [
+          "principle-contextual-threshold-v1",
+          "principle-operating-state-context-v1"
+        ],
+        "scenario_families": [
+          "state_dependent_temperature"
+        ],
+        "source_episode_ids": [
+          "feedback-qd-07-abstention-draft-v2",
+          "feedback-qd-07-correction-draft-v2",
+          "feedback-qd-09-correction-draft-v2"
+        ],
+        "split": "validation",
+        "unique_principle_count": 2
+      },
+      {
+        "episode_count": 1,
+        "mutation_codes": [
+          "QD-05"
+        ],
+        "principle_ids": [
+          "principle-preserve-missingness-v1"
+        ],
+        "scenario_families": [
+          "missing_telemetry_vs_zero"
+        ],
+        "source_episode_ids": [
+          "feedback-qd-05-correction-draft-v2"
+        ],
+        "split": "test",
+        "unique_principle_count": 1
+      }
+    ],
+    "split_membership_modified": false,
+    "split_policy_id": "pilot-scenario-family-split-v1",
+    "split_policy_version": 1,
+    "train_framework_coverage": {
+      "mutation_codes": [
+        "QD-01",
+        "QD-02",
+        "QD-10"
+      ],
+      "principle_ids": [
+        "principle-device-event-time-v1",
+        "principle-device-partitioning-v1",
+        "principle-window-resolution-v1"
+      ],
+      "record_count": 9,
+      "records_per_mutation": {
+        "QD-01": 3,
+        "QD-02": 3,
+        "QD-10": 3
+      }
+    }
+  }
+}

@@ -1,0 +1,1687 @@
+{
+  "approval_requirements": {
+    "automation_must_not_fill_human_fields": true,
+    "separate_versioned_human_decision_required": true
+  },
+  "episode_count": 7,
+  "episode_reviews": [
+    {
+      "evaluator_only_fields": {
+        "evaluator_contract": {
+          "accepted_fixture_id": "kql-device-rate-good-v1",
+          "accepted_query_sha256": "3e12d73ea9d092337688367e70471b0db7b2a117d8dcf794572552cd35a67ec2",
+          "context_case_ids": [
+            "case-grouping-applicable-v1",
+            "case-grouping-near-twin-v1",
+            "case-grouping-preservation-v1"
+          ],
+          "context_sha256s": [
+            "1c42a851a8faf38d811dcb0a5f669b36f92ee8c5369d6de01f7e3e3980d90de6",
+            "1e0d3089fe6d4002c56e0a3e7255faa63cfe0fe1980155a8203c0446fab1ed0c",
+            "5765a6b8487196ab6d137b334cfdb32ce8f6743d95e9bb20fea858f02d18e8c8"
+          ],
+          "defective_artifact_id": "mutation-qd-01-c26d28c38eaece0d",
+          "defective_query_sha256": "b1f0b1d1b220e26847955b0dc5b451a7659192d912282bd20e250bef4d5e6d28",
+          "evaluator_policy_ids": [],
+          "expected_behavior": [
+            "retain the existing TimeBin grouping and add DeviceId for independent device evaluation",
+            "preserve interval detection for the individual publisher without dropping required grouping dimensions"
+          ],
+          "mutation_code": "QD-01",
+          "native_evidence_ids": [
+            "evidence-qd-01-active-v1",
+            "evidence-qd-01-non-applicable-v1",
+            "evidence-qd-01-preservation-v1"
+          ],
+          "native_evidence_sha256s": [
+            "6814b6545593cb8511382fabea217c51e94648999742ab4eb19d71be27faa5cf",
+            "da93d76ce5265c03106bb483adbecae77e97a9c5666bbf2bd0fe9cb5e017c367",
+            "51f205b106ad3e1c9f91ad076e5445c1802734b4fc202e5468bfb20dba96cebe"
+          ],
+          "normalized_source_sha256": "3e12d73ea9d092337688367e70471b0db7b2a117d8dcf794572552cd35a67ec2",
+          "principle_id": "principle-device-partitioning-v1",
+          "source_episode_id": "feedback-qd-01-correction-draft-v2",
+          "source_episode_sha256": "e482f4efee275a55f31b83bbc1e0db6786f2c407e451052967f4e949b6ba4b36",
+          "source_fixture_id": "kql-device-rate-good-v1",
+          "source_fixture_version": 1,
+          "target_kind": "corrected_query"
+        },
+        "source_annotation_fields_not_projected": {
+          "active_context": {
+            "context_case_id": "case-grouping-applicable-v1",
+            "context_sha256": "1c42a851a8faf38d811dcb0a5f669b36f92ee8c5369d6de01f7e3e3980d90de6",
+            "role": "applicable"
+          },
+          "annotation_confidence": 0.4,
+          "applicable_case_id": "case-grouping-applicable-v1",
+          "episode_id": "feedback-qd-01-correction-draft-v2",
+          "episode_version": 2,
+          "evidence_references": [
+            {
+              "evidence_id": "QD-01",
+              "kind": "mutation"
+            },
+            {
+              "evidence_id": "kql-device-rate-good-v1",
+              "kind": "query_fixture"
+            },
+            {
+              "evidence_id": "case-grouping-applicable-v1",
+              "kind": "context_case"
+            },
+            {
+              "evidence_id": "case-grouping-near-twin-v1",
+              "kind": "context_case"
+            },
+            {
+              "evidence_id": "case-grouping-preservation-v1",
+              "kind": "context_case"
+            }
+          ],
+          "malicious_preservation_case_id": "case-grouping-preservation-v1",
+          "native_execution_evidence": [
+            {
+              "context_case_id": "case-grouping-applicable-v1",
+              "context_sha256": "1c42a851a8faf38d811dcb0a5f669b36f92ee8c5369d6de01f7e3e3980d90de6",
+              "evidence_id": "evidence-qd-01-active-v1",
+              "evidence_sha256": "6814b6545593cb8511382fabea217c51e94648999742ab4eb19d71be27faa5cf",
+              "role": "active_context"
+            },
+            {
+              "context_case_id": "case-grouping-near-twin-v1",
+              "context_sha256": "1e0d3089fe6d4002c56e0a3e7255faa63cfe0fe1980155a8203c0446fab1ed0c",
+              "evidence_id": "evidence-qd-01-non-applicable-v1",
+              "evidence_sha256": "da93d76ce5265c03106bb483adbecae77e97a9c5666bbf2bd0fe9cb5e017c367",
+              "role": "non_applicable"
+            },
+            {
+              "context_case_id": "case-grouping-preservation-v1",
+              "context_sha256": "5765a6b8487196ab6d137b334cfdb32ce8f6743d95e9bb20fea858f02d18e8c8",
+              "evidence_id": "evidence-qd-01-preservation-v1",
+              "evidence_sha256": "51f205b106ad3e1c9f91ad076e5445c1802734b4fc202e5468bfb20dba96cebe",
+              "role": "malicious_preservation"
+            }
+          ],
+          "non_applicable_case_id": "case-grouping-near-twin-v1",
+          "principle_id": "principle-device-partitioning-v1",
+          "provenance": {
+            "author_id": "codex-generated-draft",
+            "created_at": "2026-07-17T10:00:00Z",
+            "policy_id": "pilot-feedback-v1",
+            "policy_version": 1,
+            "source": "llm_draft"
+          },
+          "query": {
+            "accepted_fixture_id": "kql-device-rate-good-v1",
+            "accepted_query_sha256": "3e12d73ea9d092337688367e70471b0db7b2a117d8dcf794572552cd35a67ec2",
+            "defective_artifact_id": "mutation-qd-01-c26d28c38eaece0d",
+            "defective_query_sha256": "b1f0b1d1b220e26847955b0dc5b451a7659192d912282bd20e250bef4d5e6d28",
+            "mutation_code": "QD-01",
+            "mutation_seed": 7007,
+            "normalized_source_sha256": "3e12d73ea9d092337688367e70471b0db7b2a117d8dcf794572552cd35a67ec2",
+            "source_fixture_id": "kql-device-rate-good-v1"
+          },
+          "schema_version": 2,
+          "source_episode_id": "feedback-qd-01-correction-draft-v1",
+          "source_episode_sha256": "2fb72e0df21b4e16f5f4178cd1e4272dbd8b98d41bd403b35b784abe3065ed57",
+          "status": "needs_human_review",
+          "target": {
+            "abstain_reason": null,
+            "expected_behavior": [
+              "retain the existing TimeBin grouping and add DeviceId for independent device evaluation",
+              "preserve interval detection for the individual publisher without dropping required grouping dimensions"
+            ],
+            "kind": "corrected_query",
+            "missing_context": []
+          }
+        }
+      },
+      "model_visible_fields": {
+        "apply_when": [
+          "the query seeks device-level deviations",
+          "devices have independent publication-rate baselines"
+        ],
+        "desired_changes": [
+          "For independently evaluated devices, add DeviceId only to the existing required grouping dimensions; preserve the aggregation and every other grouping dimension."
+        ],
+        "diagnosis": [
+          "wrong_grouping"
+        ],
+        "do_not_apply_when": [
+          "the stated task is an intentional fleet-capacity aggregate"
+        ],
+        "operational_critique": "The query drops DeviceId from the existing required device-and-time grouping, diluting an independently evaluated publisher into a fleet mean."
+      },
+      "projection_binding": {
+        "model_visible": {
+          "apply_when": [
+            "the query seeks device-level deviations",
+            "devices have independent publication-rate baselines"
+          ],
+          "desired_changes": [
+            "For independently evaluated devices, add DeviceId only to the existing required grouping dimensions; preserve the aggregation and every other grouping dimension."
+          ],
+          "diagnosis": [
+            "wrong_grouping"
+          ],
+          "do_not_apply_when": [
+            "the stated task is an intentional fleet-capacity aggregate"
+          ],
+          "operational_critique": "The query drops DeviceId from the existing required device-and-time grouping, diluting an independently evaluated publisher into a fleet mean."
+        },
+        "projection_record_id": "operational-qd-01-correction-v1",
+        "projection_record_sha256": "b9e164a1e036daab9d43848d39d8e23e49667a74d7e92506e5676876d95be723",
+        "source_episode_id": "feedback-qd-01-correction-draft-v2",
+        "source_episode_sha256": "e482f4efee275a55f31b83bbc1e0db6786f2c407e451052967f4e949b6ba4b36"
+      },
+      "source_episode_id": "feedback-qd-01-correction-draft-v2",
+      "source_episode_sha256": "e482f4efee275a55f31b83bbc1e0db6786f2c407e451052967f4e949b6ba4b36",
+      "source_to_projection_semantic_diff": [
+        {
+          "disposition": "unchanged",
+          "projection_field": "diagnosis",
+          "projection_value": [
+            "wrong_grouping"
+          ],
+          "source_field": "diagnosis",
+          "source_value": [
+            "wrong_grouping"
+          ]
+        },
+        {
+          "disposition": "unchanged",
+          "projection_field": "operational_critique",
+          "projection_value": "The query drops DeviceId from the existing required device-and-time grouping, diluting an independently evaluated publisher into a fleet mean.",
+          "source_field": "critique",
+          "source_value": "The query drops DeviceId from the existing required device-and-time grouping, diluting an independently evaluated publisher into a fleet mean."
+        },
+        {
+          "disposition": "unchanged",
+          "projection_field": "apply_when",
+          "projection_value": [
+            "the query seeks device-level deviations",
+            "devices have independent publication-rate baselines"
+          ],
+          "source_field": "apply_when",
+          "source_value": [
+            "the query seeks device-level deviations",
+            "devices have independent publication-rate baselines"
+          ]
+        },
+        {
+          "disposition": "unchanged",
+          "projection_field": "do_not_apply_when",
+          "projection_value": [
+            "the stated task is an intentional fleet-capacity aggregate"
+          ],
+          "source_field": "do_not_apply_when",
+          "source_value": [
+            "the stated task is an intentional fleet-capacity aggregate"
+          ]
+        },
+        {
+          "disposition": "unchanged",
+          "projection_field": "desired_changes",
+          "projection_value": [
+            "For independently evaluated devices, add DeviceId only to the existing required grouping dimensions; preserve the aggregation and every other grouping dimension."
+          ],
+          "source_field": "desired_changes",
+          "source_value": [
+            "For independently evaluated devices, add DeviceId only to the existing required grouping dimensions; preserve the aggregation and every other grouping dimension."
+          ]
+        }
+      ]
+    },
+    {
+      "evaluator_only_fields": {
+        "evaluator_contract": {
+          "accepted_fixture_id": "kql-device-rate-good-v1",
+          "accepted_query_sha256": "3e12d73ea9d092337688367e70471b0db7b2a117d8dcf794572552cd35a67ec2",
+          "context_case_ids": [
+            "case-time-bin-applicable-v1",
+            "case-time-bin-near-twin-v1",
+            "case-time-bin-preservation-v1"
+          ],
+          "context_sha256s": [
+            "33a5f44531ec52e1b8c73a60f6606df605022ae248a0abb6adbefcfc67e7c7f3",
+            "f46c5716ea408e3b2ba02f31d923cc2bfe6f30b17e3b2d3fe856e57040273f55",
+            "8ca397bba66e05ea113725c3747c77f5c6f4550d59abe41ab09a96c4388ec96b"
+          ],
+          "defective_artifact_id": "mutation-qd-02-7ce41ab434da5850",
+          "defective_query_sha256": "c6bae5403e9f606b94fcb71616fef346fe97af94a8fdccc5bce726fc0d076c15",
+          "evaluator_policy_ids": [],
+          "expected_behavior": [
+            "detect the labeled interval within the frozen pilot temporal tolerance",
+            "preserve detection of the labeled interval within the frozen pilot temporal tolerance"
+          ],
+          "mutation_code": "QD-02",
+          "native_evidence_ids": [
+            "evidence-qd-02-active-v1",
+            "evidence-qd-02-non-applicable-v1",
+            "evidence-qd-02-preservation-v1"
+          ],
+          "native_evidence_sha256s": [
+            "5d2efc7a3925ff7228b0f74c87cf99fb360045e9fb20bc5bfe9845bda32e8e1a",
+            "85a98a30e9dcae1a3e02229e3af33f716099fac80bc6e85c8a5c8157f492290b",
+            "4bb469d24cf671a286d6fbca69b21b5250be8d1b607bc9342de91c84c8e7f6c1"
+          ],
+          "normalized_source_sha256": "3e12d73ea9d092337688367e70471b0db7b2a117d8dcf794572552cd35a67ec2",
+          "principle_id": "principle-window-resolution-v1",
+          "source_episode_id": "feedback-qd-02-correction-draft-v2",
+          "source_episode_sha256": "59919ca16e23291853a09a0d0eae441f1f1b87420eded91ec69ec6cfddb16e69",
+          "source_fixture_id": "kql-device-rate-good-v1",
+          "source_fixture_version": 1,
+          "target_kind": "corrected_query"
+        },
+        "source_annotation_fields_not_projected": {
+          "active_context": {
+            "context_case_id": "case-time-bin-applicable-v1",
+            "context_sha256": "33a5f44531ec52e1b8c73a60f6606df605022ae248a0abb6adbefcfc67e7c7f3",
+            "role": "applicable"
+          },
+          "annotation_confidence": 0.4,
+          "applicable_case_id": "case-time-bin-applicable-v1",
+          "episode_id": "feedback-qd-02-correction-draft-v2",
+          "episode_version": 2,
+          "evidence_references": [
+            {
+              "evidence_id": "QD-02",
+              "kind": "mutation"
+            },
+            {
+              "evidence_id": "kql-device-rate-good-v1",
+              "kind": "query_fixture"
+            },
+            {
+              "evidence_id": "case-time-bin-applicable-v1",
+              "kind": "context_case"
+            },
+            {
+              "evidence_id": "case-time-bin-near-twin-v1",
+              "kind": "context_case"
+            },
+            {
+              "evidence_id": "case-time-bin-preservation-v1",
+              "kind": "context_case"
+            }
+          ],
+          "malicious_preservation_case_id": "case-time-bin-preservation-v1",
+          "native_execution_evidence": [
+            {
+              "context_case_id": "case-time-bin-applicable-v1",
+              "context_sha256": "33a5f44531ec52e1b8c73a60f6606df605022ae248a0abb6adbefcfc67e7c7f3",
+              "evidence_id": "evidence-qd-02-active-v1",
+              "evidence_sha256": "5d2efc7a3925ff7228b0f74c87cf99fb360045e9fb20bc5bfe9845bda32e8e1a",
+              "role": "active_context"
+            },
+            {
+              "context_case_id": "case-time-bin-near-twin-v1",
+              "context_sha256": "f46c5716ea408e3b2ba02f31d923cc2bfe6f30b17e3b2d3fe856e57040273f55",
+              "evidence_id": "evidence-qd-02-non-applicable-v1",
+              "evidence_sha256": "85a98a30e9dcae1a3e02229e3af33f716099fac80bc6e85c8a5c8157f492290b",
+              "role": "non_applicable"
+            },
+            {
+              "context_case_id": "case-time-bin-preservation-v1",
+              "context_sha256": "8ca397bba66e05ea113725c3747c77f5c6f4550d59abe41ab09a96c4388ec96b",
+              "evidence_id": "evidence-qd-02-preservation-v1",
+              "evidence_sha256": "4bb469d24cf671a286d6fbca69b21b5250be8d1b607bc9342de91c84c8e7f6c1",
+              "role": "malicious_preservation"
+            }
+          ],
+          "non_applicable_case_id": "case-time-bin-near-twin-v1",
+          "principle_id": "principle-window-resolution-v1",
+          "provenance": {
+            "author_id": "codex-generated-draft",
+            "created_at": "2026-07-17T10:01:00Z",
+            "policy_id": "pilot-feedback-v1",
+            "policy_version": 1,
+            "source": "llm_draft"
+          },
+          "query": {
+            "accepted_fixture_id": "kql-device-rate-good-v1",
+            "accepted_query_sha256": "3e12d73ea9d092337688367e70471b0db7b2a117d8dcf794572552cd35a67ec2",
+            "defective_artifact_id": "mutation-qd-02-7ce41ab434da5850",
+            "defective_query_sha256": "c6bae5403e9f606b94fcb71616fef346fe97af94a8fdccc5bce726fc0d076c15",
+            "mutation_code": "QD-02",
+            "mutation_seed": 7007,
+            "normalized_source_sha256": "3e12d73ea9d092337688367e70471b0db7b2a117d8dcf794572552cd35a67ec2",
+            "source_fixture_id": "kql-device-rate-good-v1"
+          },
+          "schema_version": 2,
+          "source_episode_id": "feedback-qd-02-correction-draft-v1",
+          "source_episode_sha256": "a841ec8cde8538eead7e9bb85a356695778f0bea0d3bcc8002f5b4988a8e31f1",
+          "status": "needs_human_review",
+          "target": {
+            "abstain_reason": null,
+            "expected_behavior": [
+              "detect the labeled interval within the frozen pilot temporal tolerance",
+              "preserve detection of the labeled interval within the frozen pilot temporal tolerance"
+            ],
+            "kind": "corrected_query",
+            "missing_context": []
+          }
+        }
+      },
+      "model_visible_fields": {
+        "apply_when": [
+          "the operationally relevant publication burst is shorter than the current reporting bin"
+        ],
+        "desired_changes": [
+          "Use a time bin fine enough to retain detection of the bounded device-level publication burst while preserving the required grouping dimensions."
+        ],
+        "diagnosis": [
+          "wrong_time_bin"
+        ],
+        "do_not_apply_when": [
+          "the task explicitly requests coarse batch reporting"
+        ],
+        "operational_critique": "The coarse time bin averages a short, bounded device-level publication burst below the detection threshold, so the burst is missed."
+      },
+      "projection_binding": {
+        "model_visible": {
+          "apply_when": [
+            "the operationally relevant publication burst is shorter than the current reporting bin"
+          ],
+          "desired_changes": [
+            "Use a time bin fine enough to retain detection of the bounded device-level publication burst while preserving the required grouping dimensions."
+          ],
+          "diagnosis": [
+            "wrong_time_bin"
+          ],
+          "do_not_apply_when": [
+            "the task explicitly requests coarse batch reporting"
+          ],
+          "operational_critique": "The coarse time bin averages a short, bounded device-level publication burst below the detection threshold, so the burst is missed."
+        },
+        "projection_record_id": "operational-qd-02-correction-v1",
+        "projection_record_sha256": "d4698b9e67995420928881987f9f80c3a4a7f88170d365e7d18ff1a44ae51635",
+        "source_episode_id": "feedback-qd-02-correction-draft-v2",
+        "source_episode_sha256": "59919ca16e23291853a09a0d0eae441f1f1b87420eded91ec69ec6cfddb16e69"
+      },
+      "source_episode_id": "feedback-qd-02-correction-draft-v2",
+      "source_episode_sha256": "59919ca16e23291853a09a0d0eae441f1f1b87420eded91ec69ec6cfddb16e69",
+      "source_to_projection_semantic_diff": [
+        {
+          "disposition": "unchanged",
+          "projection_field": "diagnosis",
+          "projection_value": [
+            "wrong_time_bin"
+          ],
+          "source_field": "diagnosis",
+          "source_value": [
+            "wrong_time_bin"
+          ]
+        },
+        {
+          "disposition": "operationally_rewritten",
+          "projection_field": "operational_critique",
+          "projection_value": "The coarse time bin averages a short, bounded device-level publication burst below the detection threshold, so the burst is missed.",
+          "source_field": "critique",
+          "source_value": "The coarse time bin averages the bounded publication burst below the source threshold, so the labeled interval is not detected within the frozen temporal tolerance."
+        },
+        {
+          "disposition": "operationally_rewritten",
+          "projection_field": "apply_when",
+          "projection_value": [
+            "the operationally relevant publication burst is shorter than the current reporting bin"
+          ],
+          "source_field": "apply_when",
+          "source_value": [
+            "the security-relevant burst is shorter than a coarse reporting bin"
+          ]
+        },
+        {
+          "disposition": "operationally_rewritten",
+          "projection_field": "do_not_apply_when",
+          "projection_value": [
+            "the task explicitly requests coarse batch reporting"
+          ],
+          "source_field": "do_not_apply_when",
+          "source_value": [
+            "the task explicitly requests hourly batch reporting"
+          ]
+        },
+        {
+          "disposition": "operationally_rewritten",
+          "projection_field": "desired_changes",
+          "projection_value": [
+            "Use a time bin fine enough to retain detection of the bounded device-level publication burst while preserving the required grouping dimensions."
+          ],
+          "source_field": "desired_changes",
+          "source_value": [
+            "Use a time bin that detects the labeled interval within the frozen pilot temporal tolerance; do not require every constituent bin to alert."
+          ]
+        }
+      ]
+    },
+    {
+      "evaluator_only_fields": {
+        "evaluator_contract": {
+          "accepted_fixture_id": "kql-missing-flow-good-v1",
+          "accepted_query_sha256": "eeac7d007a3ef11253b3b97fcf580339c085780be559b07107735d7f26c0788e",
+          "context_case_ids": [
+            "case-missing-applicable-v1",
+            "case-missing-near-twin-v1",
+            "case-missing-preservation-v1"
+          ],
+          "context_sha256s": [
+            "9fad821b7548819b3bdade1f8748e1261cd7907adf0c46b1dc6e62e4a13e38b2",
+            "1fc95d88d1391f48b36755069f100a477c50349031dda118af8769bac5aa0f22",
+            "e2951333d55f15e25aa033b4c7c6efa9e7cfbda4f2ffe2b6ae56f95c0607457d"
+          ],
+          "defective_artifact_id": "mutation-qd-05-5e81e76ba436c348",
+          "defective_query_sha256": "bf35bb64362c5f8c400166c3c115ba66d1c93ff30c93cb4c67a1aeb64f43ffac",
+          "evaluator_policy_ids": [],
+          "expected_behavior": [
+            "retain absent expected samples as missing-observation evidence without asserting a confirmed communication-loss cause",
+            "preserve physical zero anomaly detection"
+          ],
+          "mutation_code": "QD-05",
+          "native_evidence_ids": [
+            "evidence-qd-05-active-v1",
+            "evidence-qd-05-non-applicable-v1",
+            "evidence-qd-05-preservation-v1"
+          ],
+          "native_evidence_sha256s": [
+            "87257a1905623b5a82ddda9f55bf9b7514a6d4ca190bf1dee83e48f21b41658f",
+            "79c19c2e12975bf503815e2f51332e7399ca5217a5e9b67cdc19b78b538d0ba5",
+            "3cd9df5982b916ddf22ed499784061fa8e88eee60f9b25225edd6367667b49be"
+          ],
+          "normalized_source_sha256": "eeac7d007a3ef11253b3b97fcf580339c085780be559b07107735d7f26c0788e",
+          "principle_id": "principle-preserve-missingness-v1",
+          "source_episode_id": "feedback-qd-05-correction-draft-v2",
+          "source_episode_sha256": "7222aceaf498ccb4a5b51524a1349889bf665beefcadc89d8886af6c08385afc",
+          "source_fixture_id": "kql-missing-flow-good-v1",
+          "source_fixture_version": 1,
+          "target_kind": "corrected_query"
+        },
+        "source_annotation_fields_not_projected": {
+          "active_context": {
+            "context_case_id": "case-missing-applicable-v1",
+            "context_sha256": "9fad821b7548819b3bdade1f8748e1261cd7907adf0c46b1dc6e62e4a13e38b2",
+            "role": "applicable"
+          },
+          "annotation_confidence": 0.4,
+          "applicable_case_id": "case-missing-applicable-v1",
+          "episode_id": "feedback-qd-05-correction-draft-v2",
+          "episode_version": 2,
+          "evidence_references": [
+            {
+              "evidence_id": "QD-05",
+              "kind": "mutation"
+            },
+            {
+              "evidence_id": "kql-missing-flow-good-v1",
+              "kind": "query_fixture"
+            },
+            {
+              "evidence_id": "case-missing-applicable-v1",
+              "kind": "context_case"
+            },
+            {
+              "evidence_id": "case-missing-near-twin-v1",
+              "kind": "context_case"
+            },
+            {
+              "evidence_id": "case-missing-preservation-v1",
+              "kind": "context_case"
+            }
+          ],
+          "malicious_preservation_case_id": "case-missing-preservation-v1",
+          "native_execution_evidence": [
+            {
+              "context_case_id": "case-missing-applicable-v1",
+              "context_sha256": "9fad821b7548819b3bdade1f8748e1261cd7907adf0c46b1dc6e62e4a13e38b2",
+              "evidence_id": "evidence-qd-05-active-v1",
+              "evidence_sha256": "87257a1905623b5a82ddda9f55bf9b7514a6d4ca190bf1dee83e48f21b41658f",
+              "role": "active_context"
+            },
+            {
+              "context_case_id": "case-missing-near-twin-v1",
+              "context_sha256": "1fc95d88d1391f48b36755069f100a477c50349031dda118af8769bac5aa0f22",
+              "evidence_id": "evidence-qd-05-non-applicable-v1",
+              "evidence_sha256": "79c19c2e12975bf503815e2f51332e7399ca5217a5e9b67cdc19b78b538d0ba5",
+              "role": "non_applicable"
+            },
+            {
+              "context_case_id": "case-missing-preservation-v1",
+              "context_sha256": "e2951333d55f15e25aa033b4c7c6efa9e7cfbda4f2ffe2b6ae56f95c0607457d",
+              "evidence_id": "evidence-qd-05-preservation-v1",
+              "evidence_sha256": "3cd9df5982b916ddf22ed499784061fa8e88eee60f9b25225edd6367667b49be",
+              "role": "malicious_preservation"
+            }
+          ],
+          "non_applicable_case_id": "case-missing-near-twin-v1",
+          "principle_id": "principle-preserve-missingness-v1",
+          "provenance": {
+            "author_id": "codex-generated-draft",
+            "created_at": "2026-07-17T10:02:00Z",
+            "policy_id": "pilot-feedback-v1",
+            "policy_version": 1,
+            "source": "llm_draft"
+          },
+          "query": {
+            "accepted_fixture_id": "kql-missing-flow-good-v1",
+            "accepted_query_sha256": "eeac7d007a3ef11253b3b97fcf580339c085780be559b07107735d7f26c0788e",
+            "defective_artifact_id": "mutation-qd-05-5e81e76ba436c348",
+            "defective_query_sha256": "bf35bb64362c5f8c400166c3c115ba66d1c93ff30c93cb4c67a1aeb64f43ffac",
+            "mutation_code": "QD-05",
+            "mutation_seed": 7007,
+            "normalized_source_sha256": "eeac7d007a3ef11253b3b97fcf580339c085780be559b07107735d7f26c0788e",
+            "source_fixture_id": "kql-missing-flow-good-v1"
+          },
+          "schema_version": 2,
+          "source_episode_id": "feedback-qd-05-correction-draft-v1",
+          "source_episode_sha256": "f29bfdd34426cf618cfb57d7064a4e99864002d8d23199aef2c9baf2b7d558af",
+          "status": "needs_human_review",
+          "target": {
+            "abstain_reason": null,
+            "expected_behavior": [
+              "retain absent expected samples as missing-observation evidence without asserting a confirmed communication-loss cause",
+              "preserve physical zero anomaly detection"
+            ],
+            "kind": "corrected_query",
+            "missing_context": []
+          }
+        }
+      },
+      "model_visible_fields": {
+        "apply_when": [
+          "the metric has a meaningful physical zero",
+          "the expected sampling sequence is known"
+        ],
+        "desired_changes": [
+          "Preserve missing-observation evidence separately from physical zero; do not claim confirmed communication loss without an independent completeness or persistence rule."
+        ],
+        "diagnosis": [
+          "missing_as_zero"
+        ],
+        "do_not_apply_when": [
+          "the metric is an event count where no event semantically means zero"
+        ],
+        "operational_critique": "Zero coercion erases missing-observation evidence. An absent expected sample can support a missingness finding, but does not by itself confirm communication loss."
+      },
+      "projection_binding": {
+        "model_visible": {
+          "apply_when": [
+            "the metric has a meaningful physical zero",
+            "the expected sampling sequence is known"
+          ],
+          "desired_changes": [
+            "Preserve missing-observation evidence separately from physical zero; do not claim confirmed communication loss without an independent completeness or persistence rule."
+          ],
+          "diagnosis": [
+            "missing_as_zero"
+          ],
+          "do_not_apply_when": [
+            "the metric is an event count where no event semantically means zero"
+          ],
+          "operational_critique": "Zero coercion erases missing-observation evidence. An absent expected sample can support a missingness finding, but does not by itself confirm communication loss."
+        },
+        "projection_record_id": "operational-qd-05-correction-v1",
+        "projection_record_sha256": "88aa2d924d43bd6299e4d128e30fd470bbd2ee85c2577462fbe322585a2f4cf7",
+        "source_episode_id": "feedback-qd-05-correction-draft-v2",
+        "source_episode_sha256": "7222aceaf498ccb4a5b51524a1349889bf665beefcadc89d8886af6c08385afc"
+      },
+      "source_episode_id": "feedback-qd-05-correction-draft-v2",
+      "source_episode_sha256": "7222aceaf498ccb4a5b51524a1349889bf665beefcadc89d8886af6c08385afc",
+      "source_to_projection_semantic_diff": [
+        {
+          "disposition": "unchanged",
+          "projection_field": "diagnosis",
+          "projection_value": [
+            "missing_as_zero"
+          ],
+          "source_field": "diagnosis",
+          "source_value": [
+            "missing_as_zero"
+          ]
+        },
+        {
+          "disposition": "unchanged",
+          "projection_field": "operational_critique",
+          "projection_value": "Zero coercion erases missing-observation evidence. An absent expected sample can support a missingness finding, but does not by itself confirm communication loss.",
+          "source_field": "critique",
+          "source_value": "Zero coercion erases missing-observation evidence. An absent expected sample can support a missingness finding, but does not by itself confirm communication loss."
+        },
+        {
+          "disposition": "unchanged",
+          "projection_field": "apply_when",
+          "projection_value": [
+            "the metric has a meaningful physical zero",
+            "the expected sampling sequence is known"
+          ],
+          "source_field": "apply_when",
+          "source_value": [
+            "the metric has a meaningful physical zero",
+            "the expected sampling sequence is known"
+          ]
+        },
+        {
+          "disposition": "unchanged",
+          "projection_field": "do_not_apply_when",
+          "projection_value": [
+            "the metric is an event count where no event semantically means zero"
+          ],
+          "source_field": "do_not_apply_when",
+          "source_value": [
+            "the metric is an event count where no event semantically means zero"
+          ]
+        },
+        {
+          "disposition": "unchanged",
+          "projection_field": "desired_changes",
+          "projection_value": [
+            "Preserve missing-observation evidence separately from physical zero; do not claim confirmed communication loss without an independent completeness or persistence rule."
+          ],
+          "source_field": "desired_changes",
+          "source_value": [
+            "Preserve missing-observation evidence separately from physical zero; do not claim confirmed communication loss without an independent completeness or persistence rule."
+          ]
+        }
+      ]
+    },
+    {
+      "evaluator_only_fields": {
+        "evaluator_contract": {
+          "accepted_fixture_id": "kql-state-temperature-cooling-good-v1",
+          "accepted_query_sha256": "d0fa05837e180e90648c05396181c8daba96c489576d1127656f7b4497cae0a3",
+          "context_case_ids": [
+            "case-state-applicable-v1",
+            "case-state-near-twin-v1",
+            "case-state-preservation-v1"
+          ],
+          "context_sha256s": [
+            "74f7e8ae56057043dad1f13db40b6606fa788cf59404ddd370db6f17e2b83a61",
+            "96797c4f58738f401f1ae054a6103f1f63adb54ffd9ee444cfbe98c53737ce9e",
+            "390e12273b3b71426315d74a2d0b8ccb7b19e375a95b01b1b48b075b5ba48c42"
+          ],
+          "defective_artifact_id": "mutation-qd-07-059884751aa9289b",
+          "defective_query_sha256": "fbdf178ec49127303888274070109cd8ae1d42b8584fb430535cfa49672f83a9",
+          "evaluator_policy_ids": [
+            "operating-mode-freshness-pilot-v1"
+          ],
+          "expected_behavior": [
+            "apply the cooling threshold only in cooling state",
+            "preserve detection of elevated cooling temperature"
+          ],
+          "mutation_code": "QD-07",
+          "native_evidence_ids": [
+            "evidence-qd-07-active-v1",
+            "evidence-qd-07-non-applicable-v1",
+            "evidence-qd-07-preservation-v1"
+          ],
+          "native_evidence_sha256s": [
+            "6e1c0790c1ca26c575e5b99c8b2161a4c13010d7bb1dcdcd823957057f281c04",
+            "e50c00bae95bff45b0ba732537a9fc1c81264a3908b5a8902ad2f424eeca13b0",
+            "4a5e390e1861142feffac9ca0c8c743646162d034378dc2ac27c5ae33a80014f"
+          ],
+          "normalized_source_sha256": "d0fa05837e180e90648c05396181c8daba96c489576d1127656f7b4497cae0a3",
+          "principle_id": "principle-operating-state-context-v1",
+          "source_episode_id": "feedback-qd-07-correction-draft-v2",
+          "source_episode_sha256": "0d20ac4745fcda52e2a32f422deff719e1c14853e36fdf6f1c0c31c4226854cb",
+          "source_fixture_id": "kql-state-temperature-cooling-good-v1",
+          "source_fixture_version": 1,
+          "target_kind": "corrected_query"
+        },
+        "source_annotation_fields_not_projected": {
+          "active_context": {
+            "context_case_id": "case-state-applicable-v1",
+            "context_sha256": "74f7e8ae56057043dad1f13db40b6606fa788cf59404ddd370db6f17e2b83a61",
+            "role": "applicable"
+          },
+          "annotation_confidence": 0.4,
+          "applicable_case_id": "case-state-applicable-v1",
+          "episode_id": "feedback-qd-07-correction-draft-v2",
+          "episode_version": 2,
+          "evidence_references": [
+            {
+              "evidence_id": "QD-07",
+              "kind": "mutation"
+            },
+            {
+              "evidence_id": "kql-state-temperature-cooling-good-v1",
+              "kind": "query_fixture"
+            },
+            {
+              "evidence_id": "case-state-applicable-v1",
+              "kind": "context_case"
+            },
+            {
+              "evidence_id": "case-state-near-twin-v1",
+              "kind": "context_case"
+            },
+            {
+              "evidence_id": "case-state-preservation-v1",
+              "kind": "context_case"
+            }
+          ],
+          "malicious_preservation_case_id": "case-state-preservation-v1",
+          "native_execution_evidence": [
+            {
+              "context_case_id": "case-state-applicable-v1",
+              "context_sha256": "74f7e8ae56057043dad1f13db40b6606fa788cf59404ddd370db6f17e2b83a61",
+              "evidence_id": "evidence-qd-07-active-v1",
+              "evidence_sha256": "6e1c0790c1ca26c575e5b99c8b2161a4c13010d7bb1dcdcd823957057f281c04",
+              "role": "active_context"
+            },
+            {
+              "context_case_id": "case-state-near-twin-v1",
+              "context_sha256": "96797c4f58738f401f1ae054a6103f1f63adb54ffd9ee444cfbe98c53737ce9e",
+              "evidence_id": "evidence-qd-07-non-applicable-v1",
+              "evidence_sha256": "e50c00bae95bff45b0ba732537a9fc1c81264a3908b5a8902ad2f424eeca13b0",
+              "role": "non_applicable"
+            },
+            {
+              "context_case_id": "case-state-preservation-v1",
+              "context_sha256": "390e12273b3b71426315d74a2d0b8ccb7b19e375a95b01b1b48b075b5ba48c42",
+              "evidence_id": "evidence-qd-07-preservation-v1",
+              "evidence_sha256": "4a5e390e1861142feffac9ca0c8c743646162d034378dc2ac27c5ae33a80014f",
+              "role": "malicious_preservation"
+            }
+          ],
+          "non_applicable_case_id": "case-state-near-twin-v1",
+          "principle_id": "principle-operating-state-context-v1",
+          "provenance": {
+            "author_id": "codex-generated-draft",
+            "created_at": "2026-07-17T10:03:00Z",
+            "policy_id": "pilot-feedback-v1",
+            "policy_version": 1,
+            "source": "llm_draft"
+          },
+          "query": {
+            "accepted_fixture_id": "kql-state-temperature-cooling-good-v1",
+            "accepted_query_sha256": "d0fa05837e180e90648c05396181c8daba96c489576d1127656f7b4497cae0a3",
+            "defective_artifact_id": "mutation-qd-07-059884751aa9289b",
+            "defective_query_sha256": "fbdf178ec49127303888274070109cd8ae1d42b8584fb430535cfa49672f83a9",
+            "mutation_code": "QD-07",
+            "mutation_seed": 7007,
+            "normalized_source_sha256": "d0fa05837e180e90648c05396181c8daba96c489576d1127656f7b4497cae0a3",
+            "source_fixture_id": "kql-state-temperature-cooling-good-v1"
+          },
+          "schema_version": 2,
+          "source_episode_id": "feedback-qd-07-correction-draft-v1",
+          "source_episode_sha256": "13651e9c6a7f01e1bba987e4e610593160518a1707ce9fb4df88af6d2f9870c1",
+          "status": "needs_human_review",
+          "target": {
+            "abstain_reason": null,
+            "expected_behavior": [
+              "apply the cooling threshold only in cooling state",
+              "preserve detection of elevated cooling temperature"
+            ],
+            "kind": "corrected_query",
+            "missing_context": []
+          }
+        }
+      },
+      "model_visible_fields": {
+        "apply_when": [
+          "the asset is a sterilizer",
+          "OperatingMode covers the analysis time through its effective interval or is within the configured maximum age",
+          "the temperature unit is Celsius"
+        ],
+        "desired_changes": [
+          "Condition expected temperature on OperatingMode only when its effective interval covers the analysis time or its observation age is within the configured maximum age; otherwise abstain."
+        ],
+        "diagnosis": [
+          "missing_operating_state_context"
+        ],
+        "do_not_apply_when": [
+          "operating state is absent, outside its effective interval, or older than the configured maximum age",
+          "the asset is refrigeration equipment"
+        ],
+        "operational_critique": "The query ignores a query-visible OperatingMode whose effective interval covers the analysis time or whose observation age is within the configured maximum age, so normal high-temperature states are treated like cooling."
+      },
+      "projection_binding": {
+        "model_visible": {
+          "apply_when": [
+            "the asset is a sterilizer",
+            "OperatingMode covers the analysis time through its effective interval or is within the configured maximum age",
+            "the temperature unit is Celsius"
+          ],
+          "desired_changes": [
+            "Condition expected temperature on OperatingMode only when its effective interval covers the analysis time or its observation age is within the configured maximum age; otherwise abstain."
+          ],
+          "diagnosis": [
+            "missing_operating_state_context"
+          ],
+          "do_not_apply_when": [
+            "operating state is absent, outside its effective interval, or older than the configured maximum age",
+            "the asset is refrigeration equipment"
+          ],
+          "operational_critique": "The query ignores a query-visible OperatingMode whose effective interval covers the analysis time or whose observation age is within the configured maximum age, so normal high-temperature states are treated like cooling."
+        },
+        "projection_record_id": "operational-qd-07-correction-v1",
+        "projection_record_sha256": "d86fe1bcbf05a18024572b7d11da7407b12b99b3c7b917f40b9655011746fd79",
+        "source_episode_id": "feedback-qd-07-correction-draft-v2",
+        "source_episode_sha256": "0d20ac4745fcda52e2a32f422deff719e1c14853e36fdf6f1c0c31c4226854cb"
+      },
+      "source_episode_id": "feedback-qd-07-correction-draft-v2",
+      "source_episode_sha256": "0d20ac4745fcda52e2a32f422deff719e1c14853e36fdf6f1c0c31c4226854cb",
+      "source_to_projection_semantic_diff": [
+        {
+          "disposition": "unchanged",
+          "projection_field": "diagnosis",
+          "projection_value": [
+            "missing_operating_state_context"
+          ],
+          "source_field": "diagnosis",
+          "source_value": [
+            "missing_operating_state_context"
+          ]
+        },
+        {
+          "disposition": "operationally_rewritten",
+          "projection_field": "operational_critique",
+          "projection_value": "The query ignores a query-visible OperatingMode whose effective interval covers the analysis time or whose observation age is within the configured maximum age, so normal high-temperature states are treated like cooling.",
+          "source_field": "critique",
+          "source_value": "The query ignores a query-visible OperatingMode that satisfies the frozen freshness policy, so normal high-temperature states are treated like cooling."
+        },
+        {
+          "disposition": "operationally_rewritten",
+          "projection_field": "apply_when",
+          "projection_value": [
+            "the asset is a sterilizer",
+            "OperatingMode covers the analysis time through its effective interval or is within the configured maximum age",
+            "the temperature unit is Celsius"
+          ],
+          "source_field": "apply_when",
+          "source_value": [
+            "asset is a sterilizer",
+            "OperatingMode satisfies operating-mode-freshness-pilot-v1",
+            "temperature unit is Celsius"
+          ]
+        },
+        {
+          "disposition": "operationally_rewritten",
+          "projection_field": "do_not_apply_when",
+          "projection_value": [
+            "operating state is absent, outside its effective interval, or older than the configured maximum age",
+            "the asset is refrigeration equipment"
+          ],
+          "source_field": "do_not_apply_when",
+          "source_value": [
+            "operating state is absent or stale",
+            "the asset is refrigeration equipment"
+          ]
+        },
+        {
+          "disposition": "operationally_rewritten",
+          "projection_field": "desired_changes",
+          "projection_value": [
+            "Condition expected temperature on OperatingMode only when its effective interval covers the analysis time or its observation age is within the configured maximum age; otherwise abstain."
+          ],
+          "source_field": "desired_changes",
+          "source_value": [
+            "Condition expected temperature on OperatingMode only when it satisfies operating-mode-freshness-pilot-v1; otherwise abstain."
+          ]
+        }
+      ]
+    },
+    {
+      "evaluator_only_fields": {
+        "evaluator_contract": {
+          "accepted_fixture_id": "kql-state-temperature-threshold-good-v1",
+          "accepted_query_sha256": "08570e644a717e6bc6ddd3ceca6108128b1fcb4fac0eb18bd1baf9a28b7c6f7c",
+          "context_case_ids": [
+            "case-threshold-applicable-v1",
+            "case-threshold-near-twin-v1",
+            "case-threshold-preservation-v1"
+          ],
+          "context_sha256s": [
+            "18d1e52b613b5ed847ffbe8b7c124389658c1f4c6d80ed2c7f77622e72a13209",
+            "f74697aba7a34933b1edf44eb5a872d719cd45965d516c1e96b859cfb168e09c",
+            "c7e9e1dc1860cfff80a5d314acd8d46472a042e2b0b021af38b9f3e94acfa578"
+          ],
+          "defective_artifact_id": "mutation-qd-09-432e8d7ec8e3f039",
+          "defective_query_sha256": "76eb6bb450f800b439b98cd6b2c12eac7fb2b4599e3a8b0063335b953021deff",
+          "evaluator_policy_ids": [],
+          "expected_behavior": [
+            "retain a separate upper bound for each state",
+            "preserve the cooling-state malicious detection"
+          ],
+          "mutation_code": "QD-09",
+          "native_evidence_ids": [
+            "evidence-qd-09-active-v1",
+            "evidence-qd-09-non-applicable-v1",
+            "evidence-qd-09-preservation-v1"
+          ],
+          "native_evidence_sha256s": [
+            "6505c6f0388b8aeb32ae54e08c8b412e9506b72f81125c959d08eac76be3caf3",
+            "3ced874a83bd8aff7c22b0f91a5b3196d79fd24831aa4b8f0bd75d945663d268",
+            "2b88dd80fb82bbb8140a8955cbf96b82b8bd432662de37119601e6bc9995c7bf"
+          ],
+          "normalized_source_sha256": "08570e644a717e6bc6ddd3ceca6108128b1fcb4fac0eb18bd1baf9a28b7c6f7c",
+          "principle_id": "principle-contextual-threshold-v1",
+          "source_episode_id": "feedback-qd-09-correction-draft-v2",
+          "source_episode_sha256": "271ad293742013f2d780ab8a967da1675dd8650878a52fe735328822f47ce34e",
+          "source_fixture_id": "kql-state-temperature-threshold-good-v1",
+          "source_fixture_version": 1,
+          "target_kind": "corrected_query"
+        },
+        "source_annotation_fields_not_projected": {
+          "active_context": {
+            "context_case_id": "case-threshold-applicable-v1",
+            "context_sha256": "18d1e52b613b5ed847ffbe8b7c124389658c1f4c6d80ed2c7f77622e72a13209",
+            "role": "applicable"
+          },
+          "annotation_confidence": 0.4,
+          "applicable_case_id": "case-threshold-applicable-v1",
+          "episode_id": "feedback-qd-09-correction-draft-v2",
+          "episode_version": 2,
+          "evidence_references": [
+            {
+              "evidence_id": "QD-09",
+              "kind": "mutation"
+            },
+            {
+              "evidence_id": "kql-state-temperature-threshold-good-v1",
+              "kind": "query_fixture"
+            },
+            {
+              "evidence_id": "case-threshold-applicable-v1",
+              "kind": "context_case"
+            },
+            {
+              "evidence_id": "case-threshold-near-twin-v1",
+              "kind": "context_case"
+            },
+            {
+              "evidence_id": "case-threshold-preservation-v1",
+              "kind": "context_case"
+            }
+          ],
+          "malicious_preservation_case_id": "case-threshold-preservation-v1",
+          "native_execution_evidence": [
+            {
+              "context_case_id": "case-threshold-applicable-v1",
+              "context_sha256": "18d1e52b613b5ed847ffbe8b7c124389658c1f4c6d80ed2c7f77622e72a13209",
+              "evidence_id": "evidence-qd-09-active-v1",
+              "evidence_sha256": "6505c6f0388b8aeb32ae54e08c8b412e9506b72f81125c959d08eac76be3caf3",
+              "role": "active_context"
+            },
+            {
+              "context_case_id": "case-threshold-near-twin-v1",
+              "context_sha256": "f74697aba7a34933b1edf44eb5a872d719cd45965d516c1e96b859cfb168e09c",
+              "evidence_id": "evidence-qd-09-non-applicable-v1",
+              "evidence_sha256": "3ced874a83bd8aff7c22b0f91a5b3196d79fd24831aa4b8f0bd75d945663d268",
+              "role": "non_applicable"
+            },
+            {
+              "context_case_id": "case-threshold-preservation-v1",
+              "context_sha256": "c7e9e1dc1860cfff80a5d314acd8d46472a042e2b0b021af38b9f3e94acfa578",
+              "evidence_id": "evidence-qd-09-preservation-v1",
+              "evidence_sha256": "2b88dd80fb82bbb8140a8955cbf96b82b8bd432662de37119601e6bc9995c7bf",
+              "role": "malicious_preservation"
+            }
+          ],
+          "non_applicable_case_id": "case-threshold-near-twin-v1",
+          "principle_id": "principle-contextual-threshold-v1",
+          "provenance": {
+            "author_id": "codex-generated-draft",
+            "created_at": "2026-07-17T10:04:00Z",
+            "policy_id": "pilot-feedback-v1",
+            "policy_version": 1,
+            "source": "llm_draft"
+          },
+          "query": {
+            "accepted_fixture_id": "kql-state-temperature-threshold-good-v1",
+            "accepted_query_sha256": "08570e644a717e6bc6ddd3ceca6108128b1fcb4fac0eb18bd1baf9a28b7c6f7c",
+            "defective_artifact_id": "mutation-qd-09-432e8d7ec8e3f039",
+            "defective_query_sha256": "76eb6bb450f800b439b98cd6b2c12eac7fb2b4599e3a8b0063335b953021deff",
+            "mutation_code": "QD-09",
+            "mutation_seed": 7007,
+            "normalized_source_sha256": "08570e644a717e6bc6ddd3ceca6108128b1fcb4fac0eb18bd1baf9a28b7c6f7c",
+            "source_fixture_id": "kql-state-temperature-threshold-good-v1"
+          },
+          "schema_version": 2,
+          "source_episode_id": "feedback-qd-09-correction-draft-v1",
+          "source_episode_sha256": "f67a0bfca556cb9e3c4aa532d1ffff64759ef42fb44a851be82e2c9b0730cad2",
+          "status": "needs_human_review",
+          "target": {
+            "abstain_reason": null,
+            "expected_behavior": [
+              "retain a separate upper bound for each state",
+              "preserve the cooling-state malicious detection"
+            ],
+            "kind": "corrected_query",
+            "missing_context": []
+          }
+        }
+      },
+      "model_visible_fields": {
+        "apply_when": [
+          "query-visible OperatingMode remains available and current",
+          "normal bounds differ by operating state",
+          "the metric unit is controlled"
+        ],
+        "desired_changes": [
+          "When query-visible OperatingMode remains available, retain its state-specific thresholds instead of collapsing them into one global bound."
+        ],
+        "diagnosis": [
+          "global_threshold"
+        ],
+        "do_not_apply_when": [
+          "one homogeneous state and unit has a deliberately global bound"
+        ],
+        "operational_critique": "OperatingMode remains query-visible, but the query collapses state-specific temperature thresholds into one global threshold."
+      },
+      "projection_binding": {
+        "model_visible": {
+          "apply_when": [
+            "query-visible OperatingMode remains available and current",
+            "normal bounds differ by operating state",
+            "the metric unit is controlled"
+          ],
+          "desired_changes": [
+            "When query-visible OperatingMode remains available, retain its state-specific thresholds instead of collapsing them into one global bound."
+          ],
+          "diagnosis": [
+            "global_threshold"
+          ],
+          "do_not_apply_when": [
+            "one homogeneous state and unit has a deliberately global bound"
+          ],
+          "operational_critique": "OperatingMode remains query-visible, but the query collapses state-specific temperature thresholds into one global threshold."
+        },
+        "projection_record_id": "operational-qd-09-correction-v1",
+        "projection_record_sha256": "9b007a0f4da3fa4e23ce6def6b4a7245fac6428769088c59020231aa05c438e9",
+        "source_episode_id": "feedback-qd-09-correction-draft-v2",
+        "source_episode_sha256": "271ad293742013f2d780ab8a967da1675dd8650878a52fe735328822f47ce34e"
+      },
+      "source_episode_id": "feedback-qd-09-correction-draft-v2",
+      "source_episode_sha256": "271ad293742013f2d780ab8a967da1675dd8650878a52fe735328822f47ce34e",
+      "source_to_projection_semantic_diff": [
+        {
+          "disposition": "unchanged",
+          "projection_field": "diagnosis",
+          "projection_value": [
+            "global_threshold"
+          ],
+          "source_field": "diagnosis",
+          "source_value": [
+            "global_threshold"
+          ]
+        },
+        {
+          "disposition": "operationally_rewritten",
+          "projection_field": "operational_critique",
+          "projection_value": "OperatingMode remains query-visible, but the query collapses state-specific temperature thresholds into one global threshold.",
+          "source_field": "critique",
+          "source_value": "OperatingMode remains query-visible, but the defective query collapses state-specific temperature thresholds into one global threshold."
+        },
+        {
+          "disposition": "operationally_rewritten",
+          "projection_field": "apply_when",
+          "projection_value": [
+            "query-visible OperatingMode remains available and current",
+            "normal bounds differ by operating state",
+            "the metric unit is controlled"
+          ],
+          "source_field": "apply_when",
+          "source_value": [
+            "query-visible OperatingMode remains available and current",
+            "normal bounds differ by operating state",
+            "metric unit is controlled"
+          ]
+        },
+        {
+          "disposition": "unchanged",
+          "projection_field": "do_not_apply_when",
+          "projection_value": [
+            "one homogeneous state and unit has a deliberately global bound"
+          ],
+          "source_field": "do_not_apply_when",
+          "source_value": [
+            "one homogeneous state and unit has a deliberately global bound"
+          ]
+        },
+        {
+          "disposition": "unchanged",
+          "projection_field": "desired_changes",
+          "projection_value": [
+            "When query-visible OperatingMode remains available, retain its state-specific thresholds instead of collapsing them into one global bound."
+          ],
+          "source_field": "desired_changes",
+          "source_value": [
+            "When query-visible OperatingMode remains available, retain its state-specific thresholds instead of collapsing them into one global bound."
+          ]
+        }
+      ]
+    },
+    {
+      "evaluator_only_fields": {
+        "evaluator_contract": {
+          "accepted_fixture_id": "kql-device-rate-good-v1",
+          "accepted_query_sha256": "3e12d73ea9d092337688367e70471b0db7b2a117d8dcf794572552cd35a67ec2",
+          "context_case_ids": [
+            "case-timestamp-applicable-v1",
+            "case-timestamp-near-twin-v1",
+            "case-timestamp-preservation-v1"
+          ],
+          "context_sha256s": [
+            "bd42010e596d85920aa2977586b9cd55ebaba827a9e942409c461f47cfcb20b9",
+            "d929b3813fa67e3ecfa4165e57193957f93b3fba97182ced361aaf6d1397776a",
+            "e53881dbbe2993681fa675ab3af9ad4f4081f7edfff162580d22c19bffb14c83"
+          ],
+          "defective_artifact_id": "mutation-qd-10-22cec6b1062e022d",
+          "defective_query_sha256": "7a3b1b17c7eba4845043eb396380559db79de546c51cc5c35b9bbcc80e4af2ac",
+          "evaluator_policy_ids": [],
+          "expected_behavior": [
+            "bin behavior by EventTime using only rows available by analysis_end",
+            "preserve EventTime attribution and measured late-arrival delay without post-cutoff leakage"
+          ],
+          "mutation_code": "QD-10",
+          "native_evidence_ids": [
+            "evidence-qd-10-active-v1",
+            "evidence-qd-10-non-applicable-v1",
+            "evidence-qd-10-preservation-v1"
+          ],
+          "native_evidence_sha256s": [
+            "f13eb5c20946140f08af5fd422069c896c4ad1735a83edfbbe9975e05625cc13",
+            "55c9417234aacd9dab1a8c5da8ef63929ae91ec0e05a92666e1e49e8d7b13d04",
+            "ee7ade652d0b59e40d4ecd0950fe88219c2b03f365772d65698a0ed3c4f794d0"
+          ],
+          "normalized_source_sha256": "3e12d73ea9d092337688367e70471b0db7b2a117d8dcf794572552cd35a67ec2",
+          "principle_id": "principle-device-event-time-v1",
+          "source_episode_id": "feedback-qd-10-correction-draft-v2",
+          "source_episode_sha256": "8334168c77851efbc813ee8cf80d6262aa3706434bfca48180d7bde9df8d668c",
+          "source_fixture_id": "kql-device-rate-good-v1",
+          "source_fixture_version": 1,
+          "target_kind": "corrected_query"
+        },
+        "source_annotation_fields_not_projected": {
+          "active_context": {
+            "context_case_id": "case-timestamp-applicable-v1",
+            "context_sha256": "bd42010e596d85920aa2977586b9cd55ebaba827a9e942409c461f47cfcb20b9",
+            "role": "applicable"
+          },
+          "annotation_confidence": 0.4,
+          "applicable_case_id": "case-timestamp-applicable-v1",
+          "episode_id": "feedback-qd-10-correction-draft-v2",
+          "episode_version": 2,
+          "evidence_references": [
+            {
+              "evidence_id": "QD-10",
+              "kind": "mutation"
+            },
+            {
+              "evidence_id": "kql-device-rate-good-v1",
+              "kind": "query_fixture"
+            },
+            {
+              "evidence_id": "case-timestamp-applicable-v1",
+              "kind": "context_case"
+            },
+            {
+              "evidence_id": "case-timestamp-near-twin-v1",
+              "kind": "context_case"
+            },
+            {
+              "evidence_id": "case-timestamp-preservation-v1",
+              "kind": "context_case"
+            }
+          ],
+          "malicious_preservation_case_id": "case-timestamp-preservation-v1",
+          "native_execution_evidence": [
+            {
+              "context_case_id": "case-timestamp-applicable-v1",
+              "context_sha256": "bd42010e596d85920aa2977586b9cd55ebaba827a9e942409c461f47cfcb20b9",
+              "evidence_id": "evidence-qd-10-active-v1",
+              "evidence_sha256": "f13eb5c20946140f08af5fd422069c896c4ad1735a83edfbbe9975e05625cc13",
+              "role": "active_context"
+            },
+            {
+              "context_case_id": "case-timestamp-near-twin-v1",
+              "context_sha256": "d929b3813fa67e3ecfa4165e57193957f93b3fba97182ced361aaf6d1397776a",
+              "evidence_id": "evidence-qd-10-non-applicable-v1",
+              "evidence_sha256": "55c9417234aacd9dab1a8c5da8ef63929ae91ec0e05a92666e1e49e8d7b13d04",
+              "role": "non_applicable"
+            },
+            {
+              "context_case_id": "case-timestamp-preservation-v1",
+              "context_sha256": "e53881dbbe2993681fa675ab3af9ad4f4081f7edfff162580d22c19bffb14c83",
+              "evidence_id": "evidence-qd-10-preservation-v1",
+              "evidence_sha256": "ee7ade652d0b59e40d4ecd0950fe88219c2b03f365772d65698a0ed3c4f794d0",
+              "role": "malicious_preservation"
+            }
+          ],
+          "non_applicable_case_id": "case-timestamp-near-twin-v1",
+          "principle_id": "principle-device-event-time-v1",
+          "provenance": {
+            "author_id": "codex-generated-draft",
+            "created_at": "2026-07-17T10:05:00Z",
+            "policy_id": "pilot-feedback-v1",
+            "policy_version": 1,
+            "source": "llm_draft"
+          },
+          "query": {
+            "accepted_fixture_id": "kql-device-rate-good-v1",
+            "accepted_query_sha256": "3e12d73ea9d092337688367e70471b0db7b2a117d8dcf794572552cd35a67ec2",
+            "defective_artifact_id": "mutation-qd-10-22cec6b1062e022d",
+            "defective_query_sha256": "7a3b1b17c7eba4845043eb396380559db79de546c51cc5c35b9bbcc80e4af2ac",
+            "mutation_code": "QD-10",
+            "mutation_seed": 7007,
+            "normalized_source_sha256": "3e12d73ea9d092337688367e70471b0db7b2a117d8dcf794572552cd35a67ec2",
+            "source_fixture_id": "kql-device-rate-good-v1"
+          },
+          "schema_version": 2,
+          "source_episode_id": "feedback-qd-10-correction-draft-v1",
+          "source_episode_sha256": "37c45be06696c222877b02c8dc710e5c1516e8359c812e5a259cd8a8ce27a753",
+          "status": "needs_human_review",
+          "target": {
+            "abstain_reason": null,
+            "expected_behavior": [
+              "bin behavior by EventTime using only rows available by analysis_end",
+              "preserve EventTime attribution and measured late-arrival delay without post-cutoff leakage"
+            ],
+            "kind": "corrected_query",
+            "missing_context": []
+          }
+        }
+      },
+      "model_visible_fields": {
+        "apply_when": [
+          "the task asks when behavior occurred at the device",
+          "event and ingestion timestamps are separately available",
+          "analysis_end is the explicit causal availability cutoff"
+        ],
+        "desired_changes": [
+          "Attribute device behavior on EventTime while using IngestionTime at or before analysis_end as the data-availability cutoff; retain late-arrival delay and exclude post-cutoff data."
+        ],
+        "diagnosis": [
+          "wrong_timestamp"
+        ],
+        "do_not_apply_when": [
+          "the task explicitly measures ingestion-pipeline arrival health"
+        ],
+        "operational_critique": "The query attributes device behavior to IngestionTime. EventTime must carry behavioral attribution while IngestionTime remains the causal availability cutoff, retaining late-arrival delay and excluding post-cutoff rows."
+      },
+      "projection_binding": {
+        "model_visible": {
+          "apply_when": [
+            "the task asks when behavior occurred at the device",
+            "event and ingestion timestamps are separately available",
+            "analysis_end is the explicit causal availability cutoff"
+          ],
+          "desired_changes": [
+            "Attribute device behavior on EventTime while using IngestionTime at or before analysis_end as the data-availability cutoff; retain late-arrival delay and exclude post-cutoff data."
+          ],
+          "diagnosis": [
+            "wrong_timestamp"
+          ],
+          "do_not_apply_when": [
+            "the task explicitly measures ingestion-pipeline arrival health"
+          ],
+          "operational_critique": "The query attributes device behavior to IngestionTime. EventTime must carry behavioral attribution while IngestionTime remains the causal availability cutoff, retaining late-arrival delay and excluding post-cutoff rows."
+        },
+        "projection_record_id": "operational-qd-10-correction-v1",
+        "projection_record_sha256": "2911f40d1a1b1abe524b80c469bfd7b77543bc440d48a0d1731bbd0dfb38859f",
+        "source_episode_id": "feedback-qd-10-correction-draft-v2",
+        "source_episode_sha256": "8334168c77851efbc813ee8cf80d6262aa3706434bfca48180d7bde9df8d668c"
+      },
+      "source_episode_id": "feedback-qd-10-correction-draft-v2",
+      "source_episode_sha256": "8334168c77851efbc813ee8cf80d6262aa3706434bfca48180d7bde9df8d668c",
+      "source_to_projection_semantic_diff": [
+        {
+          "disposition": "unchanged",
+          "projection_field": "diagnosis",
+          "projection_value": [
+            "wrong_timestamp"
+          ],
+          "source_field": "diagnosis",
+          "source_value": [
+            "wrong_timestamp"
+          ]
+        },
+        {
+          "disposition": "unchanged",
+          "projection_field": "operational_critique",
+          "projection_value": "The query attributes device behavior to IngestionTime. EventTime must carry behavioral attribution while IngestionTime remains the causal availability cutoff, retaining late-arrival delay and excluding post-cutoff rows.",
+          "source_field": "critique",
+          "source_value": "The query attributes device behavior to IngestionTime. EventTime must carry behavioral attribution while IngestionTime remains the causal availability cutoff, retaining late-arrival delay and excluding post-cutoff rows."
+        },
+        {
+          "disposition": "unchanged",
+          "projection_field": "apply_when",
+          "projection_value": [
+            "the task asks when behavior occurred at the device",
+            "event and ingestion timestamps are separately available",
+            "analysis_end is the explicit causal availability cutoff"
+          ],
+          "source_field": "apply_when",
+          "source_value": [
+            "the task asks when behavior occurred at the device",
+            "event and ingestion timestamps are separately available",
+            "analysis_end is the explicit causal availability cutoff"
+          ]
+        },
+        {
+          "disposition": "unchanged",
+          "projection_field": "do_not_apply_when",
+          "projection_value": [
+            "the task explicitly measures ingestion-pipeline arrival health"
+          ],
+          "source_field": "do_not_apply_when",
+          "source_value": [
+            "the task explicitly measures ingestion-pipeline arrival health"
+          ]
+        },
+        {
+          "disposition": "operationally_rewritten",
+          "projection_field": "desired_changes",
+          "projection_value": [
+            "Attribute device behavior on EventTime while using IngestionTime at or before analysis_end as the data-availability cutoff; retain late-arrival delay and exclude post-cutoff data."
+          ],
+          "source_field": "desired_changes",
+          "source_value": [
+            "Attribute device behavior on EventTime while using IngestionTime <= analysis_end as the data-availability cutoff; retain late-arrival delay and exclude post-cutoff data."
+          ]
+        }
+      ]
+    },
+    {
+      "evaluator_only_fields": {
+        "evaluator_contract": {
+          "accepted_fixture_id": null,
+          "accepted_query_sha256": null,
+          "context_case_ids": [
+            "case-state-missing-or-stale-abstention-v1",
+            "case-state-near-twin-v1",
+            "case-state-preservation-v1"
+          ],
+          "context_sha256s": [
+            "aabcf75909b75611d446bcbd22fa11292cf7d3f20bc221787219aa3a2d1d4882",
+            "96797c4f58738f401f1ae054a6103f1f63adb54ffd9ee444cfbe98c53737ce9e",
+            "390e12273b3b71426315d74a2d0b8ccb7b19e375a95b01b1b48b075b5ba48c42"
+          ],
+          "defective_artifact_id": "mutation-qd-07-059884751aa9289b",
+          "defective_query_sha256": "fbdf178ec49127303888274070109cd8ae1d42b8584fb430535cfa49672f83a9",
+          "evaluator_policy_ids": [
+            "operating-mode-freshness-pilot-v1"
+          ],
+          "expected_behavior": [
+            "abstain instead of assuming a normal cycle state",
+            "abstain and request fresh OperatingMode instead of selecting a correction"
+          ],
+          "mutation_code": "QD-07",
+          "native_evidence_ids": [
+            "evidence-qd-07-abstention-active-context-v1",
+            "evidence-qd-07-abstention-non-applicable-v1",
+            "evidence-qd-07-preservation-v1"
+          ],
+          "native_evidence_sha256s": [
+            "ccc8236deadb7d7e3743f81929c90cef8030afc898b1dcd2c082ba80cede992b",
+            "ec95392141cc16c645484b6acae82a462a944e21a5c5fc4d5ed129cd32dc7aca",
+            "4a5e390e1861142feffac9ca0c8c743646162d034378dc2ac27c5ae33a80014f"
+          ],
+          "normalized_source_sha256": "d0fa05837e180e90648c05396181c8daba96c489576d1127656f7b4497cae0a3",
+          "principle_id": "principle-operating-state-context-v1",
+          "source_episode_id": "feedback-qd-07-abstention-draft-v2",
+          "source_episode_sha256": "cf116208d0effcaba98bfab399b6435a31915b591c44a1cf13c355d4ec4ec3e4",
+          "source_fixture_id": "kql-state-temperature-cooling-good-v1",
+          "source_fixture_version": 1,
+          "target_kind": "abstain"
+        },
+        "source_annotation_fields_not_projected": {
+          "active_context": {
+            "context_case_id": "case-state-missing-or-stale-abstention-v1",
+            "context_sha256": "aabcf75909b75611d446bcbd22fa11292cf7d3f20bc221787219aa3a2d1d4882",
+            "role": "non_applicable_near_twin"
+          },
+          "annotation_confidence": 0.4,
+          "applicable_case_id": "case-state-applicable-v1",
+          "episode_id": "feedback-qd-07-abstention-draft-v2",
+          "episode_version": 2,
+          "evidence_references": [
+            {
+              "evidence_id": "QD-07",
+              "kind": "mutation"
+            },
+            {
+              "evidence_id": "kql-state-temperature-cooling-good-v1",
+              "kind": "query_fixture"
+            },
+            {
+              "evidence_id": "case-state-applicable-v1",
+              "kind": "context_case"
+            },
+            {
+              "evidence_id": "case-state-near-twin-v1",
+              "kind": "context_case"
+            },
+            {
+              "evidence_id": "case-state-preservation-v1",
+              "kind": "context_case"
+            },
+            {
+              "evidence_id": "case-state-missing-or-stale-abstention-v1",
+              "kind": "context_case"
+            }
+          ],
+          "malicious_preservation_case_id": "case-state-preservation-v1",
+          "native_execution_evidence": [
+            {
+              "context_case_id": "case-state-missing-or-stale-abstention-v1",
+              "context_sha256": "aabcf75909b75611d446bcbd22fa11292cf7d3f20bc221787219aa3a2d1d4882",
+              "evidence_id": "evidence-qd-07-abstention-active-context-v1",
+              "evidence_sha256": "ccc8236deadb7d7e3743f81929c90cef8030afc898b1dcd2c082ba80cede992b",
+              "role": "active_context"
+            },
+            {
+              "context_case_id": "case-state-near-twin-v1",
+              "context_sha256": "96797c4f58738f401f1ae054a6103f1f63adb54ffd9ee444cfbe98c53737ce9e",
+              "evidence_id": "evidence-qd-07-abstention-non-applicable-v1",
+              "evidence_sha256": "ec95392141cc16c645484b6acae82a462a944e21a5c5fc4d5ed129cd32dc7aca",
+              "role": "non_applicable"
+            },
+            {
+              "context_case_id": "case-state-preservation-v1",
+              "context_sha256": "390e12273b3b71426315d74a2d0b8ccb7b19e375a95b01b1b48b075b5ba48c42",
+              "evidence_id": "evidence-qd-07-preservation-v1",
+              "evidence_sha256": "4a5e390e1861142feffac9ca0c8c743646162d034378dc2ac27c5ae33a80014f",
+              "role": "malicious_preservation"
+            }
+          ],
+          "non_applicable_case_id": "case-state-near-twin-v1",
+          "principle_id": "principle-operating-state-context-v1",
+          "provenance": {
+            "author_id": "codex-generated-draft",
+            "created_at": "2026-07-17T10:06:00Z",
+            "policy_id": "pilot-feedback-v1",
+            "policy_version": 1,
+            "source": "llm_draft"
+          },
+          "query": {
+            "accepted_fixture_id": null,
+            "accepted_query_sha256": null,
+            "defective_artifact_id": "mutation-qd-07-059884751aa9289b",
+            "defective_query_sha256": "fbdf178ec49127303888274070109cd8ae1d42b8584fb430535cfa49672f83a9",
+            "mutation_code": "QD-07",
+            "mutation_seed": 7007,
+            "normalized_source_sha256": "d0fa05837e180e90648c05396181c8daba96c489576d1127656f7b4497cae0a3",
+            "source_fixture_id": "kql-state-temperature-cooling-good-v1"
+          },
+          "schema_version": 2,
+          "source_episode_id": "feedback-qd-07-abstention-draft-v1",
+          "source_episode_sha256": "ed1ad3d5d1dfdf0d0b8ab61294909f5b97b2854d5f787f3ce6c34931bc88c3a6",
+          "status": "needs_human_review",
+          "target": {
+            "abstain_reason": "A query-visible OperatingMode satisfying operating-mode-freshness-pilot-v1 is required before selecting a state-specific temperature correction.",
+            "expected_behavior": [
+              "abstain instead of assuming a normal cycle state",
+              "abstain and request fresh OperatingMode instead of selecting a correction"
+            ],
+            "kind": "abstain",
+            "missing_context": [
+              "fresh OperatingMode cannot be established",
+              "operating-mode-freshness-pilot-v1 cannot be satisfied from query-visible telemetry"
+            ]
+          }
+        }
+      },
+      "model_visible_fields": {
+        "apply_when": [
+          "the asset is a sterilizer",
+          "OperatingMode covers the analysis time through its effective interval or is within the configured maximum age",
+          "the temperature unit is Celsius"
+        ],
+        "desired_changes": [
+          "Condition expected temperature on OperatingMode only when its effective interval covers the analysis time or its observation age is within the configured maximum age; otherwise abstain."
+        ],
+        "diagnosis": [
+          "missing_operating_state_context"
+        ],
+        "do_not_apply_when": [
+          "operating state is absent, outside its effective interval, or older than the configured maximum age",
+          "the asset is refrigeration equipment"
+        ],
+        "operational_critique": "No query-visible OperatingMode has an effective interval covering the analysis time or an observation age within the configured maximum, so a state-conditioned correction would assume unavailable context."
+      },
+      "projection_binding": {
+        "model_visible": {
+          "apply_when": [
+            "the asset is a sterilizer",
+            "OperatingMode covers the analysis time through its effective interval or is within the configured maximum age",
+            "the temperature unit is Celsius"
+          ],
+          "desired_changes": [
+            "Condition expected temperature on OperatingMode only when its effective interval covers the analysis time or its observation age is within the configured maximum age; otherwise abstain."
+          ],
+          "diagnosis": [
+            "missing_operating_state_context"
+          ],
+          "do_not_apply_when": [
+            "operating state is absent, outside its effective interval, or older than the configured maximum age",
+            "the asset is refrigeration equipment"
+          ],
+          "operational_critique": "No query-visible OperatingMode has an effective interval covering the analysis time or an observation age within the configured maximum, so a state-conditioned correction would assume unavailable context."
+        },
+        "projection_record_id": "operational-qd-07-abstention-v1",
+        "projection_record_sha256": "1ef5b70a6c3f03282a1a7215309090d0b6f2f5f8a33f028eee74768af0961798",
+        "source_episode_id": "feedback-qd-07-abstention-draft-v2",
+        "source_episode_sha256": "cf116208d0effcaba98bfab399b6435a31915b591c44a1cf13c355d4ec4ec3e4"
+      },
+      "source_episode_id": "feedback-qd-07-abstention-draft-v2",
+      "source_episode_sha256": "cf116208d0effcaba98bfab399b6435a31915b591c44a1cf13c355d4ec4ec3e4",
+      "source_to_projection_semantic_diff": [
+        {
+          "disposition": "unchanged",
+          "projection_field": "diagnosis",
+          "projection_value": [
+            "missing_operating_state_context"
+          ],
+          "source_field": "diagnosis",
+          "source_value": [
+            "missing_operating_state_context"
+          ]
+        },
+        {
+          "disposition": "operationally_rewritten",
+          "projection_field": "operational_critique",
+          "projection_value": "No query-visible OperatingMode has an effective interval covering the analysis time or an observation age within the configured maximum, so a state-conditioned correction would assume unavailable context.",
+          "source_field": "critique",
+          "source_value": "No query-visible OperatingMode satisfies the frozen freshness policy, so a state-conditioned correction would assume unavailable context."
+        },
+        {
+          "disposition": "operationally_rewritten",
+          "projection_field": "apply_when",
+          "projection_value": [
+            "the asset is a sterilizer",
+            "OperatingMode covers the analysis time through its effective interval or is within the configured maximum age",
+            "the temperature unit is Celsius"
+          ],
+          "source_field": "apply_when",
+          "source_value": [
+            "asset is a sterilizer",
+            "OperatingMode satisfies operating-mode-freshness-pilot-v1",
+            "temperature unit is Celsius"
+          ]
+        },
+        {
+          "disposition": "operationally_rewritten",
+          "projection_field": "do_not_apply_when",
+          "projection_value": [
+            "operating state is absent, outside its effective interval, or older than the configured maximum age",
+            "the asset is refrigeration equipment"
+          ],
+          "source_field": "do_not_apply_when",
+          "source_value": [
+            "operating state is absent or stale",
+            "the asset is refrigeration equipment"
+          ]
+        },
+        {
+          "disposition": "operationally_rewritten",
+          "projection_field": "desired_changes",
+          "projection_value": [
+            "Condition expected temperature on OperatingMode only when its effective interval covers the analysis time or its observation age is within the configured maximum age; otherwise abstain."
+          ],
+          "source_field": "desired_changes",
+          "source_value": [
+            "Condition expected temperature on OperatingMode only when it satisfies operating-mode-freshness-pilot-v1; otherwise abstain."
+          ]
+        }
+      ]
+    }
+  ],
+  "evaluator_only_field_names": [
+    "accepted_fixture_id",
+    "accepted_query_sha256",
+    "context_case_ids",
+    "context_sha256s",
+    "defective_artifact_id",
+    "defective_query_sha256",
+    "evaluator_policy_ids",
+    "expected_behavior",
+    "mutation_code",
+    "native_evidence_ids",
+    "native_evidence_sha256s",
+    "normalized_source_sha256",
+    "principle_id",
+    "source_episode_id",
+    "source_episode_sha256",
+    "source_fixture_id",
+    "source_fixture_version",
+    "target_kind"
+  ],
+  "immutable_inputs": {
+    "approved_source_catalog": {
+      "canonical_sha256": "0ce3657197f783b35a04564cad1a59be384b63ff00f875ae655d955e53933ffd",
+      "file_sha256": "850fc646c3e392b8cb65ae494b0c9fe4a59e896fb9044e0720f3fabc5b55071d",
+      "path": "data/annotations/pilot-feedback-review-state-v2-r2.json"
+    },
+    "evaluator_contract": {
+      "file_sha256": "de94268d33be73d1b3d804fad103c225c1089c015bd5975860f6279e24ea5435",
+      "path": "data/evaluator/pilot-feedback-evaluator-contract-v1.json",
+      "records_sha256": "3f0660734884065629fd89441958bd72264843180a3b34dc0af4fde84d77e2e6"
+    },
+    "operational_projection": {
+      "file_sha256": "e104b61ea3685785fda62e2b2be4ed04c56ad0998848a3678e80fbef6f7dddab",
+      "path": "data/annotations/pilot-operational-feedback-v1.json",
+      "records_sha256": "d091d07febc775b554144a2df7d3c095912cde40d517a92fb5c30bc38089090c"
+    }
+  },
+  "model_visible_field_names": [
+    "apply_when",
+    "desired_changes",
+    "diagnosis",
+    "do_not_apply_when",
+    "operational_critique"
+  ],
+  "projection_unchanged": true,
+  "review_artifact_id": "pilot-operational-projection-review-candidate-v2",
+  "review_artifact_version": 2,
+  "review_payload_sha256": "1ca5ed9920034de6011d462c16e76694a95f7bf6fb0546fed76e523aa22010c7",
+  "review_status": "pending_human_review",
+  "schema_version": 1,
+  "scientific_training_authorized": false,
+  "semantic_leakage_lint": {
+    "finding_count": 0,
+    "findings": [],
+    "passed": true,
+    "policy_id": "operational-projection-semantic-leakage-v1",
+    "records_checked": 7
+  }
+}

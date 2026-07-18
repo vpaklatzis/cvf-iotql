@@ -1,0 +1,122 @@
+{
+  "coverage_exactly_matches_frozen_split_manifest": true,
+  "coverage_matrix_id": "pilot-principle-split-coverage-v1",
+  "coverage_matrix_version": 1,
+  "coverage_payload_sha256": "1538e5ef406efc84a67b98b131ca90adc69fcecaadba6871f65b5608bfa65f9c",
+  "documented_train_absences": [
+    {
+      "mutation_code": "QD-05",
+      "reason": "source scenario family is held out by the frozen split"
+    },
+    {
+      "mutation_code": "QD-07",
+      "reason": "source scenario family is held out by the frozen split"
+    },
+    {
+      "mutation_code": "QD-09",
+      "reason": "source scenario family is held out by the frozen split"
+    }
+  ],
+  "frozen_split_manifest": {
+    "file_sha256": "3fafcd918c1c5cae54cd3bced27c9a35d9b646553b9519d51fc4074fac539173",
+    "path": "configs/feedback/compiler-pilot.toml",
+    "scenario_splits": {
+      "device_rate_fleet_aggregation": "train",
+      "missing_telemetry_vs_zero": "test",
+      "state_dependent_temperature": "validation"
+    }
+  },
+  "protected_split_artifacts_opened": [],
+  "protocol_measurement_scope": {
+    "cross_principle_generalization": "validation and test principles are disjoint from train principles",
+    "measures": [
+      "cross_principle_generalization"
+    ],
+    "within_principle_transfer": "represented as feedback-free train supervision but not as a held-out scientific outcome under split v1"
+  },
+  "schema_version": 1,
+  "split_coverage": [
+    {
+      "episode_count": 3,
+      "mutation_codes": [
+        "QD-01",
+        "QD-02",
+        "QD-10"
+      ],
+      "principle_ids": [
+        "principle-device-event-time-v1",
+        "principle-device-partitioning-v1",
+        "principle-window-resolution-v1"
+      ],
+      "scenario_families": [
+        "device_rate_fleet_aggregation"
+      ],
+      "source_episode_ids": [
+        "feedback-qd-01-correction-draft-v2",
+        "feedback-qd-02-correction-draft-v2",
+        "feedback-qd-10-correction-draft-v2"
+      ],
+      "split": "train",
+      "unique_principle_count": 3
+    },
+    {
+      "episode_count": 3,
+      "mutation_codes": [
+        "QD-07",
+        "QD-09"
+      ],
+      "principle_ids": [
+        "principle-contextual-threshold-v1",
+        "principle-operating-state-context-v1"
+      ],
+      "scenario_families": [
+        "state_dependent_temperature"
+      ],
+      "source_episode_ids": [
+        "feedback-qd-07-abstention-draft-v2",
+        "feedback-qd-07-correction-draft-v2",
+        "feedback-qd-09-correction-draft-v2"
+      ],
+      "split": "validation",
+      "unique_principle_count": 2
+    },
+    {
+      "episode_count": 1,
+      "mutation_codes": [
+        "QD-05"
+      ],
+      "principle_ids": [
+        "principle-preserve-missingness-v1"
+      ],
+      "scenario_families": [
+        "missing_telemetry_vs_zero"
+      ],
+      "source_episode_ids": [
+        "feedback-qd-05-correction-draft-v2"
+      ],
+      "split": "test",
+      "unique_principle_count": 1
+    }
+  ],
+  "split_membership_modified": false,
+  "split_policy_id": "pilot-scenario-family-split-v1",
+  "split_policy_version": 1,
+  "train_framework_coverage": {
+    "mutation_codes": [
+      "QD-01",
+      "QD-02",
+      "QD-10"
+    ],
+    "principle_ids": [
+      "principle-device-event-time-v1",
+      "principle-device-partitioning-v1",
+      "principle-window-resolution-v1"
+    ],
+    "record_count": 9,
+    "records_per_mutation": {
+      "QD-01": 3,
+      "QD-02": 3,
+      "QD-10": 3
+    }
+  }
+}

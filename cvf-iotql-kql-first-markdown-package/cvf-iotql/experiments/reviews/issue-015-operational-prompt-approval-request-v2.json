@@ -1,0 +1,36 @@
+{
+  "append_policy": {
+    "approval_must_be_a_new_versioned_sidecar": true,
+    "automation_must_not_fill_human_fields": true,
+    "review_candidates_must_not_be_modified": true,
+    "scientific_training_blocked_until_acceptance": true
+  },
+  "projection_review": {
+    "file_sha256": "641eb558411a0a406bb71e990149ba5d6201e5bafb9f08eba32e7d5279145489",
+    "path": "experiments/reviews/issue-015-operational-projection-review-candidate-v2.json",
+    "payload_sha256": "1ca5ed9920034de6011d462c16e76694a95f7bf6fb0546fed76e523aa22010c7"
+  },
+  "prompt_rendering_review": {
+    "file_sha256": "5d8c7dfff3f752c098c6eabfcac64f4de2758b4f555356567c9c8c47bea46feb",
+    "path": "experiments/reviews/issue-015-operational-prompt-review-candidate-v2.json",
+    "payload_sha256": "18c017ed6d072006db5e0db1dcc7508caf564fd1bc2b1d81cf61ae6a410794ea"
+  },
+  "requested_human_attestations": {
+    "all_nine_rendered_prompts_approved": null,
+    "all_seven_projection_records_approved": null,
+    "decision": null,
+    "neutral_operational_tasks_approved": null,
+    "reviewed_at_utc": null,
+    "reviewer_confidence": null,
+    "reviewer_id": null,
+    "reviewer_role": null,
+    "semantic_lint_reviewed": null,
+    "six_feedback_conditioned_rows_approved": null,
+    "split_coverage_and_cross_principle_scope_approved": null,
+    "three_feedback_free_transfer_exemptions_approved": null
+  },
+  "review_request_id": "pilot-operational-prompt-approval-request-v2",
+  "review_request_version": 2,
+  "schema_version": 1,
+  "status": "pending_human_review"
+}

@@ -2121,6 +2121,94 @@ the exact review packet, if any protected split is opened, if any artifact hash
 changes, or if a future protocol proposes using an engineering-only checkpoint
 or these inspected diagnostic outcomes for selection.
 
+## D-041 — Separate feedback-conditioned and feedback-free prompt contracts
+
+**Status:** Accepted  
+**Date:** 2026-07-18  
+**Decision owner:** `analyst-vpaklatzis-01`  
+**Decision timestamp:** `2026-07-18T18:04:02Z`
+
+**Context:** The v1 operational-projection review packet preserved the approved
+operational feedback but rendered raw scenario-family values, including
+`hourly_batch_reporting_near_twin`,
+`fleet_capacity_reporting_near_twin`, and
+`ingestion_health_near_twin`. It also lacked an explicit contract explaining
+why three compiled-transfer prompts contained no analyst feedback. Adding the
+originating feedback to those rows would convert the intended feedback-free
+transfer condition into an ordinary feedback-conditioned condition.
+
+**Decision:** Reject the v1 packet as a historical review candidate without
+editing its bytes. Adopt schema-v2 train prompts with two evaluator-only
+contracts:
+
+- `feedback_conditioned` requires exact source-bound `diagnosis`, operational
+  critique, `apply_when`, `do_not_apply_when`, and `desired_changes`;
+- `feedback_free_transfer` prohibits every analyst-feedback field and requires
+  a neutral operational task plus observable and causal-time constraints.
+
+Neither `prompt_contract` nor source scenario, split, mutation, fixture,
+evidence, context-role, accepted-query, or expected-behavior metadata is
+rendered to the model. Six selected prompts are feedback-conditioned and three
+compiled-transfer prompts are feedback-free. Every selected prompt replaces
+the rendered scenario family with a human-readable operational task. Structured
+lint fails on contract mismatch, role-bearing task text, stale projection
+bindings, evaluator identifiers, protected split language, or identical
+model-visible prompts with incompatible targets.
+
+Keep `pilot-scenario-family-split-v1` unchanged. QD-01, QD-02, and QD-10 occur
+in train; QD-07 and QD-09 occur in validation; QD-05 occurs in test. Thus the
+current held-out pilot measures cross-principle generalization. Feedback-free
+within-principle transfer is represented in train supervision but is not a
+held-out scientific outcome under this split version. Do not add QD-05, QD-07,
+or QD-09 to train to alter that scope.
+
+**Immutable evidence:**
+
+- unchanged projection file SHA-256:
+  `e104b61ea3685785fda62e2b2be4ed04c56ad0998848a3678e80fbef6f7dddab`;
+- unchanged rejected v1 packet SHA-256:
+  `9654de1fe8a879f4a4a85d2e422164312f0727f46cc33538e2b983faa8f83155`;
+- successor train file SHA-256:
+  `ef025936a25c267860a3512930f1370e0af4dda964b370d79f4567e634595323`
+  and records SHA-256:
+  `57c0d8cc2eb00bdebec12c127846fabb57398b787b54acaecda65b492f9db2c6`;
+- projection-only review candidate SHA-256:
+  `641eb558411a0a406bb71e990149ba5d6201e5bafb9f08eba32e7d5279145489`;
+- successor prompt-review packet SHA-256:
+  `5d8c7dfff3f752c098c6eabfcac64f4de2758b4f555356567c9c8c47bea46feb`;
+- split-coverage matrix SHA-256:
+  `707f3944bad2a6b5839bff77a246a7a0f37d00c3c426ebc81d44ec1ab185977b`;
+- framework-input manifest SHA-256:
+  `94408f08832714ef2556abe0cfd90756887471d1cb90e4561411d03486a60b4b`,
+  binding rendered framework SHA-256
+  `f50fd3dca07363316884cc9b0b315480c6d336e84a92b597368265d5b4a71d2a`;
+- semantic diff SHA-256:
+  `b1c963ba2a04e1f2b01e6278961a8c4ae5e6ad7e1a46328b5fdf30ad43a9b924`;
+- preregistration candidate v2 SHA-256:
+  `5ffadbf1e42eac4fc1d542ac8dcd3377c71183f1d7dcb64211485df1fbefb613`.
+
+**Rationale:** A row-type-specific contract preserves the causal interpretation
+of the transfer condition while allowing strict feedback completeness checks
+where feedback is part of the method. Neutral operational tasks provide enough
+task context without disclosing how a row was constructed. A separate
+projection review and prompt-rendering review prevents prompt defects from
+invalidating an otherwise unchanged feedback projection.
+
+**Consequences:** The v1 packet remains byte-identical and is classified only
+through a separate rejection sidecar. The projection itself remains unchanged.
+All pre-remediation, remediation, and 015G adapters remain engineering-only,
+scientific-comparison-ineligible, and warm-start-ineligible. No adapter was
+trained for this decision, no validation selection occurred, and no final-test
+artifact was opened. Scientific training remains blocked on versioned human
+approval of both the projection-only candidate and the successor prompt packet,
+followed by the v2 preregistration authorization procedure.
+
+**Validation or revisit trigger:** Revisit if either review candidate changes,
+the split policy changes, a rendered prompt contains a source role or protected
+identifier, transfer feedback is added, conditioned feedback differs from its
+projection hash, or a future protocol introduces a held-out within-principle
+transfer partition.
+
 ## ADR template
 
 ```markdown

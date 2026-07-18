@@ -31,7 +31,8 @@ def validate_preregistration_candidate(path: Path) -> PreregistrationValidation:
     """Validate frozen fields while never opening validation or final-test files."""
     data = _read(path)
     raw = _object(json.loads(data), label="protocol")
-    if raw.get("schema_version") != 1:
+    schema_version = raw.get("schema_version")
+    if schema_version not in {1, 2}:
         raise PreregistrationError("unsupported preregistration schema")
     if raw.get("status") != "preregistration_candidate":
         raise PreregistrationError("protocol is not a preregistration candidate")
@@ -47,6 +48,13 @@ def validate_preregistration_candidate(path: Path) -> PreregistrationValidation:
         or not blockers
     ):
         raise PreregistrationError("pending human projection gate is inconsistent")
+    if schema_version == 2 and (
+        feedback.get("projection_review_human_approved") is not False
+        or feedback.get("projection_review_approval_record") is not None
+        or feedback.get("prompt_rendering_human_approved") is not False
+        or feedback.get("prompt_rendering_approval_record") is not None
+    ):
+        raise PreregistrationError("successor human review gates are inconsistent")
     _verify_hash(
         Path(_text(feedback, "operational_projection_path")),
         _digest(feedback, "operational_projection_file_sha256"),
@@ -59,6 +67,11 @@ def validate_preregistration_candidate(path: Path) -> PreregistrationValidation:
         Path(_text(feedback, "review_packet_path")),
         _digest(feedback, "review_packet_file_sha256"),
     )
+    if schema_version == 2:
+        _verify_hash(
+            Path(_text(feedback, "projection_review_path")),
+            _digest(feedback, "projection_review_file_sha256"),
+        )
     split = _object(raw.get("split_custody"), label="split_custody")
     train = _object(split.get("train"), label="split_custody.train")
     validation = _object(split.get("validation"), label="split_custody.validation")
@@ -144,6 +157,47 @@ def validate_preregistration_candidate(path: Path) -> PreregistrationValidation:
         preservation.get("pair_types"), label="preservation pairs"
     ):
         raise PreregistrationError("preservation branch lacks malicious cases")
+    if schema_version == 2:
+        prompt_contracts = _object(
+            raw.get("prompt_contracts"), label="prompt_contracts"
+        )
+        if (
+            prompt_contracts.get("policy_id") != "operational-prompt-contracts-v2"
+            or prompt_contracts.get("feedback_free_transfer_excludes_analyst_feedback")
+            is not True
+            or prompt_contracts.get("prompt_contract_metadata_model_visible")
+            is not False
+        ):
+            raise PreregistrationError("successor prompt contracts differ")
+        _verify_hash(
+            Path(_text(prompt_contracts, "framework_input_manifest_path")),
+            _digest(prompt_contracts, "framework_input_manifest_file_sha256"),
+        )
+        _verify_hash(
+            Path(_text(prompt_contracts, "principle_coverage_matrix_path")),
+            _digest(prompt_contracts, "principle_coverage_matrix_file_sha256"),
+        )
+        scope = _strings(
+            prompt_contracts.get("scientific_measurement_scope"),
+            label="scientific measurement scope",
+        )
+        if scope != ("cross_principle_generalization",):
+            raise PreregistrationError("successor measurement scope differs")
+        expected_payload_hash = raw.get("protocol_payload_sha256")
+        if not isinstance(expected_payload_hash, str):
+            raise PreregistrationError("successor protocol payload hash is missing")
+        payload_without_hash = dict(raw)
+        del payload_without_hash["protocol_payload_sha256"]
+        observed_payload_hash = hashlib.sha256(
+            json.dumps(
+                payload_without_hash,
+                sort_keys=True,
+                separators=(",", ":"),
+                ensure_ascii=False,
+            ).encode("utf-8")
+        ).hexdigest()
+        if observed_payload_hash != expected_payload_hash:
+            raise PreregistrationError("successor protocol payload hash differs")
     opening = _object(
         raw.get("final_test_opening_procedure"), label="final_test_opening_procedure"
     )

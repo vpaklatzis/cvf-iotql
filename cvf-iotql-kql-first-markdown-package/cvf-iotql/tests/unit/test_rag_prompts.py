@@ -119,6 +119,7 @@ def test_operational_rag_prompt_keeps_provenance_only_in_trace() -> None:
         if item.source_feedback_episode_id == "feedback-qd-01-correction-draft-v2"
         and item.record_type.value == "sft"
     )
+    assert record.prompt.scenario_family is not None
     policy = load_retrieval_policy()
     index = build_feedback_index_from_train_artifact(artifact, policy)
     query = build_retrieval_query(

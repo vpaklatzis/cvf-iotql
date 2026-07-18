@@ -8,7 +8,7 @@ import os
 import re
 from collections import Counter
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import cast
 
@@ -38,6 +38,7 @@ from cvf_iotql.training.models import (
     ContextualEvidenceRole,
     PairOrientation,
     PreferencePairType,
+    PromptContract,
 )
 
 
@@ -52,21 +53,29 @@ class OperationalTrainingPrompt:
     task: str
     schema_profile: str
     context_title: str
-    scenario_family: str
+    scenario_family: str | None
     observable_conditions: tuple[str, ...]
     causal_time_contract: tuple[str, ...]
     query_before: str
     analyst_feedback: OperationalFeedback | None
+    operational_task: str | None = None
 
     def __post_init__(self) -> None:
         for field_name in (
             "task",
             "schema_profile",
             "context_title",
-            "scenario_family",
             "query_before",
         ):
             require_non_empty(getattr(self, field_name), field_name=field_name)
+        if (self.scenario_family is None) == (self.operational_task is None):
+            raise ValueError(
+                "prompt requires exactly one of scenario_family or operational_task"
+            )
+        if self.scenario_family is not None:
+            require_non_empty(self.scenario_family, field_name="scenario_family")
+        if self.operational_task is not None:
+            require_non_empty(self.operational_task, field_name="operational_task")
         for field_name in ("observable_conditions", "causal_time_contract"):
             require_non_empty_items(getattr(self, field_name), field_name=field_name)
 
@@ -139,10 +148,24 @@ class SplitTrainingRecord:
     prompt: OperationalTrainingPrompt
     chosen: OperationalTrainingOutput
     rejected: OperationalTrainingOutput | None
+    prompt_contract: PromptContract | None = None
 
     def __post_init__(self) -> None:
-        if self.schema_version != 1:
-            raise ValueError("split training record schema_version must be 1")
+        if self.schema_version not in {1, 2}:
+            raise ValueError("split training record schema_version must be 1 or 2")
+        if self.schema_version == 1:
+            if self.prompt_contract is not None:
+                raise ValueError("v1 split records cannot carry prompt_contract")
+            if self.prompt.scenario_family is None or self.prompt.operational_task:
+                raise ValueError("v1 split records require scenario_family only")
+        else:
+            if self.prompt_contract is None:
+                raise ValueError("v2 split records require prompt_contract")
+            if (
+                self.prompt.scenario_family is not None
+                or not self.prompt.operational_task
+            ):
+                raise ValueError("v2 split records require operational_task only")
         for field_name in (
             "record_id",
             "source_feedback_episode_id",
@@ -241,13 +264,52 @@ class SplitTrainingArtifact:
     selection_decisions: tuple[SelectionDecision, ...]
     counts_by_record_type: tuple[tuple[str, int], ...]
     records: tuple[SplitTrainingRecord, ...]
+    source_train_artifact_id: str | None = None
+    source_train_artifact_file_sha256: str | None = None
+    source_train_artifact_records_sha256: str | None = None
+    prompt_compiler_policy_id: str | None = None
+    counts_by_prompt_contract: tuple[tuple[str, int], ...] = ()
 
     def __post_init__(self) -> None:
-        if self.schema_version != 1 or self.artifact_version != 1:
-            raise ValueError("split artifact schema and version must be 1")
-        expected_id = f"pilot-operational-{self.split.value}-v1"
+        if (self.schema_version, self.artifact_version) not in {(1, 1), (2, 2)}:
+            raise ValueError("split artifact schema and version must both be 1 or 2")
+        expected_id = f"pilot-operational-{self.split.value}-v{self.artifact_version}"
         if self.artifact_id != expected_id:
             raise ValueError("split artifact ID differs from split identity")
+        successor_values = (
+            self.source_train_artifact_id,
+            self.source_train_artifact_file_sha256,
+            self.source_train_artifact_records_sha256,
+            self.prompt_compiler_policy_id,
+        )
+        if self.schema_version == 1:
+            if any(value is not None for value in successor_values):
+                raise ValueError("v1 split artifact cannot carry successor lineage")
+            if self.counts_by_prompt_contract:
+                raise ValueError("v1 split artifact cannot carry prompt contracts")
+        else:
+            if self.split is not DatasetSplit.TRAIN:
+                raise ValueError("v2 successor artifact is train-scoped only")
+            if any(value is None for value in successor_values):
+                raise ValueError("v2 split artifact requires complete source lineage")
+            assert self.source_train_artifact_id is not None
+            assert self.prompt_compiler_policy_id is not None
+            require_non_empty(
+                self.source_train_artifact_id, field_name="source_train_artifact_id"
+            )
+            require_non_empty(
+                self.prompt_compiler_policy_id, field_name="prompt_compiler_policy_id"
+            )
+            assert self.source_train_artifact_file_sha256 is not None
+            assert self.source_train_artifact_records_sha256 is not None
+            _require_digest(
+                self.source_train_artifact_file_sha256,
+                field_name="source_train_artifact_file_sha256",
+            )
+            _require_digest(
+                self.source_train_artifact_records_sha256,
+                field_name="source_train_artifact_records_sha256",
+            )
         for field_name in (
             "source_dataset_id",
             "operational_projection_id",
@@ -298,6 +360,17 @@ class SplitTrainingArtifact:
         )
         if self.counts_by_record_type != expected_counts:
             raise ValueError("split record-type counts differ")
+        expected_contract_counts = tuple(
+            sorted(
+                Counter(
+                    item.prompt_contract.value
+                    for item in self.records
+                    if item.prompt_contract is not None
+                ).items()
+            )
+        )
+        if self.counts_by_prompt_contract != expected_contract_counts:
+            raise ValueError("split prompt-contract counts differ")
 
     @property
     def records_by_id(self) -> dict[str, SplitTrainingRecord]:
@@ -331,6 +404,14 @@ _ARTIFACT_KEYS = {
     "records",
 }
 
+_ARTIFACT_V2_KEYS = _ARTIFACT_KEYS | {
+    "source_train_artifact_id",
+    "source_train_artifact_file_sha256",
+    "source_train_artifact_records_sha256",
+    "prompt_compiler_policy_id",
+    "counts_by_prompt_contract",
+}
+
 _RECORD_KEYS = {
     "schema_version",
     "record_id",
@@ -362,6 +443,8 @@ _RECORD_KEYS = {
     "rejected",
 }
 
+_RECORD_V2_KEYS = _RECORD_KEYS | {"prompt_contract"}
+
 _PROMPT_KEYS = {
     "task",
     "schema_profile",
@@ -372,6 +455,8 @@ _PROMPT_KEYS = {
     "query_before",
     "analyst_feedback",
 }
+
+_PROMPT_V2_KEYS = (_PROMPT_KEYS - {"scenario_family"}) | {"operational_task"}
 
 _OUTPUT_KEYS = {
     "revised_query",
@@ -418,6 +503,56 @@ _CONTEXT_REPLACEMENTS = {
     ),
 }
 
+_OPERATIONAL_TASK_BY_CONTEXT_TITLE = {
+    "One publisher deviates inside a stable fleet": (
+        "Detect independently evaluated publisher-rate deviations."
+    ),
+    "Short device burst requires one-minute resolution": (
+        "Detect short device-level publication-rate bursts."
+    ),
+    "Device-rate detection uses observation time": (
+        "Attribute device behavior to its occurrence time under a causal "
+        "availability cutoff."
+    ),
+    "Hourly batch total is the requested product": (
+        "Produce the explicitly requested hourly batch report without changing "
+        "its one-hour reporting bin."
+    ),
+    "Fleet capacity reporting is explicitly requested": (
+        "Produce the explicitly requested fleet-capacity aggregate."
+    ),
+    "Pipeline arrival-latency analysis uses ingestion time": (
+        "Analyze ingestion-pipeline arrival health using backend arrival time."
+    ),
+    "Short malicious burst must not be averaged away": (
+        "Detect a bounded device-level publication-rate burst."
+    ),
+    "Delayed malicious events retain their device occurrence bins": (
+        "Attribute late-arriving device behavior to its device occurrence time."
+    ),
+    "Compromised publisher must remain individually visible": (
+        "Detect an independently evaluated publisher-rate deviation."
+    ),
+}
+
+_NEUTRAL_CONTEXT_TITLE_REPLACEMENTS = {
+    "Short malicious burst must not be averaged away": (
+        "Bounded high-rate publisher activity spans several short bins"
+    ),
+    "Delayed malicious events retain their device occurrence bins": (
+        "Late-arriving device events retain trusted occurrence timestamps"
+    ),
+    "Compromised publisher must remain individually visible": (
+        "One publisher has a bounded high-rate deviation"
+    ),
+}
+
+_NEUTRAL_CONDITION_REPLACEMENTS = {
+    "malicious rows arrive late but retain trusted EventTime": (
+        "device rows arrive late but retain trusted EventTime"
+    ),
+}
+
 _MODEL_PROSE_FORBIDDEN = tuple(
     re.compile(pattern, flags=re.IGNORECASE)
     for pattern in (
@@ -433,8 +568,52 @@ _MODEL_PROSE_FORBIDDEN = tuple(
         r"\b(?:case|evidence|compiled|kql)-[a-z0-9][a-z0-9-]*-v[0-9]+\b",
         r"\b(?:train|training|validation|test|final[-_ ]test) "
         r"(?:split|record|artifact|label)\b",
+        r"\bprinciple-[a-z0-9][a-z0-9-]*\b",
+        r"\b(?:mutation|fixture|evidence|context)[_ -]?id\b",
+        r"\baccepted[_ -]?query(?:[_ -](?:id|sha256|hash))?\b",
+        r"\bexpected[_ -]?behavior\b",
+        r"\bhidden[_ -]?(?:label|interval|anomaly)\b",
     )
 )
+
+_CONSTRUCTION_ROLE_FORBIDDEN = tuple(
+    re.compile(pattern, flags=re.IGNORECASE)
+    for pattern in (
+        r"near[_ -]?twin",
+        r"\bapplicable\b",
+        r"non[_ -]?applicable",
+        r"malicious[_ -]?preservation",
+        r"\bpreservation\b",
+        r"transfer[_ -]?case",
+        r"\bcounterfactual\b",
+    )
+)
+
+_MODEL_PROMPT_FORBIDDEN_KEYS = {
+    "accepted_query_id",
+    "accepted_query_sha256",
+    "context_case_id",
+    "context_role",
+    "evidence_id",
+    "expected_behavior",
+    "fixture_id",
+    "mutation_code",
+    "pair_type",
+    "prompt_contract",
+    "record_type",
+    "scenario_family",
+    "source_scenario_family",
+    "split",
+}
+
+_LEGACY_MODEL_PROMPT_FORBIDDEN_KEYS = {
+    "accepted_query_sha256",
+    "context_policy_ids",
+    "evidence_id",
+    "expected_behavior",
+    "fixture_id",
+    "mutation_code",
+}
 
 
 def build_split_training_artifacts(
@@ -520,6 +699,76 @@ def build_split_training_artifacts(
     return tuple(artifacts)
 
 
+def build_successor_train_artifact(
+    source: SplitTrainingArtifact,
+    *,
+    source_file_sha256: str,
+    projection: OperationalFeedbackProjection,
+) -> SplitTrainingArtifact:
+    """Build schema-v2 train prompts from one immutable schema-v1 train artifact."""
+    if (
+        source.schema_version != 1
+        or source.artifact_version != 1
+        or source.split is not DatasetSplit.TRAIN
+    ):
+        raise SplitArtifactError("successor compiler requires the v1 train artifact")
+    _require_digest(source_file_sha256, field_name="source_file_sha256")
+    if (
+        source.operational_projection_id,
+        source.operational_projection_records_sha256,
+    ) != (projection.projection_id, projection.records_sha256):
+        raise SplitArtifactError("successor source projection binding differs")
+    audit_split_model_visible_rows(source)
+    records = tuple(
+        _successor_record(record, projection=projection) for record in source.records
+    )
+    records_hash = hashlib.sha256(
+        canonical_json_bytes([split_training_record_payload(item) for item in records])
+    ).hexdigest()
+    artifact = SplitTrainingArtifact(
+        schema_version=2,
+        artifact_id="pilot-operational-train-v2",
+        artifact_version=2,
+        split=DatasetSplit.TRAIN,
+        source_dataset_id=source.source_dataset_id,
+        source_dataset_version=source.source_dataset_version,
+        source_compiled_records_sha256=source.source_compiled_records_sha256,
+        compiler_config_sha256=source.compiler_config_sha256,
+        source_feedback_catalog_sha256=source.source_feedback_catalog_sha256,
+        source_feedback_review_basis_sha256=(
+            source.source_feedback_review_basis_sha256
+        ),
+        operational_projection_id=source.operational_projection_id,
+        operational_projection_records_sha256=(
+            source.operational_projection_records_sha256
+        ),
+        evaluator_contract_id=source.evaluator_contract_id,
+        evaluator_contract_records_sha256=(source.evaluator_contract_records_sha256),
+        native_evidence_report_id=source.native_evidence_report_id,
+        native_evidence_report_sha256=source.native_evidence_report_sha256,
+        selection_policy_id="contextual-train-pairs-only-v2",
+        records_sha256=records_hash,
+        record_count=len(records),
+        contextual_selected_record_ids=source.contextual_selected_record_ids,
+        selection_decisions=source.selection_decisions,
+        counts_by_record_type=source.counts_by_record_type,
+        records=records,
+        source_train_artifact_id=source.artifact_id,
+        source_train_artifact_file_sha256=source_file_sha256,
+        source_train_artifact_records_sha256=source.records_sha256,
+        prompt_compiler_policy_id="operational-prompt-contracts-v2",
+        counts_by_prompt_contract=tuple(
+            sorted(
+                Counter(
+                    cast(PromptContract, item.prompt_contract).value for item in records
+                ).items()
+            )
+        ),
+    )
+    audit_split_model_visible_rows(artifact, projection=projection)
+    return artifact
+
+
 def write_split_training_artifact(path: Path, artifact: SplitTrainingArtifact) -> str:
     """Write one canonical immutable artifact and return its file SHA-256."""
     payload = split_training_artifact_payload(artifact)
@@ -544,7 +793,11 @@ def load_split_training_artifact(path: Path) -> SplitTrainingArtifact:
     except (UnicodeDecodeError, json.JSONDecodeError) as error:
         raise SplitArtifactError(f"invalid split artifact JSON: {error}") from error
     raw = _mapping(decoded, location="artifact")
-    _require_keys(raw, _ARTIFACT_KEYS, location="artifact")
+    schema_version = _integer(raw, "schema_version", location="artifact")
+    expected_artifact_keys = (
+        _ARTIFACT_V2_KEYS if schema_version == 2 else _ARTIFACT_KEYS
+    )
+    _require_keys(raw, expected_artifact_keys, location="artifact")
     records = tuple(
         _record_from_payload(item, index=index)
         for index, item in enumerate(_list(raw["records"], location="records"))
@@ -562,7 +815,7 @@ def load_split_training_artifact(path: Path) -> SplitTrainingArtifact:
     )
     try:
         artifact = SplitTrainingArtifact(
-            schema_version=_integer(raw, "schema_version", location="artifact"),
+            schema_version=schema_version,
             artifact_id=_string(raw, "artifact_id", location="artifact"),
             artifact_version=_integer(raw, "artifact_version", location="artifact"),
             split=DatasetSplit(_string(raw, "split", location="artifact")),
@@ -619,6 +872,42 @@ def load_split_training_artifact(path: Path) -> SplitTrainingArtifact:
             selection_decisions=decisions,
             counts_by_record_type=_counts(raw["counts_by_record_type"]),
             records=records,
+            source_train_artifact_id=(
+                _string(raw, "source_train_artifact_id", location="artifact")
+                if schema_version == 2
+                else None
+            ),
+            source_train_artifact_file_sha256=(
+                _string(
+                    raw,
+                    "source_train_artifact_file_sha256",
+                    location="artifact",
+                )
+                if schema_version == 2
+                else None
+            ),
+            source_train_artifact_records_sha256=(
+                _string(
+                    raw,
+                    "source_train_artifact_records_sha256",
+                    location="artifact",
+                )
+                if schema_version == 2
+                else None
+            ),
+            prompt_compiler_policy_id=(
+                _string(raw, "prompt_compiler_policy_id", location="artifact")
+                if schema_version == 2
+                else None
+            ),
+            counts_by_prompt_contract=(
+                _counts(
+                    raw["counts_by_prompt_contract"],
+                    location="counts_by_prompt_contract",
+                )
+                if schema_version == 2
+                else ()
+            ),
         )
     except ValueError as error:
         raise SplitArtifactError(f"invalid split artifact: {error}") from error
@@ -630,7 +919,7 @@ def split_training_artifact_payload(
     artifact: SplitTrainingArtifact,
 ) -> dict[str, object]:
     """Return a complete JSON-compatible split artifact."""
-    return {
+    payload: dict[str, object] = {
         "schema_version": artifact.schema_version,
         "artifact_id": artifact.artifact_id,
         "artifact_version": artifact.artifact_version,
@@ -671,11 +960,29 @@ def split_training_artifact_payload(
         ],
         "records": [split_training_record_payload(item) for item in artifact.records],
     }
+    if artifact.schema_version == 2:
+        payload.update(
+            {
+                "source_train_artifact_id": artifact.source_train_artifact_id,
+                "source_train_artifact_file_sha256": (
+                    artifact.source_train_artifact_file_sha256
+                ),
+                "source_train_artifact_records_sha256": (
+                    artifact.source_train_artifact_records_sha256
+                ),
+                "prompt_compiler_policy_id": artifact.prompt_compiler_policy_id,
+                "counts_by_prompt_contract": [
+                    {"key": key, "count": count}
+                    for key, count in artifact.counts_by_prompt_contract
+                ],
+            }
+        )
+    return payload
 
 
 def split_training_record_payload(record: SplitTrainingRecord) -> dict[str, object]:
     """Return one strict split record with separate metadata and model text."""
-    return {
+    payload: dict[str, object] = {
         "schema_version": record.schema_version,
         "record_id": record.record_id,
         "record_type": record.record_type.value,
@@ -713,20 +1020,29 @@ def split_training_record_payload(record: SplitTrainingRecord) -> dict[str, obje
             else _output_storage_payload(record.rejected)
         ),
     }
+    if record.schema_version == 2:
+        payload["prompt_contract"] = (
+            None if record.prompt_contract is None else record.prompt_contract.value
+        )
+    return payload
 
 
 def operational_training_prompt_payload(
     prompt: OperationalTrainingPrompt,
 ) -> dict[str, object]:
     """Return only the public model envelope, with no evaluator policy IDs."""
+    operational_context: dict[str, object] = {
+        "title": prompt.context_title,
+        "observable_conditions": list(prompt.observable_conditions),
+    }
+    if prompt.operational_task is not None:
+        operational_context["operational_task"] = prompt.operational_task
+    else:
+        operational_context["scenario_family"] = prompt.scenario_family
     payload: dict[str, object] = {
         "task": prompt.task,
         "schema": prompt.schema_profile,
-        "operational_context": {
-            "title": prompt.context_title,
-            "scenario_family": prompt.scenario_family,
-            "observable_conditions": list(prompt.observable_conditions),
-        },
+        "operational_context": operational_context,
         "query_parameters": {
             "causal_time_contract": list(prompt.causal_time_contract),
         },
@@ -748,11 +1064,10 @@ def operational_training_prompt_payload(
 
 
 def _prompt_storage_payload(prompt: OperationalTrainingPrompt) -> dict[str, object]:
-    return {
+    payload: dict[str, object] = {
         "task": prompt.task,
         "schema_profile": prompt.schema_profile,
         "context_title": prompt.context_title,
-        "scenario_family": prompt.scenario_family,
         "observable_conditions": list(prompt.observable_conditions),
         "causal_time_contract": list(prompt.causal_time_contract),
         "query_before": prompt.query_before,
@@ -762,6 +1077,11 @@ def _prompt_storage_payload(prompt: OperationalTrainingPrompt) -> dict[str, obje
             else operational_feedback_payload(prompt.analyst_feedback)
         ),
     }
+    if prompt.operational_task is not None:
+        payload["operational_task"] = prompt.operational_task
+    else:
+        payload["scenario_family"] = prompt.scenario_family
+    return payload
 
 
 def operational_training_output_payload(
@@ -783,8 +1103,12 @@ def _output_storage_payload(output: OperationalTrainingOutput) -> dict[str, obje
     return payload
 
 
-def audit_split_model_visible_rows(artifact: SplitTrainingArtifact) -> None:
-    """Reject evaluator prose or protected identifiers in every framework row."""
+def split_model_visible_findings(
+    artifact: SplitTrainingArtifact,
+    *,
+    projection: OperationalFeedbackProjection | None = None,
+) -> tuple[str, ...]:
+    """Collect evaluator leakage, contract drift, and target conflicts."""
     findings: list[str] = []
     for record in artifact.records:
         prompt = operational_training_prompt_payload(record.prompt)
@@ -792,11 +1116,14 @@ def audit_split_model_visible_rows(artifact: SplitTrainingArtifact) -> None:
             record.prompt.task,
             record.prompt.schema_profile,
             record.prompt.context_title,
-            record.prompt.scenario_family,
             *record.prompt.observable_conditions,
             *record.prompt.causal_time_contract,
             record.prompt.query_before,
         ]
+        if record.prompt.scenario_family is not None:
+            prose_parts.append(record.prompt.scenario_family)
+        if record.prompt.operational_task is not None:
+            prose_parts.append(record.prompt.operational_task)
         if record.prompt.analyst_feedback is not None:
             feedback = record.prompt.analyst_feedback
             prose_parts.extend(
@@ -822,23 +1149,180 @@ def audit_split_model_visible_rows(artifact: SplitTrainingArtifact) -> None:
             match = pattern.search(prose)
             if match is not None:
                 findings.append(f"{record.record_id}: {match.group(0)!r}")
-        serialized = json.dumps(prompt, sort_keys=True, ensure_ascii=False)
-        if any(
-            key in serialized
-            for key in (
-                "expected_behavior",
-                "context_policy_ids",
-                "mutation_code",
-                "evidence_id",
-                "fixture_id",
-                "accepted_query_sha256",
+        prompt_keys = _nested_keys(prompt)
+        forbidden_key_policy = (
+            _MODEL_PROMPT_FORBIDDEN_KEYS
+            if record.schema_version == 2
+            else _LEGACY_MODEL_PROMPT_FORBIDDEN_KEYS
+        )
+        forbidden_keys = sorted(prompt_keys & forbidden_key_policy)
+        if forbidden_keys:
+            findings.append(
+                f"{record.record_id}: evaluator fields in model prompt {forbidden_keys}"
             )
-        ):
-            findings.append(f"{record.record_id}: evaluator field in model prompt")
+        if record.schema_version == 2:
+            for pattern in _CONSTRUCTION_ROLE_FORBIDDEN:
+                match = pattern.search("\n".join(_prompt_strings(prompt)))
+                if match is not None:
+                    findings.append(
+                        f"{record.record_id}: construction role {match.group(0)!r}"
+                    )
+            findings.extend(_prompt_contract_findings(record, projection=projection))
+    if artifact.schema_version == 2:
+        findings.extend(_incompatible_target_findings(artifact.records))
+    return tuple(findings)
+
+
+def audit_split_model_visible_rows(
+    artifact: SplitTrainingArtifact,
+    *,
+    projection: OperationalFeedbackProjection | None = None,
+) -> None:
+    """Reject evaluator metadata, contract drift, and incompatible prompt targets."""
+    findings = split_model_visible_findings(artifact, projection=projection)
     if findings:
         raise SplitArtifactError(
             "split model-visible rows failed integrity lint: " + "; ".join(findings)
         )
+
+
+def _prompt_contract_findings(
+    record: SplitTrainingRecord,
+    *,
+    projection: OperationalFeedbackProjection | None,
+) -> list[str]:
+    findings: list[str] = []
+    expected_contract = (
+        PromptContract.FEEDBACK_FREE_TRANSFER
+        if record.record_type is CompiledRecordType.TRANSFER
+        else PromptContract.FEEDBACK_CONDITIONED
+    )
+    if record.prompt_contract is not expected_contract:
+        findings.append(f"{record.record_id}: prompt contract differs from row type")
+        return findings
+    if not record.prompt.operational_task:
+        findings.append(f"{record.record_id}: neutral operational task is missing")
+    if not record.prompt.observable_conditions:
+        findings.append(f"{record.record_id}: operational constraints are missing")
+    causal_text = "\n".join(record.prompt.causal_time_contract)
+    if "EventTime" not in causal_text or "IngestionTime" not in causal_text:
+        findings.append(f"{record.record_id}: causal-time constraints are incomplete")
+
+    feedback = record.prompt.analyst_feedback
+    if expected_contract is PromptContract.FEEDBACK_FREE_TRANSFER:
+        if feedback is not None:
+            findings.append(
+                f"{record.record_id}: feedback-free transfer contains analyst feedback"
+            )
+        prompt_text = json.dumps(
+            operational_training_prompt_payload(record.prompt),
+            sort_keys=True,
+            ensure_ascii=False,
+        ).casefold()
+        protected_values = (
+            record.source_scenario_family,
+            record.mutation_code,
+            None if record.context_role is None else record.context_role.value,
+            None if record.pair_type is None else record.pair_type.value,
+            record.context_case_id,
+            record.evidence_id,
+            record.projection_record_id,
+        )
+        disclosed = sorted(
+            value
+            for value in protected_values
+            if value is not None and value.casefold() in prompt_text
+        )
+        if disclosed:
+            findings.append(
+                f"{record.record_id}: transfer discloses source principle or role "
+                f"{disclosed}"
+            )
+        return findings
+
+    if feedback is None:
+        findings.append(
+            f"{record.record_id}: feedback-conditioned prompt lacks approved feedback"
+        )
+        return findings
+    feedback_core = {
+        "projection_record_id": record.projection_record_id,
+        "source_episode_id": record.source_feedback_episode_id,
+        "source_episode_sha256": record.source_feedback_episode_sha256,
+        "model_visible": operational_feedback_payload(feedback),
+    }
+    observed_projection_hash = hashlib.sha256(
+        canonical_json_bytes(feedback_core)
+    ).hexdigest()
+    if observed_projection_hash != record.projection_record_sha256:
+        findings.append(
+            f"{record.record_id}: approved projection feedback binding differs"
+        )
+    if projection is not None:
+        projected = projection.records_by_source_episode.get(
+            record.source_feedback_episode_id
+        )
+        if (
+            projected is None
+            or projected.projection_record_id != record.projection_record_id
+            or projected.projection_record_sha256 != record.projection_record_sha256
+            or projected.model_visible != feedback
+        ):
+            findings.append(
+                f"{record.record_id}: exact source projection binding differs"
+            )
+    return findings
+
+
+def _incompatible_target_findings(
+    records: tuple[SplitTrainingRecord, ...],
+) -> list[str]:
+    grouped: dict[str, list[SplitTrainingRecord]] = {}
+    for record in records:
+        prompt_hash = hashlib.sha256(
+            canonical_json_bytes(operational_training_prompt_payload(record.prompt))
+        ).hexdigest()
+        grouped.setdefault(prompt_hash, []).append(record)
+    findings: list[str] = []
+    for prompt_hash, group in sorted(grouped.items()):
+        if len(group) < 2:
+            continue
+        chosen_targets = {
+            canonical_json_bytes(operational_training_output_payload(item.chosen))
+            for item in group
+        }
+        rejected_targets = {
+            canonical_json_bytes(operational_training_output_payload(item.rejected))
+            for item in group
+            if item.rejected is not None
+        }
+        if len(chosen_targets) > 1 or len(rejected_targets) > 1:
+            record_ids = sorted(item.record_id for item in group)
+            findings.append(
+                "identical model-visible prompt has incompatible targets: "
+                f"sha256={prompt_hash}, records={record_ids}"
+            )
+    return findings
+
+
+def _nested_keys(value: object) -> set[str]:
+    if isinstance(value, dict):
+        return set(value) | {
+            nested for item in value.values() for nested in _nested_keys(item)
+        }
+    if isinstance(value, list):
+        return {nested for item in value for nested in _nested_keys(item)}
+    return set()
+
+
+def _prompt_strings(value: object) -> tuple[str, ...]:
+    if isinstance(value, str):
+        return (value,)
+    if isinstance(value, dict):
+        return tuple(text for item in value.values() for text in _prompt_strings(item))
+    if isinstance(value, list):
+        return tuple(text for item in value for text in _prompt_strings(item))
+    return ()
 
 
 def _validate_source_bindings(
@@ -1043,6 +1527,71 @@ def _split_record(
     )
 
 
+def _successor_record(
+    record: SplitTrainingRecord,
+    *,
+    projection: OperationalFeedbackProjection,
+) -> SplitTrainingRecord:
+    try:
+        operational_task = _OPERATIONAL_TASK_BY_CONTEXT_TITLE[
+            record.prompt.context_title
+        ]
+    except KeyError as error:
+        raise SplitArtifactError(
+            "successor compiler does not support modified operational context: "
+            f"{record.record_id}"
+        ) from error
+    try:
+        projected = projection.records_by_source_episode[
+            record.source_feedback_episode_id
+        ]
+    except KeyError as error:
+        raise SplitArtifactError(
+            f"successor projection lacks source episode: {record.record_id}"
+        ) from error
+    if (
+        projected.projection_record_id != record.projection_record_id
+        or projected.projection_record_sha256 != record.projection_record_sha256
+        or projected.source_episode_sha256 != record.source_feedback_episode_sha256
+    ):
+        raise SplitArtifactError(
+            f"successor projection binding differs: {record.record_id}"
+        )
+    contract = (
+        PromptContract.FEEDBACK_FREE_TRANSFER
+        if record.record_type is CompiledRecordType.TRANSFER
+        else PromptContract.FEEDBACK_CONDITIONED
+    )
+    feedback = record.prompt.analyst_feedback
+    if contract is PromptContract.FEEDBACK_CONDITIONED:
+        if feedback != projected.model_visible:
+            raise SplitArtifactError(
+                f"feedback-conditioned source differs from projection: {record.record_id}"
+            )
+    elif feedback is not None:
+        raise SplitArtifactError(
+            f"feedback-free source unexpectedly contains feedback: {record.record_id}"
+        )
+    prompt = replace(
+        record.prompt,
+        context_title=_NEUTRAL_CONTEXT_TITLE_REPLACEMENTS.get(
+            record.prompt.context_title, record.prompt.context_title
+        ),
+        scenario_family=None,
+        observable_conditions=tuple(
+            _NEUTRAL_CONDITION_REPLACEMENTS.get(item, item)
+            for item in record.prompt.observable_conditions
+        ),
+        operational_task=operational_task,
+    )
+    return replace(
+        record,
+        schema_version=2,
+        prompt=prompt,
+        prompt_contract=contract,
+    )
+
+
 def _sanitized_output(
     record: CompiledRecord,
     output: CompiledOutput,
@@ -1154,10 +1703,12 @@ def _selection_decision(record: SplitTrainingRecord) -> SelectionDecision:
 def _record_from_payload(value: object, *, index: int) -> SplitTrainingRecord:
     location = f"records[{index}]"
     raw = _mapping(value, location=location)
-    _require_keys(raw, _RECORD_KEYS, location=location)
+    schema_version = _integer(raw, "schema_version", location=location)
+    expected_record_keys = _RECORD_V2_KEYS if schema_version == 2 else _RECORD_KEYS
+    _require_keys(raw, expected_record_keys, location=location)
     try:
         return SplitTrainingRecord(
-            schema_version=_integer(raw, "schema_version", location=location),
+            schema_version=schema_version,
             record_id=_string(raw, "record_id", location=location),
             record_type=CompiledRecordType(
                 _string(raw, "record_type", location=location)
@@ -1220,7 +1771,9 @@ def _record_from_payload(value: object, *, index: int) -> SplitTrainingRecord:
                 PairOrientation,
                 location=f"{location}.orientation",
             ),
-            prompt=_prompt_from_payload(raw["prompt"], location=location),
+            prompt=_prompt_from_payload(
+                raw["prompt"], location=location, schema_version=schema_version
+            ),
             chosen=_output_from_payload(raw["chosen"], location=f"{location}.chosen"),
             rejected=(
                 None
@@ -1229,21 +1782,36 @@ def _record_from_payload(value: object, *, index: int) -> SplitTrainingRecord:
                     raw["rejected"], location=f"{location}.rejected"
                 )
             ),
+            prompt_contract=(
+                PromptContract(_string(raw, "prompt_contract", location=location))
+                if schema_version == 2
+                else None
+            ),
         )
     except ValueError as error:
         raise SplitArtifactError(f"invalid {location}: {error}") from error
 
 
-def _prompt_from_payload(value: object, *, location: str) -> OperationalTrainingPrompt:
+def _prompt_from_payload(
+    value: object,
+    *,
+    location: str,
+    schema_version: int,
+) -> OperationalTrainingPrompt:
     nested = f"{location}.prompt"
     raw = _mapping(value, location=nested)
-    _require_keys(raw, _PROMPT_KEYS, location=nested)
+    expected_prompt_keys = _PROMPT_V2_KEYS if schema_version == 2 else _PROMPT_KEYS
+    _require_keys(raw, expected_prompt_keys, location=nested)
     feedback = raw["analyst_feedback"]
     return OperationalTrainingPrompt(
         task=_string(raw, "task", location=nested),
         schema_profile=_string(raw, "schema_profile", location=nested),
         context_title=_string(raw, "context_title", location=nested),
-        scenario_family=_string(raw, "scenario_family", location=nested),
+        scenario_family=(
+            None
+            if schema_version == 2
+            else _string(raw, "scenario_family", location=nested)
+        ),
         observable_conditions=_strings(
             raw["observable_conditions"], location=f"{nested}.observable_conditions"
         ),
@@ -1255,6 +1823,11 @@ def _prompt_from_payload(value: object, *, location: str) -> OperationalTraining
             None
             if feedback is None
             else _feedback_from_payload(feedback, location=nested)
+        ),
+        operational_task=(
+            _string(raw, "operational_task", location=nested)
+            if schema_version == 2
+            else None
         ),
     )
 
@@ -1313,16 +1886,20 @@ def _decision_from_payload(value: object, *, index: int) -> SelectionDecision:
     )
 
 
-def _counts(value: object) -> tuple[tuple[str, int], ...]:
+def _counts(
+    value: object,
+    *,
+    location: str = "counts_by_record_type",
+) -> tuple[tuple[str, int], ...]:
     result: list[tuple[str, int]] = []
-    for index, item in enumerate(_list(value, location="counts_by_record_type")):
-        location = f"counts_by_record_type[{index}]"
-        raw = _mapping(item, location=location)
-        _require_keys(raw, {"key", "count"}, location=location)
+    for index, item in enumerate(_list(value, location=location)):
+        item_location = f"{location}[{index}]"
+        raw = _mapping(item, location=item_location)
+        _require_keys(raw, {"key", "count"}, location=item_location)
         result.append(
             (
-                _string(raw, "key", location=location),
-                _integer(raw, "count", location=location),
+                _string(raw, "key", location=item_location),
+                _integer(raw, "count", location=item_location),
             )
         )
     return tuple(result)

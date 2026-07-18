@@ -356,6 +356,11 @@ def _document_from_split_record(
         raise FeedbackIndexError(
             f"operational index record lacks feedback: {record.record_id}"
         )
+    scenario_family = record.prompt.scenario_family
+    if scenario_family is None:
+        raise FeedbackIndexError(
+            "RAG index compiler requires an explicit evaluator-side scenario family"
+        )
     fixture_groups = tuple(
         value.removeprefix("fixture:")
         for value in record.protected_group_ids
@@ -369,7 +374,7 @@ def _document_from_split_record(
         task=record.prompt.task,
         schema_profile=record.prompt.schema_profile,
         context_title=record.prompt.context_title,
-        context_scenario_family=record.prompt.scenario_family,
+        context_scenario_family=scenario_family,
         observable_conditions=record.prompt.observable_conditions,
         context_policy_ids=(),
         causal_time_contract=record.prompt.causal_time_contract,
@@ -390,7 +395,7 @@ def _document_from_split_record(
             task=record.prompt.task,
             schema_profile=record.prompt.schema_profile,
             context_title=record.prompt.context_title,
-            context_scenario_family=record.prompt.scenario_family,
+            context_scenario_family=scenario_family,
             observable_conditions=record.prompt.observable_conditions,
             context_policy_ids=(),
             causal_time_contract=record.prompt.causal_time_contract,

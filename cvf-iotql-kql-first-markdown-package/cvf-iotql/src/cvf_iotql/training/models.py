@@ -39,6 +39,13 @@ class PairOrientation(StrEnum):
     DEFECTIVE_OVER_ACCEPTED = "defective_over_accepted"
 
 
+class PromptContract(StrEnum):
+    """Evaluator-only contract controlling whether feedback is model-visible."""
+
+    FEEDBACK_CONDITIONED = "feedback_conditioned"
+    FEEDBACK_FREE_TRANSFER = "feedback_free_transfer"
+
+
 @dataclass(frozen=True, slots=True)
 class TrainingMessage:
     """One immutable text-only training turn."""
