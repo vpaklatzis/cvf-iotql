@@ -379,7 +379,7 @@ def run_preference_sanity_diagnostic(
             raise PreferenceSanityError("tokenizer vocabulary changed")
         status = "completed"
         payload_values = {
-            "environment": asdict(environment),
+            "environment": _json_compatible(asdict(environment)),
             "chat_template_sha256": chat_template_sha256(processor),
             "selected_rows": [_pair_provenance(pair) for pair in selected_pairs],
             "framework_rows_sha256": _rows_sha256(framework_rows),
@@ -592,6 +592,11 @@ def _canonical_json_bytes(value: object) -> bytes:
     return json.dumps(
         value, sort_keys=True, separators=(",", ":"), ensure_ascii=False
     ).encode("utf-8")
+
+
+def _json_compatible(value: object) -> object:
+    """Normalize dataclass tuples to the exact form returned by JSON reload."""
+    return json.loads(_canonical_json_bytes(value))
 
 
 def _text(mapping: Mapping[str, object], key: str) -> str:
