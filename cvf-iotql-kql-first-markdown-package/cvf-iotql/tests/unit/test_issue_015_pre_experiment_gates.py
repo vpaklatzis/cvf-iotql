@@ -29,6 +29,9 @@ PREREGISTRATION = Path(
 PRESERVATION_CONFIG = Path(
     "configs/evaluation/issue_015_gate_preservation_diagnostic.json"
 )
+GATE_ATTESTATION = Path(
+    "experiments/attestations/issue-015-pre-experiment-gates-v1.json"
+)
 
 
 def test_preference_diagnostics_freeze_exact_train_scoped_profiles() -> None:
@@ -138,3 +141,38 @@ def test_preregistration_is_blocked_and_validator_opens_no_protected_split(
         or "data/model_inputs/pilot-operational-v1/test" in path.as_posix()
         for path in opened
     )
+
+
+def test_gate_attestation_preserves_every_observed_failure_and_human_blocker() -> None:
+    attestation = json.loads(GATE_ATTESTATION.read_bytes())
+
+    assert attestation["scope"]["final_test_artifact_opened"] is False
+    assert attestation["scope"]["hidden_label_artifact_entered_model_input"] is (False)
+    assert attestation["remediation_byte_identity"]["unchanged"] is True
+    assert attestation["operational_projection_review"]["review_status"] == (
+        "pending_human_review"
+    )
+    assert attestation["qd02_pair_audit"]["requested_assertions_all_passed"] is (False)
+    assert attestation["ordinary_dpo_smoke"]["completed_optimizer_steps"] == 1
+    assert attestation["ordinary_dpo_smoke"]["fixed_reference_unchanged"] is True
+    assert attestation["ordinary_dpo_smoke"]["verification_status"] == "executed"
+
+    preference = attestation["preference_diagnostics"]
+    contextual = next(
+        item
+        for item in preference
+        if item["run_id"] == "issue-015g-contextual-dpo-one-step-seed-14001-v2"
+    )
+    assert contextual["record_status"] == "failed"
+    assert contextual["all_margins_moved_in_intended_direction"] is False
+    assert contextual["all_reload_checks_passed"] is True
+
+    preservation = attestation["preservation_diagnostic"]
+    assert preservation["candidate_disposition_count"] == 24
+    assert len(preservation["methods"]) == 4
+    assert all(
+        item["summary"]["preservation_credit_count"] == 0
+        and item["summary"]["behavioral_credit_count"] == 0
+        for item in preservation["methods"]
+    )
+    assert attestation["gate_status"]["scientific_training_authorized"] is False

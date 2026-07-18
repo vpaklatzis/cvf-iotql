@@ -502,6 +502,33 @@ therefore receives no preservation or behavioral credit. No ordinary-DPO
 optimizer run, full multi-seed run, validation selection, or final-test
 evaluation was performed.
 
+Pre-experiment gate amendment (015G, D-039 and D-040): a corrected ordinary-DPO
+engineering branch subsequently completed exactly one optimizer step from the
+same corrected common SFT source, retained an unchanged fixed reference,
+saved/reloaded its adapter, and recorded one raw-first candidate before one
+successful native execution. QD-02 one-pair and all-nine-row disposable
+preference checks moved every measured chosen-minus-rejected margin in the
+intended direction and reproduced them after reload. A separate strict
+six-row contextual one-step check failed closed because one QD-01 preservation
+margin decreased; that failure remains visible.
+
+The equal-budget train-family preservation diagnostic recorded 24 candidates:
+six non-applicable principles across the common SFT, ordinary-DPO,
+contextual-DPO, and contextual-DPO-plus-preservation engineering checkpoints.
+All received zero exact-preservation and behavioral credit. Some failed strict
+parsing, some abstained when preservation was required, and some parsed or
+executed but changed the source query. This is inspected engineering evidence,
+not a method comparison or research result. Every Issue 013–015,
+pre-remediation, remediation, and 015G checkpoint remains engineering-only,
+scientific-comparison-ineligible, and warm-start-ineligible.
+
+The scientific protocol is frozen in
+`experiments/preregistration/pilot-scientific-protocol-candidate-v1.json`, but
+scientific training remains unauthorized. The remaining gate is a versioned
+human approval of the exact operational-projection packet, followed by the
+protocol's preregistered authorization procedure. The final-test artifact has
+not been opened.
+
 ### 016 — Candidate execution and reranking
 
 **Priority:** P2  

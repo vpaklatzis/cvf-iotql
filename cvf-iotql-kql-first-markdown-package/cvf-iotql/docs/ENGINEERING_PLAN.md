@@ -598,6 +598,34 @@ correctness: the candidate changed the time bin in a non-applicable hourly
 batch-reporting near twin and receives no preservation or behavioral credit.
 No full seed matrix or final-test evaluation was run.
 
+015G closes the remaining pre-experiment engineering mechanics without
+authorizing science. Its query-visible-only Kusto fixture writes and ingests
+one deterministic telemetry CSV, verifies the exact table count, creates no
+hidden-label artifact, and detaches the disposable database. The corrected
+ordinary-DPO branch completed one optimizer step from the same corrected SFT
+source, preserved its fixed reference, saved/reloaded, recorded one raw output
+before parsing, and executed the parsed candidate once under the frozen
+one-candidate, zero-retry, zero-repair, 768-token budget.
+
+Preference diagnostics preserve both passes and failures. The QD-02 one-step,
+one-pair-overfit, and all-nine-row-overfit records moved their measured margins
+in the intended direction and reproduced them after reload. A strict six-row
+contextual one-step diagnostic moved one QD-01 preservation margin in the wrong
+direction and therefore failed; no tolerance or expected output was changed.
+
+The train-family preservation matrix runs six public non-applicable cases over
+four engineering checkpoints with the same generation budget and native
+evaluator. It retained 24 raw outputs and awarded zero exact-preservation credit
+to all 24. Execution validity is not preservation credit. The matrix is
+engineering-only, inspected, and barred from scientific comparison, warm-start
+use, checkpoint selection, and paper claims. The full artifact/hash inventory
+is `experiments/attestations/issue-015-pre-experiment-gates-v1.json`.
+
+The scientific protocol candidate and operational-projection review packet are
+committed and hash-bound. Training launch remains blocked on a versioned human
+approval of the exact packet, and the protected final-test artifact remains
+unopened.
+
 ## 16. SPL replication architecture
 
 After KQL completion:

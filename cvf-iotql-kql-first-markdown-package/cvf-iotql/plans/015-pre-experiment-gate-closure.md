@@ -1,7 +1,7 @@
 # Issue 015 Pre-experiment Gate Closure
 
 **Issue or milestone:** 015G / pre-Issue-017 scientific gate  
-**Status:** Active  
+**Status:** Engineering complete; scientific authorization pending human review
 **Owner:** analyst-vpaklatzis-01 and Codex  
 **Created:** 2026-07-18  
 **Last updated:** 2026-07-18
@@ -335,14 +335,35 @@ task; equivalent contamination checks use synthetic temporary fixtures.
   orientation/leakage properties pass; the requested rejected-answer `5m`
   assertion is false because the immutable rejected answer is `1m`, while the
   separately generated failed candidate is `5m`.
-- [ ] Add and run preference-margin and overfit diagnostics. Runtime and frozen
-  profiles are implemented; real optimizer runs require the clean source commit.
-- [ ] Preregister and run the corrected ordinary-DPO smoke.
-- [ ] Run the equal-budget six-principle preservation matrix.
+- [x] 2026-07-18: Ran the QD-02 one-step and one-pair-overfit diagnostics and
+  the all-nine-row overfit diagnostic. Every measured margin in those accepted
+  runs increased and every reloaded margin matched exactly. Preserved two
+  superseded attempts under their original IDs: one command-level record
+  round-trip failure and one failed contextual run that did not retain complete
+  per-row margin evidence.
+- [x] 2026-07-18: Repeated the six-row contextual one-step diagnostic under a
+  new run ID after adding failure evidence retention. Five margins increased,
+  one QD-01 preservation margin decreased by `0.5341033935546875`, all reload
+  deltas were zero, and the run failed closed. No threshold or target changed.
+- [x] 2026-07-18: Trained the corrected ordinary-DPO engineering adapter for
+  exactly one optimizer step from the corrected common SFT source. The fixed
+  reference remained unchanged, the checkpoint saved/reloaded, and its sole
+  raw-first candidate parsed and executed once through native Kusto under the
+  frozen `1/0/0/768` budget.
+- [x] 2026-07-18: Ran the equal-budget six-principle preservation matrix across
+  the common SFT, ordinary-DPO, contextual-DPO, and
+  contextual-DPO-plus-preservation engineering checkpoints. All 24 raw outputs
+  and dispositions were retained. None earned exact-preservation credit; parse,
+  abstention, execution, and semantic-change failures remain explicit.
 - [x] 2026-07-18: Froze and validated the scientific preregistration candidate
   without opening validation or final-test artifacts. Authorization remains
   false pending human projection approval.
-- [ ] Record actual validation and native outcomes; commit and clean the tree.
+- [x] 2026-07-18: Native harness smoke passed exact `4/2/2/2` row/device
+  checks, and all six permitted Kusto integration tests passed. The complete
+  output/hash inventory is recorded in
+  `experiments/attestations/issue-015-pre-experiment-gates-v1.json`.
+- [ ] Record the final static/unit/protected-open audit, commit outcome records,
+  and verify a clean tree.
 
 ## Discoveries and surprises
 
@@ -356,6 +377,19 @@ task; equivalent contamination checks use synthetic temporary fixtures.
   the later generated remediation candidate changes `1h` to `5m`. Altering the
   immutable rejection to make the requested assertion pass would violate the
   preservation requirement, so the audit records that assertion as false.
+- The strict six-row contextual one-step diagnostic demonstrated aggregate
+  optimizer interference: five pair margins increased while the QD-01
+  preservation margin decreased. The strict per-pair policy correctly failed
+  the run. The all-nine-row four-step engineering overfit diagnostic increased
+  all nine margins, so masking/orientation mechanics are demonstrated without
+  relabeling the failed one-step attempt.
+- The four-method preservation matrix produced zero exact-preservation credits.
+  Native execution alone never counted as preservation. These outputs diagnose
+  engineering behavior under a tiny, inspected train-family set and are barred
+  from paper claims, method selection, warm starts, or checkpoint selection.
+- The ordinary-DPO candidate executed successfully over 368 deterministic
+  query-visible telemetry rows in a disposable database. No hidden-label file
+  was materialized by this gate fixture, and no native timing was recorded.
 
 ## Decision log
 

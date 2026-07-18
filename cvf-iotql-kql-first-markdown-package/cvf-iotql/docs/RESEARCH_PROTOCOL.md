@@ -373,6 +373,33 @@ data were not evaluated. Full multi-seed and final-test gates remain closed
 pending independent review of the operational projection and a new
 preregistration.
 
+D-039 and D-040 freeze and record the subsequent 015G pre-experiment
+engineering diagnostics. The exact operational projection, evaluator contract,
+approved source catalog, semantic-lint report, and all nine train prompts are
+bound into a pending human-review packet; preparing that packet does not count
+as approval. The QD-02 preservation pair is correctly oriented and
+completion-masked, but its immutable rejected completion changes one hour to
+one minute, whereas the observed remediation candidate changed one hour to five
+minutes. Both facts remain separate and unchanged.
+
+Disposable preference checks demonstrated the QD-02 one-pair and all-nine-row
+training mechanics. A separate six-row contextual one-step check failed closed
+when one preservation margin moved in the wrong direction. A corrected
+ordinary-DPO branch completed one optimizer step and one raw-first native smoke.
+The equal-budget six-principle, four-checkpoint preservation diagnostic retained
+all 24 outputs and assigned zero exact-preservation credit to all 24. These
+inspected train-family outcomes cannot select a scientific method, checkpoint,
+hyperparameter, or warm start. No validation or final-test artifact was opened,
+and no hidden-label artifact entered a model input.
+
+The machine-readable preregistration candidate freezes the common revisions,
+split attestations, seeds, method configurations, `1/0/0/768` generation
+budget, metrics, validation-only selection policy, disabled early stopping,
+invalid-query policy, and two-person final-test opening procedure. Scientific
+training remains unauthorized until a versioned human decision approves the
+exact operational-projection packet; final-test opening additionally requires
+the preregistered protocol approval and checkpoint-freeze ceremony.
+
 ## 15. Preregistration checklist
 
 Before final test execution, freeze and hash:

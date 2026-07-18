@@ -2056,6 +2056,71 @@ engineering command, a preference margin moves in the wrong direction, fixed
 reference storage changes, or a future run proposes a different budget,
 selection rule, or warm-start source.
 
+## D-040 — Retain 015G diagnostic outcomes and leave scientific launch closed
+
+**Status:** Accepted
+**Date:** 2026-07-18
+**Owners:** analyst-vpaklatzis-01, Codex
+
+**Context:** D-039 authorized engineering-only preference, ordinary-DPO,
+native, and preservation diagnostics. Those diagnostics are now observed. The
+repository must distinguish successful mechanics from model behavior and must
+not use inspected train-family outputs to select the scientific experiment.
+
+**Decision:** Retain every 015G run under its original run ID and bind all files
+in `issue-015-pre-experiment-gates-v1`. The corrected ordinary-DPO branch
+completed one optimizer step from the corrected common SFT source; its fixed
+reference remained unchanged, its adapter saved/reloaded, and its one raw-first
+candidate parsed and executed once through native Kusto under the frozen
+`1/0/0/768` budget.
+
+Accept the QD-02 one-step, QD-02 one-pair-overfit, and all-nine-row-overfit
+diagnostics as engineering evidence that the oriented, completion-masked loss
+can increase the measured chosen-minus-rejected margins and survive checkpoint
+reload. Retain the strict six-row contextual one-step run as failed because one
+QD-01 preservation margin decreased by `0.5341033935546875`; do not weaken the
+per-pair check or retune after observing it.
+
+Retain all 24 equal-budget preservation outcomes. They receive zero
+preservation and behavioral credit: native execution, where present, does not
+substitute for exact preservation or required abstention. Treat this matrix as
+an inspected engineering diagnostic only. It may not support a paper claim,
+method ranking, hyperparameter choice, checkpoint selection, or warm start.
+
+Keep all pre-remediation, remediation, and 015G adapters engineering-only,
+scientific-comparison-ineligible, and warm-start-ineligible. Keep scientific
+training unauthorized until a human decision references the exact
+operational-projection packet SHA-256. Do not open the final-test artifact as
+part of this decision.
+
+**Rationale:** The ordinary smoke demonstrates a functioning fixed-reference
+training/reload/native path. The failed contextual margin and zero-credit
+preservation matrix are equally important evidence about current engineering
+behavior. Preserving both prevents success-only reporting and prevents
+train-family inspection from silently becoming model selection.
+
+**Alternatives considered:**
+
+- Award preservation credit to executable candidates — rejected because
+  execution does not prove that a non-applicable query was preserved.
+- Relax the margin gate after observing the QD-01 failure — rejected because
+  that would change acceptance after inspection.
+- Select the all-nine overfit checkpoint for science — rejected because it is
+  deliberately disposable, overfit, and scientifically ineligible.
+- Start multi-seed training before human review — rejected because the exact
+  operational projection remains a review candidate.
+
+**Consequences:** Pre-experiment engineering mechanics are complete and their
+failures are visible. Scientific launch is still blocked by human review and
+the preregistered authorization procedure. The exact QD-02 one-minute rejected
+completion versus five-minute generated-candidate distinction remains an
+explicit acceptance gap rather than a rewritten target.
+
+**Validation or revisit trigger:** Revisit after an immutable human approval of
+the exact review packet, if any protected split is opened, if any artifact hash
+changes, or if a future protocol proposes using an engineering-only checkpoint
+or these inspected diagnostic outcomes for selection.
+
 ## ADR template
 
 ```markdown
