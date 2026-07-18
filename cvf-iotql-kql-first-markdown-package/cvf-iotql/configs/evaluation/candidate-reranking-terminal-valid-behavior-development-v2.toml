@@ -1,0 +1,29 @@
+schema_version = 2
+policy_id = "terminal-valid-behavior-development-v2"
+policy_version = 2
+mode = "behavior_aware_development"
+candidate_count = 4
+terminal_validity_policy_id = "query-or-structured-abstention-terminal-valid-v1"
+all_failure_disposition = "abstain_no_terminal_valid_candidate"
+mixed_terminal_kind_tie_breaker = "candidate_number_ascending"
+query_complexity_scope = "terminal_valid_queries_only_when_no_valid_abstention"
+allowed_behavior_evidence_splits = ["train", "validation"]
+diagnostic_order = [
+  "parse_success",
+  "output_schema_success",
+  "well_formed_abstention",
+  "static_valid",
+  "execution_success",
+  "query_present",
+  "negative_pipe_operator_count",
+  "negative_non_empty_line_count",
+  "negative_character_count",
+  "negative_candidate_number",
+]
+query_only_selection_order = [
+  "behavior_score",
+  "negative_pipe_operator_count",
+  "negative_non_empty_line_count",
+  "negative_character_count",
+  "negative_candidate_number",
+]

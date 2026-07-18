@@ -1,0 +1,22 @@
+schema_version = 1
+policy_id = "pilot-terminal-valid-rerank-generation-v2"
+policy_version = 2
+response_schema_id = "cvf-iotql-model-output-v1"
+generation_seed = 16001
+candidate_count = 4
+provider_retry_count = 0
+syntax_repair_attempts = 0
+temperature = 0.2
+top_p = 0.95
+do_sample = true
+max_input_tokens = 4096
+max_output_tokens = 768
+thinking_enabled = false
+execution_timeout_seconds = 30.0
+selection_policy_id = "terminal-valid-label-blind-v2"
+selection_order = [
+  "terminal_valid",
+  "response_form_neutrality",
+  "query_complexity_within_query_only_terminal_set",
+  "candidate_number_ascending",
+]
