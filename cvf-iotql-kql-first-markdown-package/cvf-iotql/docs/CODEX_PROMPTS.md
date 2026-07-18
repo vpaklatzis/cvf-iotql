@@ -272,6 +272,15 @@ Done when
 - The final response reports actual runs and any uncompleted criteria.
 ```
 
+Backlog mapping: SFT is Issue 013, standard preference adaptation is Issue
+014, and contextual preference plus preservation is Issue 015. Issue 015's
+implementation record is
+`plans/015-contextual-preference-preservation-adapter.md`; D-033 and D-034
+freeze its preregistered and completed engineering evidence. The contextual
+mode uses nine balanced train pairs and reduces to the exact Issue 014
+ordinary dataset when disabled. The completed one-step/reload smoke validates
+mechanics only and does not constitute the full three-seed research study.
+
 ## 9. Research-integrity review prompt
 
 ```text

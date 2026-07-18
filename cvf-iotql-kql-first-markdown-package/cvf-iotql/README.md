@@ -2,7 +2,7 @@
 
 **Version:** 0.1
 **Prepared:** 2026-07-17
-**Status:** Issue 014 ordinary-DPO mechanics implemented; substantive experiments not started
+**Status:** Issue 015 contextual-preservation mechanics implemented; substantive experiments not started
 
 CVF-IoTQL studies whether a language model can learn from **contextualized analyst verbal feedback** to improve executable KQL queries for IoT and cyber-physical time-series analytics without overgeneralizing thresholds, windows, interpolation choices, exclusions, or device-specific assumptions.
 
@@ -234,6 +234,46 @@ natively executed. The three-pair, one-family run establishes mechanics only;
 it is not a full multi-seed experiment or evidence of model improvement,
 generalization, production readiness, or performance.
 
+Issue 015 adds the contextual preference and preservation branch from the
+same frozen SFT checkpoint. Validate its three seed-specific profiles, exact
+ordinary reduction, source hash, and balanced train projection offline with:
+
+```bash
+make PYTHON=.venv/bin/python validate-contextual-dpo-configs
+```
+
+With contextual mode enabled, each of the three train source episodes supplies
+an applicable correction, a feedback-free malicious-preservation case, and a
+non-applicable near twin. The nine rows have equal weight. Native evidence is
+checked outside model-visible text, and non-applicable rows prefer preserving
+the original query over importing the active correction. With
+`contextual_enabled=false`, the projection is byte-for-byte the Issue 014
+ordinary dataset. Profiles and checkpoint roots are separate by method and
+seed.
+
+On the pinned local training host, the bounded commands are:
+
+```bash
+make PYTHON=.venv/bin/python \
+  CONTEXTUAL_DPO_CONFIG=configs/training/gemma4_12b_contextual_dpo_seed_14001.toml \
+  CONTEXTUAL_DPO_RUN_ID=<unique-run-id> CONTEXTUAL_DPO_MAX_STEPS=1 \
+  smoke-contextual-dpo-gemma4-12b
+make PYTHON=.venv/bin/python \
+  CONTEXTUAL_DPO_CONFIG=configs/training/gemma4_12b_contextual_dpo_seed_14001.toml \
+  CONTEXTUAL_DPO_ADAPTER=experiments/outputs/training/contextual/seed-14001/<unique-run-id>/adapter \
+  CONTEXTUAL_DPO_VERIFY_RUN_ID=<unique-verification-id> \
+  verify-contextual-dpo-adapter
+```
+
+D-034 records the completed sole seed-14001 one-step smoke: all nine reference
+records round-tripped, no sequence truncated, the fixed reference stayed
+unchanged, and the adapter saved and reloaded through the common provider. One
+raw-first QD-02 non-applicable candidate passed strict parsing and static KQL
+validation with zero retries or repairs. It was not sent to Kusto or scored
+against hidden labels. This is one-family mechanics evidence, not the full
+three-seed contextual study or a claim about Correction Gain, Spillover Harm,
+preservation quality, generalization, production, or performance.
+
 The generator reads `configs/scenarios/pilot.toml`, creates all three pilot
 families, and reports actual row counts and SHA-256 hashes. Query-visible
 telemetry, device context, state schedules, and a directly ingestible Kusto
@@ -321,6 +361,9 @@ performance benchmarks or experimental results.
 | `plans/010-feedback-compiler.md` | Living implementation record for issue 010 compilation and leakage controls |
 | `plans/011-frozen-prompt-baselines.md` | Living implementation record for issue 011 paired baseline orchestration |
 | `plans/012-rag-baseline.md` | Living implementation record for issue 012 train-only RAG and shared three-method orchestration |
+| `plans/013-sft-adapter.md` | Living implementation record for issue 013 reversible SFT mechanics |
+| `plans/014-standard-preference-adapter.md` | Living implementation record for issue 014 fixed-reference ordinary DPO |
+| `plans/015-contextual-preference-preservation-adapter.md` | Living implementation record for issue 015 contextual and preservation DPO |
 | `pyproject.toml` | Python packaging and development-tool configuration |
 | `Makefile` | Development checks and local Kusto lifecycle entry points |
 | `docker-compose.yml` | Loopback-only correctness-test emulator service |

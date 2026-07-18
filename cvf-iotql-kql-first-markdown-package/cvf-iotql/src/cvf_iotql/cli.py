@@ -8,6 +8,7 @@ import tempfile
 import time
 from collections import Counter
 from collections.abc import Sequence
+from dataclasses import replace
 from datetime import datetime, timedelta
 from pathlib import Path
 from typing import cast
@@ -81,12 +82,15 @@ from cvf_iotql.retrieval import (
     load_retrieval_policy,
 )
 from cvf_iotql.training import (
+    DEFAULT_12B_CONTEXTUAL_DPO_CONFIG,
     DEFAULT_12B_DPO_CONFIG,
     DEFAULT_12B_SFT_CONFIG,
     DEFAULT_E4B_SFT_CONFIG,
     DEFAULT_FROZEN_SFT_CHECKPOINT,
     DEFAULT_SFT_GATE_CONFIG,
     AdapterVerificationStatus,
+    ContextualDPOConfigurationError,
+    ContextualPreferenceDatasetError,
     DPOConfigurationError,
     FrozenSFTCheckpointError,
     ManifestError,
@@ -97,19 +101,25 @@ from cvf_iotql.training import (
     SFTGateConfigurationError,
     SFTGateError,
     SFTGateStatus,
+    build_contextual_preference_dataset,
     build_preference_dataset,
     build_sft_dataset,
+    hash_python_source_tree,
+    load_contextual_dpo_training_config,
     load_dpo_training_config,
     load_frozen_sft_checkpoint,
     load_sft_gate_candidate,
     load_sft_gate_resources,
     load_sft_training_config,
+    resolve_contextual_preference_dataset,
+    run_contextual_dpo_smoke,
     run_dpo_smoke,
     run_gemma4_preflight,
     run_managed_sft_gate,
     run_sft_smoke,
     validate_frozen_sft_checkpoint_artifacts,
     verify_adapter,
+    verify_contextual_dpo_adapter,
     verify_dpo_adapter,
 )
 
@@ -249,6 +259,19 @@ def build_parser() -> argparse.ArgumentParser:
         dest="configs",
         help="DPO profile to validate; may be repeated",
     )
+    validate_contextual_dpo = commands.add_parser(
+        "validate-contextual-dpo-configs",
+        help=(
+            "validate contextual-preservation DPO profiles and train-only pairs offline"
+        ),
+    )
+    validate_contextual_dpo.add_argument(
+        "--config",
+        type=Path,
+        action="append",
+        dest="configs",
+        help="contextual DPO profile to validate; may be repeated",
+    )
     validate_sft_gate = commands.add_parser(
         "validate-sft-gate",
         help="validate the frozen 12B development gate without model or Kusto contact",
@@ -339,6 +362,24 @@ def build_parser() -> argparse.ArgumentParser:
         default=Path("experiments/outputs/verification"),
         help="repository-local ignored verification artifact root",
     )
+    verify_contextual_dpo = model_commands.add_parser(
+        "verify-contextual-dpo-adapter",
+        help=(
+            "reload a contextual adapter and record one non-applicable raw "
+            "output before strict parsing"
+        ),
+    )
+    _add_contextual_dpo_config_argument(verify_contextual_dpo)
+    verify_contextual_dpo.add_argument("--adapter", type=Path, required=True)
+    verify_contextual_dpo.add_argument(
+        "--run-id", required=True, help="immutable run identifier"
+    )
+    verify_contextual_dpo.add_argument(
+        "--output-root",
+        type=Path,
+        default=Path("experiments/outputs/verification"),
+        help="repository-local ignored verification artifact root",
+    )
     evaluate_gate = model_commands.add_parser(
         "evaluate-sft-gate",
         help="evaluate one immutable strict adapter output without loading a model",
@@ -387,6 +428,22 @@ def build_parser() -> argparse.ArgumentParser:
     _add_dpo_config_argument(dpo)
     dpo.add_argument("--run-id", required=True, help="immutable run identifier")
     dpo.add_argument(
+        "--max-steps",
+        type=int,
+        help="positive smoke override no larger than the committed profile",
+    )
+    contextual_dpo = train_commands.add_parser(
+        "contextual-dpo",
+        help=(
+            "run fixed-reference contextual and preservation Gemma DPO from "
+            "the frozen SFT adapter"
+        ),
+    )
+    _add_contextual_dpo_config_argument(contextual_dpo)
+    contextual_dpo.add_argument(
+        "--run-id", required=True, help="immutable run identifier"
+    )
+    contextual_dpo.add_argument(
         "--max-steps",
         type=int,
         help="positive smoke override no larger than the committed profile",
@@ -462,6 +519,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     if command == "validate-dpo-configs":
         return _run_validate_dpo_configs(arguments)
 
+    if command == "validate-contextual-dpo-configs":
+        return _run_validate_contextual_dpo_configs(arguments)
+
     if command == "validate-sft-gate":
         return _run_validate_sft_gate(arguments)
 
@@ -515,6 +575,18 @@ def _add_dpo_config_argument(parser: argparse.ArgumentParser) -> None:
         type=Path,
         default=DEFAULT_12B_DPO_CONFIG,
         help=f"DPO configuration path (default: {DEFAULT_12B_DPO_CONFIG})",
+    )
+
+
+def _add_contextual_dpo_config_argument(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--config",
+        type=Path,
+        default=DEFAULT_12B_CONTEXTUAL_DPO_CONFIG,
+        help=(
+            "contextual DPO configuration path "
+            f"(default: {DEFAULT_12B_CONTEXTUAL_DPO_CONFIG})"
+        ),
     )
 
 
@@ -704,6 +776,70 @@ def _run_validate_dpo_configs(arguments: argparse.Namespace) -> int:
     return 0
 
 
+def _run_validate_contextual_dpo_configs(arguments: argparse.Namespace) -> int:
+    requested = cast(list[Path] | None, arguments.configs)
+    config_paths = (
+        tuple(requested)
+        if requested
+        else tuple(
+            Path(f"configs/training/gemma4_12b_contextual_dpo_seed_{seed}.toml")
+            for seed in (14001, 14002, 14003)
+        )
+    )
+    reports: list[str] = []
+    try:
+        for path in config_paths:
+            config = load_contextual_dpo_training_config(path)
+            observed_code_hash = hash_python_source_tree()
+            if observed_code_hash != config.expected_code_sha256:
+                raise ContextualDPOConfigurationError(
+                    "Python source tree hash differs from contextual profile: "
+                    f"observed={observed_code_hash}"
+                )
+            dataset = build_contextual_preference_dataset(config)
+            ordinary = build_preference_dataset(config.ordinary_dpo_config)
+            disabled = resolve_contextual_preference_dataset(
+                replace(config, contextual_enabled=False)
+            )
+            if disabled != ordinary:
+                raise ContextualPreferenceDatasetError(
+                    "disabled contextual mode is not exactly ordinary Issue 014 DPO"
+                )
+            reports.append(
+                f"{config.training_id}:seed={config.seed},"
+                f"records={len(dataset.pairs)},split=train,"
+                f"preference={dataset.selected_preference_count},"
+                f"preservation={dataset.selected_preservation_count},"
+                f"transfer={dataset.selected_transfer_count},"
+                f"dataset_sha256={dataset.preference_dataset_sha256},"
+                f"framework_dataset_sha256="
+                f"{config.expected_framework_dataset_sha256},"
+                f"ordinary_dataset_sha256="
+                f"{ordinary.preference_dataset_sha256},"
+                f"ordinary_disabled_exact=true,"
+                f"code_sha256={observed_code_hash},"
+                f"config_sha256={config.config_sha256}"
+            )
+    except (
+        ContextualDPOConfigurationError,
+        ContextualPreferenceDatasetError,
+        PreferenceDatasetError,
+        ValueError,
+    ) as error:
+        print(
+            f"Contextual DPO configuration validation failed: {error}",
+            file=sys.stderr,
+        )
+        return 1
+    print(
+        "Contextual DPO configurations valid: "
+        + "; ".join(reports)
+        + ", model_contacted=false, kusto_contacted=false, "
+        "final_test_records_used=false, hidden_labels_available_to_model=false"
+    )
+    return 0
+
+
 def _run_validate_sft_gate(arguments: argparse.Namespace) -> int:
     config_path = cast(Path, arguments.config)
     try:
@@ -751,6 +887,44 @@ def _run_model_command(arguments: argparse.Namespace) -> int:
     action = cast(str, arguments.model_command)
     if action == "evaluate-sft-gate":
         return _run_evaluate_sft_gate(arguments)
+    if action == "verify-contextual-dpo-adapter":
+        config_path = cast(Path, arguments.config)
+        adapter_path = cast(Path, arguments.adapter)
+        run_id = cast(str, arguments.run_id)
+        output_root = cast(Path, arguments.output_root)
+        try:
+            contextual_config = load_contextual_dpo_training_config(config_path)
+            outcome = verify_contextual_dpo_adapter(
+                contextual_config,
+                adapter_path=adapter_path,
+                run_id=run_id,
+                output_root=output_root,
+            )
+        except (
+            ContextualDPOConfigurationError,
+            ContextualPreferenceDatasetError,
+            ManifestError,
+            ValueError,
+        ) as error:
+            print(
+                f"Contextual DPO adapter verification failed: {error}",
+                file=sys.stderr,
+            )
+            return 1
+        print(
+            f"Contextual DPO adapter verification {outcome.status.value}: "
+            f"adapter_sha256={outcome.adapter_sha256}, "
+            f"raw_output="
+            f"{None if outcome.raw_output is None else outcome.raw_output.path}, "
+            f"record={outcome.verification.path}, pair_type="
+            "non_applicable_preservation, candidate_count=1, retries=0, "
+            "repairs=0, native_execution=false, research_result=false"
+        )
+        return (
+            0
+            if outcome.status is AdapterVerificationStatus.STATIC_VALID_NOT_EXECUTED
+            else 1
+        )
     if action == "verify-dpo-adapter":
         config_path = cast(Path, arguments.config)
         adapter_path = cast(Path, arguments.adapter)
@@ -919,6 +1093,59 @@ def _run_train_command(arguments: argparse.Namespace) -> int:
     config_path = cast(Path, arguments.config)
     run_id = cast(str, arguments.run_id)
     max_steps = cast(int | None, arguments.max_steps)
+    if action == "contextual-dpo":
+        try:
+            contextual_config = load_contextual_dpo_training_config(config_path)
+            contextual_manifest, written = run_contextual_dpo_smoke(
+                contextual_config,
+                run_id=run_id,
+                max_steps=max_steps,
+            )
+        except (
+            ContextualDPOConfigurationError,
+            ContextualPreferenceDatasetError,
+            DPOConfigurationError,
+            ManifestError,
+            PreferenceDatasetError,
+            ValueError,
+        ) as error:
+            print(
+                f"Contextual DPO training failed before manifest creation: {error}",
+                file=sys.stderr,
+            )
+            return 1
+        print(
+            f"Contextual DPO smoke {contextual_manifest.status.value}: "
+            f"model={contextual_manifest.model.model_id}@"
+            f"{contextual_manifest.model.model_revision}, "
+            f"contextual_enabled={contextual_config.contextual_enabled}, "
+            f"optimizer_steps={contextual_manifest.completed_optimizer_steps}, "
+            f"reference_unchanged="
+            f"{contextual_manifest.fixed_reference_unchanged}, "
+            f"reference_logps_reloaded="
+            f"{contextual_manifest.reference_logps_reloaded}, "
+            f"preference_records="
+            f"{contextual_manifest.selected_preference_count}, "
+            f"preservation_records="
+            f"{contextual_manifest.selected_preservation_count}, "
+            f"transfer_records={contextual_manifest.selected_transfer_count}, "
+            f"adapter_sha256={contextual_manifest.adapter_sha256}, "
+            f"manifest={written.path}, "
+            f"peak_allocated_bytes="
+            f"{contextual_manifest.memory.peak_allocated_bytes}, "
+            f"peak_reserved_bytes="
+            f"{contextual_manifest.memory.peak_reserved_bytes}, "
+            "research_result=false, performance_benchmark=false"
+        )
+        if contextual_manifest.failure is not None:
+            print(
+                "Contextual DPO smoke failure: "
+                f"stage={contextual_manifest.failure.stage}, "
+                f"type={contextual_manifest.failure.error_type}, "
+                f"message={contextual_manifest.failure.message}",
+                file=sys.stderr,
+            )
+        return 0 if contextual_manifest.status is RunStatus.COMPLETED else 1
     if action == "dpo":
         try:
             dpo_config = load_dpo_training_config(config_path)

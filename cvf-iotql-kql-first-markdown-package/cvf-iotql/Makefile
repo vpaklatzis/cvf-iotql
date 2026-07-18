@@ -16,8 +16,12 @@ FROZEN_SFT_CONFIG ?= configs/training/gemma4_12b_sft_frozen.toml
 DPO_CONFIG ?= configs/training/gemma4_12b_dpo_seed_14001.toml
 DPO_CONFIG_SEED_14002 ?= configs/training/gemma4_12b_dpo_seed_14002.toml
 DPO_CONFIG_SEED_14003 ?= configs/training/gemma4_12b_dpo_seed_14003.toml
+CONTEXTUAL_DPO_CONFIG ?= configs/training/gemma4_12b_contextual_dpo_seed_14001.toml
+CONTEXTUAL_DPO_CONFIG_SEED_14002 ?= configs/training/gemma4_12b_contextual_dpo_seed_14002.toml
+CONTEXTUAL_DPO_CONFIG_SEED_14003 ?= configs/training/gemma4_12b_contextual_dpo_seed_14003.toml
 SFT_MAX_STEPS ?= 1
 DPO_MAX_STEPS ?= 1
+CONTEXTUAL_DPO_MAX_STEPS ?= 1
 E4B_PREFLIGHT_RUN_ID ?= issue-013-e4b-preflight
 GEMMA4_12B_PREFLIGHT_RUN_ID ?= issue-013-12b-preflight
 E4B_SFT_RUN_ID ?= issue-013-e4b-sft-smoke
@@ -29,8 +33,11 @@ SFT_GATE_RUN_ID ?= issue-013-12b-sft-development-gate
 DPO_RUN_ID ?= issue-014-12b-dpo-smoke-seed-14001
 DPO_VERIFY_RUN_ID ?= issue-014-12b-dpo-smoke-seed-14001-raw
 DPO_ADAPTER ?=
+CONTEXTUAL_DPO_RUN_ID ?= issue-015-12b-contextual-dpo-smoke-seed-14001
+CONTEXTUAL_DPO_VERIFY_RUN_ID ?= issue-015-12b-contextual-dpo-smoke-seed-14001-raw
+CONTEXTUAL_DPO_ADAPTER ?=
 
-.PHONY: format format-check lint typecheck test test-integration validate-data validate-feedback compile-feedback validate-baselines validate-sft-configs validate-dpo-configs validate-sft-gate validate-frozen-sft generate-pilot kusto-health kusto-up kusto-down kusto-initialize smoke-kusto preflight-gemma4-e4b preflight-gemma4-12b smoke-sft-gemma4-e4b smoke-sft-gemma4-12b smoke-dpo-gemma4-12b verify-gemma4-adapter verify-gemma4-12b-adapter verify-dpo-adapter verify-sft-gate
+.PHONY: format format-check lint typecheck test test-integration validate-data validate-feedback compile-feedback validate-baselines validate-sft-configs validate-dpo-configs validate-contextual-dpo-configs validate-sft-gate validate-frozen-sft generate-pilot kusto-health kusto-up kusto-down kusto-initialize smoke-kusto preflight-gemma4-e4b preflight-gemma4-12b smoke-sft-gemma4-e4b smoke-sft-gemma4-12b smoke-dpo-gemma4-12b smoke-contextual-dpo-gemma4-12b verify-gemma4-adapter verify-gemma4-12b-adapter verify-dpo-adapter verify-contextual-dpo-adapter verify-sft-gate
 
 format:
 	$(PYTHON) -m ruff format src tests scripts
@@ -68,6 +75,9 @@ validate-sft-configs:
 validate-dpo-configs:
 	$(PYTHON) -m cvf_iotql validate-dpo-configs --config $(DPO_CONFIG) --config $(DPO_CONFIG_SEED_14002) --config $(DPO_CONFIG_SEED_14003)
 
+validate-contextual-dpo-configs:
+	$(PYTHON) -m cvf_iotql validate-contextual-dpo-configs --config $(CONTEXTUAL_DPO_CONFIG) --config $(CONTEXTUAL_DPO_CONFIG_SEED_14002) --config $(CONTEXTUAL_DPO_CONFIG_SEED_14003)
+
 validate-sft-gate:
 	$(PYTHON) -m cvf_iotql validate-sft-gate --config $(SFT_GATE_CONFIG)
 
@@ -89,6 +99,9 @@ smoke-sft-gemma4-12b:
 smoke-dpo-gemma4-12b:
 	$(PYTHON) -m cvf_iotql train dpo --config $(DPO_CONFIG) --run-id $(DPO_RUN_ID) --max-steps $(DPO_MAX_STEPS)
 
+smoke-contextual-dpo-gemma4-12b:
+	$(PYTHON) -m cvf_iotql train contextual-dpo --config $(CONTEXTUAL_DPO_CONFIG) --run-id $(CONTEXTUAL_DPO_RUN_ID) --max-steps $(CONTEXTUAL_DPO_MAX_STEPS)
+
 verify-gemma4-adapter:
 	test -n "$(ADAPTER)" || { echo "ADAPTER=<local adapter path> is required" >&2; exit 2; }
 	$(PYTHON) -m cvf_iotql model verify-adapter --config $(E4B_SFT_CONFIG) --adapter $(ADAPTER) --run-id $(ADAPTER_VERIFY_RUN_ID) $(ADAPTER_VERIFY_NATIVE_ARGS)
@@ -100,6 +113,10 @@ verify-gemma4-12b-adapter:
 verify-dpo-adapter:
 	test -n "$(DPO_ADAPTER)" || { echo "DPO_ADAPTER=<local adapter path> is required" >&2; exit 2; }
 	$(PYTHON) -m cvf_iotql model verify-dpo-adapter --config $(DPO_CONFIG) --adapter $(DPO_ADAPTER) --run-id $(DPO_VERIFY_RUN_ID)
+
+verify-contextual-dpo-adapter:
+	test -n "$(CONTEXTUAL_DPO_ADAPTER)" || { echo "CONTEXTUAL_DPO_ADAPTER=<local adapter path> is required" >&2; exit 2; }
+	$(PYTHON) -m cvf_iotql model verify-contextual-dpo-adapter --config $(CONTEXTUAL_DPO_CONFIG) --adapter $(CONTEXTUAL_DPO_ADAPTER) --run-id $(CONTEXTUAL_DPO_VERIFY_RUN_ID)
 
 verify-sft-gate:
 	test -n "$(GATE_RAW_OUTPUT)" || { echo "GATE_RAW_OUTPUT=<raw output path> is required" >&2; exit 2; }

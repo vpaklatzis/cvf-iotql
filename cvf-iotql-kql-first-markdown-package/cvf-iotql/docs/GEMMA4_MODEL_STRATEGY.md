@@ -952,6 +952,26 @@ Issue 015 may begin only when:
 - Near-twin leakage checks pass.
 - The same SFT checkpoint initializes every preference branch.
 
+Issue 015 implementation note (2026-07-18): D-033 froze three contextual
+profiles, exact ordinary reduction, nine balanced train pairs, source/data/
+rendering hashes, and one seed-14001 attempt before model output. Each train
+source episode contributes one applicable correction, one feedback-free
+malicious-preservation pair, and one non-applicable near twin. Native evidence
+and hidden anomaly behavior validate orientation outside model-visible rows;
+the non-applicable pair prefers the original query and rejects importing the
+active correction.
+
+D-034 closes the bounded mechanics gate. The sole one-step run started from
+the same D-028 SFT adapter as Issue 014, retained an unchanged exact fixed
+reference, persisted and reloaded nine finite reference records, passed the
+2048-token no-truncation audit, and saved a reversible local adapter. Its sole
+raw-first QD-02 non-applicable candidate reloaded through the common provider
+with one candidate, zero retries, and zero repairs; strict parsing and static
+KQL validation passed. The candidate was not sent to Kusto or scored against
+hidden labels. These nine one-family pairs do not constitute the full
+three-seed contextual experiment or evidence of Correction Gain, Spillover
+Harm, preservation quality, generalization, or performance.
+
 ## 27. Evaluation and reporting requirements
 
 For each model condition, report:

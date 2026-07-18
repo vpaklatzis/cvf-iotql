@@ -16,6 +16,11 @@ from pathlib import Path, PurePosixPath
 from typing import cast
 
 from cvf_iotql.models import ModelDescriptor
+from cvf_iotql.training.models import (
+    PairTypeWeight,
+    PreferencePairType,
+    TrainingDimensionCount,
+)
 from cvf_iotql.training.runtime import (
     CudaMemory,
     ParameterInspection,
@@ -403,6 +408,254 @@ class DPOManifest:
 
 
 @dataclass(frozen=True, slots=True)
+class ContextualDPOManifest:
+    """One contextual-plus-preservation DPO engineering smoke run."""
+
+    schema_version: int
+    artifact_kind: str
+    run_id: str
+    created_at_utc: str
+    completed_at_utc: str
+    status: RunStatus
+    smoke_only: bool
+    research_result: bool
+    final_test_records_used: bool
+    hidden_labels_available_to_model: bool
+    method: str
+    contextual_enabled: bool
+    ordinary_baseline_mode_id: str
+    ordinary_profile_config_sha256: str
+    ordinary_baseline_preference_dataset_sha256: str
+    objective_id: str
+    pair_type_weights: tuple[PairTypeWeight, ...]
+    model: ModelDescriptor
+    model_config_sha256: str
+    code_sha256: str
+    profile_config_sha256: str
+    resolved_training_config_sha256: str
+    repository: RepositoryIdentity
+    environment: RuntimeEnvironment | None
+    inspection: ModelInspection | None
+    memory: CudaMemory
+    dataset_id: str
+    dataset_version: int
+    source_records_sha256: str
+    preference_dataset_sha256: str | None
+    framework_dataset_sha256: str | None
+    compiler_config_sha256: str
+    native_evidence_report_id: str
+    native_evidence_report_sha256: str
+    source_record_ids: tuple[str, ...]
+    source_feedback_episode_ids: tuple[str, ...]
+    source_scenario_families: tuple[str, ...]
+    mutation_codes: tuple[str, ...]
+    protected_group_ids: tuple[str, ...]
+    pair_types: tuple[str, ...]
+    counts_by_record_type: tuple[TrainingDimensionCount, ...]
+    counts_by_pair_type: tuple[TrainingDimensionCount, ...]
+    counts_by_context_role: tuple[TrainingDimensionCount, ...]
+    counts_by_mutation: tuple[TrainingDimensionCount, ...]
+    counts_by_scenario: tuple[TrainingDimensionCount, ...]
+    selected_preference_count: int
+    selected_preservation_count: int
+    selected_transfer_count: int
+    near_twin_leakage_audit_passed: bool
+    prompt_rendering_policy_id: str
+    dataset_materialization_policy_id: str
+    frozen_checkpoint_id: str
+    frozen_checkpoint_config_sha256: str
+    frozen_sft_adapter_path: PurePosixPath
+    frozen_sft_adapter_sha256: str
+    reference_policy_id: str
+    reference_storage_policy_id: str
+    train_adapter_name: str
+    reference_adapter_name: str
+    reference_adapter_tensor_sha256_before: str | None
+    reference_adapter_tensor_sha256_after: str | None
+    fixed_reference_unchanged: bool
+    reference_logps_path: PurePosixPath | None
+    reference_logps_sha256: str | None
+    reference_logps_reloaded: bool
+    truncation_audit_path: PurePosixPath | None
+    truncation_audit_sha256: str | None
+    truncation_audit_passed: bool
+    diagnostics_path: PurePosixPath | None
+    diagnostics_sha256: str | None
+    training_seed: int
+    configured_max_steps: int
+    completed_optimizer_steps: int
+    max_length: int
+    per_device_train_batch_size: int
+    gradient_accumulation_steps: int
+    learning_rate: float
+    loss_type: str
+    beta: float
+    adapter_path: PurePosixPath | None
+    adapter_sha256: str | None
+    final_training_loss: float | None
+    performance_benchmark: bool
+    failure: FailureRecord | None
+
+    def __post_init__(self) -> None:
+        if self.schema_version != 1 or self.artifact_kind != "contextual_dpo_training":
+            raise ValueError("contextual DPO manifest identity is unsupported")
+        _validate_common(
+            run_id=self.run_id,
+            created_at=self.created_at_utc,
+            completed_at=self.completed_at_utc,
+            smoke_only=self.smoke_only,
+            research_result=self.research_result,
+            final_test_records_used=self.final_test_records_used,
+        )
+        if self.hidden_labels_available_to_model or self.performance_benchmark:
+            raise ValueError("contextual DPO cannot expose labels or claim a benchmark")
+        if (
+            self.method != "contextual_preservation_dpo_qlora"
+            or not self.contextual_enabled
+            or self.ordinary_baseline_mode_id != "exact-issue-014-ordinary-dpo-v1"
+            or self.objective_id != "equal-record-contextual-preservation-dpo-v1"
+        ):
+            raise ValueError("contextual DPO manifest policy is unsupported")
+        for field_name in (
+            "ordinary_profile_config_sha256",
+            "ordinary_baseline_preference_dataset_sha256",
+            "model_config_sha256",
+            "code_sha256",
+            "profile_config_sha256",
+            "resolved_training_config_sha256",
+            "source_records_sha256",
+            "compiler_config_sha256",
+            "native_evidence_report_sha256",
+            "frozen_checkpoint_config_sha256",
+            "frozen_sft_adapter_sha256",
+        ):
+            _require_digest(getattr(self, field_name), field_name=field_name)
+        for field_name in (
+            "preference_dataset_sha256",
+            "framework_dataset_sha256",
+            "reference_adapter_tensor_sha256_before",
+            "reference_adapter_tensor_sha256_after",
+            "reference_logps_sha256",
+            "truncation_audit_sha256",
+            "diagnostics_sha256",
+            "adapter_sha256",
+        ):
+            value = getattr(self, field_name)
+            if value is not None:
+                _require_digest(value, field_name=field_name)
+        for field_name in (
+            "dataset_id",
+            "native_evidence_report_id",
+            "frozen_checkpoint_id",
+            "reference_policy_id",
+            "reference_storage_policy_id",
+            "train_adapter_name",
+            "reference_adapter_name",
+            "loss_type",
+            "prompt_rendering_policy_id",
+            "dataset_materialization_policy_id",
+        ):
+            if not getattr(self, field_name).strip():
+                raise ValueError(f"{field_name} must be non-empty")
+        if self.dataset_version <= 0:
+            raise ValueError("contextual DPO dataset version must be positive")
+        for field_name in (
+            "source_record_ids",
+            "source_feedback_episode_ids",
+            "source_scenario_families",
+            "mutation_codes",
+            "protected_group_ids",
+            "pair_types",
+        ):
+            values = getattr(self, field_name)
+            if len(values) != len(set(values)):
+                raise ValueError(f"{field_name} must contain unique values")
+        if tuple(item.pair_type for item in self.pair_type_weights) != tuple(
+            PreferencePairType
+        ) or tuple(item.weight for item in self.pair_type_weights) != (1.0, 1.0, 1.0):
+            raise ValueError("contextual DPO pair weights differ from frozen policy")
+        pair_count = (
+            self.selected_preference_count
+            + self.selected_preservation_count
+            + self.selected_transfer_count
+        )
+        selected_counts = (
+            self.selected_preference_count,
+            self.selected_preservation_count,
+            self.selected_transfer_count,
+        )
+        if selected_counts not in {(0, 0, 0), (3, 3, 3)}:
+            raise ValueError("contextual DPO requires zero or nine balanced pairs")
+        if self.source_record_ids and len(self.source_record_ids) != pair_count:
+            raise ValueError("contextual source record count differs from pair count")
+        if pair_count == 9 and not self.near_twin_leakage_audit_passed:
+            raise ValueError("contextual DPO requires a passing near-twin audit")
+        if pair_count == 0 and self.near_twin_leakage_audit_passed:
+            raise ValueError("empty contextual data cannot pass near-twin audit")
+        for field_name in (
+            "counts_by_record_type",
+            "counts_by_pair_type",
+            "counts_by_context_role",
+            "counts_by_mutation",
+            "counts_by_scenario",
+        ):
+            values = getattr(self, field_name)
+            keys = tuple(item.key for item in values)
+            if len(keys) != len(set(keys)) or tuple(sorted(keys)) != keys:
+                raise ValueError(f"{field_name} must have sorted unique keys")
+            if sum(item.count for item in values) != pair_count:
+                raise ValueError(f"{field_name} does not sum to contextual pairs")
+        if self.training_seed < 0 or self.configured_max_steps <= 0:
+            raise ValueError("contextual DPO seed or configured steps are invalid")
+        if not 0 <= self.completed_optimizer_steps <= self.configured_max_steps:
+            raise ValueError("contextual DPO completed steps are invalid")
+        if not isfinite(self.learning_rate) or self.learning_rate <= 0:
+            raise ValueError("contextual DPO learning rate must be positive")
+        if not isfinite(self.beta) or self.beta <= 0:
+            raise ValueError("contextual DPO beta must be positive")
+        if self.final_training_loss is not None and not isfinite(
+            self.final_training_loss
+        ):
+            raise ValueError("contextual DPO loss must be finite")
+        if self.status is RunStatus.COMPLETED:
+            if (
+                self.environment is None
+                or self.inspection is None
+                or self.preference_dataset_sha256 is None
+                or self.framework_dataset_sha256 is None
+                or len(self.source_record_ids) != pair_count
+                or self.reference_adapter_tensor_sha256_before is None
+                or self.reference_adapter_tensor_sha256_after is None
+                or not self.fixed_reference_unchanged
+                or self.reference_logps_path is None
+                or self.reference_logps_sha256 is None
+                or not self.reference_logps_reloaded
+                or self.truncation_audit_path is None
+                or self.truncation_audit_sha256 is None
+                or not self.truncation_audit_passed
+                or self.diagnostics_path is None
+                or self.diagnostics_sha256 is None
+                or self.adapter_path is None
+                or self.adapter_sha256 is None
+                or self.completed_optimizer_steps <= 0
+                or self.final_training_loss is None
+                or self.failure is not None
+            ):
+                raise ValueError(
+                    "completed contextual DPO run lacks required measured outputs"
+                )
+            if (
+                self.reference_adapter_tensor_sha256_before
+                != self.reference_adapter_tensor_sha256_after
+            ):
+                raise ValueError(
+                    "fixed contextual DPO reference changed during optimization"
+                )
+        elif self.failure is None:
+            raise ValueError("failed contextual DPO run requires a failure record")
+
+
+@dataclass(frozen=True, slots=True)
 class WrittenRecord:
     """Path and exact content hash of one immutable canonical JSON record."""
 
@@ -452,7 +705,8 @@ def collect_repository_identity(root: Path | None = None) -> RepositoryIdentity:
 
 
 def write_manifest(
-    path: Path, manifest: DPOManifest | PreflightManifest | SFTManifest
+    path: Path,
+    manifest: ContextualDPOManifest | DPOManifest | PreflightManifest | SFTManifest,
 ) -> WrittenRecord:
     """Write one canonical manifest atomically and refuse every overwrite."""
     core = _machine_value(manifest)
@@ -509,6 +763,27 @@ def hash_directory(directory: Path) -> str:
         raise ManifestError("adapter directory contains no files")
     for path in files:
         relative = path.relative_to(directory).as_posix().encode("utf-8")
+        digest.update(len(relative).to_bytes(8, "big"))
+        digest.update(relative)
+        data = path.read_bytes()
+        digest.update(len(data).to_bytes(8, "big"))
+        digest.update(data)
+    return digest.hexdigest()
+
+
+def hash_python_source_tree(
+    root: Path | None = None,
+) -> str:
+    """Hash exact repository Python source bytes without caches or artifacts."""
+    source_root = Path(__file__).resolve().parents[1] if root is None else root
+    if not source_root.is_dir():
+        raise ManifestError(f"Python source tree does not exist: {source_root}")
+    files = tuple(sorted(path for path in source_root.rglob("*.py") if path.is_file()))
+    if not files:
+        raise ManifestError("Python source tree contains no Python files")
+    digest = hashlib.sha256()
+    for path in files:
+        relative = path.relative_to(source_root).as_posix().encode("utf-8")
         digest.update(len(relative).to_bytes(8, "big"))
         digest.update(relative)
         data = path.read_bytes()

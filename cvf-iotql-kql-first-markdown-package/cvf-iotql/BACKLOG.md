@@ -450,6 +450,37 @@ Acceptance criteria:
 - Near-twin unit tests demonstrate the intended data construction.
 - The method can be disabled into the ordinary preference baseline by configuration.
 
+Implementation record: `plans/015-contextual-preference-preservation-adapter.md`.
+D-033 preregistered the exact code, three seed profiles, balanced train data,
+objective, one-step attempt, and sole-candidate budget before Issue 015 model
+output. D-034 freezes the completed seed-14001 engineering gate.
+
+The enabled projection contains nine train-only pairs for QD-01, QD-02, and
+QD-10: three applicable corrections, three feedback-free
+malicious-preservation transfers, and three non-applicable near-twin
+preservation pairs. Every row is bound to immutable role-specific native
+evidence outside model-visible text. Non-applicable rows deliberately prefer
+the original query and reject importing the active correction. Split, context,
+prompt, provenance, evidence, orientation, and hidden-label audits fail
+closed. Setting `contextual_enabled=false` returns the exact Issue 014
+three-record dataset and semantic hash.
+
+Three strict profiles configure seeds 14001, 14002, and 14003 with separate
+method-and-seed checkpoint roots while preserving the same Gemma revision,
+frozen SFT start, optimizer, reference policy, and generation budget as the
+ordinary branch. The sole bounded smoke completed one optimizer step, retained
+an unchanged fixed reference, round-tripped nine reference records, passed the
+no-truncation audit, saved a reversible adapter, and wrote a source-hashed
+manifest. Its sole raw-first non-applicable candidate reloaded through the
+common provider and passed strict parsing plus static KQL validation. It was
+not sent to Kusto or scored against hidden labels.
+
+This closes Issue 015 mechanics, not the full contextual experiment. The data
+remain nine pairs from three source episodes in one scenario family. No
+multi-seed effectiveness, Correction Gain, Spillover Harm, preservation-rate,
+generalization, production, or performance result is claimed; generated
+model artifacts remain ignored.
+
 ### 016 — Candidate execution and reranking
 
 **Priority:** P2  

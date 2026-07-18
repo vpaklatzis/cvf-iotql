@@ -542,10 +542,30 @@ but unexecuted reload candidate. It records no behavioral or performance
 result; the current three-pair, one-family train partition is not a substantive
 experiment.
 
-Contextual preservation objectives and their checkpoint branch remain Issue
-015. Every preference method starts from the same frozen SFT adapter, retains
-separate artifacts by method and seed, and must reduce to the ordinary branch
-when context/preservation supervision is disabled.
+Issue 015 implements contextual preference plus preservation from the same
+frozen Issue 013 SFT adapter. Three seed-specific profiles bind the
+corresponding ordinary profile and use distinct method/seed output roots. The
+enabled projection selects nine train-only rows: equal triplets of applicable
+correction, feedback-free malicious preservation, and non-applicable near-twin
+preservation. It validates role-specific native evidence and chosen/rejected
+orientation outside framework rows. In particular, the non-applicable pair
+prefers the original query and rejects importing the active correction.
+
+Context, prompt, source, protected-group, split, evidence, and hidden-label
+audits fail closed. With `contextual_enabled=false`, resolution delegates to
+the ordinary Issue 014 builder and reproduces its exact records and semantic
+hash. Contextual training reuses the same rendering, token, Arrow,
+fixed-reference, reference-round-trip, and adapter-save mechanics. Its
+manifest additionally records the exact Python source-tree hash, contextual
+objective and weights, ordinary binding, and counts by record type, pair type,
+context role, scenario, and mutation.
+
+D-034 closes one seed-14001, one-step engineering smoke: all nine references
+round-tripped, the fixed reference stayed unchanged, no sequence truncated,
+and a reversible adapter was saved. One non-applicable raw-first candidate
+reloaded through the common provider and was statically valid; it was not
+natively executed or behaviorally scored. This is mechanics evidence over one
+scenario family, not a full three-seed effectiveness result.
 
 ## 16. SPL replication architecture
 
@@ -571,13 +591,16 @@ compile-feedback
 validate-baselines
 validate-sft-configs
 validate-dpo-configs
+validate-contextual-dpo-configs
 preflight-gemma4-e4b
 preflight-gemma4-12b
 smoke-sft-gemma4-e4b
 smoke-sft-gemma4-12b
 smoke-dpo-gemma4-12b
+smoke-contextual-dpo-gemma4-12b
 verify-gemma4-adapter
 verify-dpo-adapter
+verify-contextual-dpo-adapter
 kusto-up
 kusto-down
 smoke-kusto

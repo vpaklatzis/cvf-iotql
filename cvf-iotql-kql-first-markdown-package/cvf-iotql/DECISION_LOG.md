@@ -1349,6 +1349,283 @@ adapter reload disposition, or preservation/transfer count. Any substantive
 ordinary-DPO experiment requires a separate preregistered run matrix and must
 not overwrite these artifacts.
 
+## D-033 — Freeze the Issue 015 contextual-preservation engineering smoke
+
+**Status:** Accepted
+**Date:** 2026-07-18
+**Preregistered at:** 2026-07-18T02:54:37Z
+
+**Context:** Issue 015 requires a contextual preference branch that includes
+applicable corrections and explicit preservation counterexamples while
+remaining reducible to the exact Issue 014 ordinary-preference control. The
+protected train partition contains three source feedback episodes for QD-01,
+QD-02, and QD-10 in the device-rate scenario family. Each source has one
+applicable correction pair, one feedback-free malicious-preservation pair,
+and one non-applicable near-twin preservation pair. These nine records are
+enough to test mechanics and pair orientation, but one scenario family and
+three source episodes cannot support an effectiveness, generalization, or
+spillover claim. No Issue 015 model output, validation output, final-test
+output, final-test label, or final-test metric was inspected before this
+decision.
+
+**Decision:** Freeze contextual-preservation profiles for seeds 14001, 14002,
+and 14003. Their semantic profile SHA-256 values are, respectively:
+
+- `dc07d0a3fa8d2ef287d8d508cd170818849a8891beccbb4fcf0279be3cec4a70`;
+- `e40d930dd28767963389eef46aa68f35233c3c8e3a7b67fcbdac633926581542`;
+- `fa8fcb505ebf0033523df6a982d455c7d3880ec8c69eff72106c0093568551ab`.
+
+Each profile has a method-and-seed-specific output root and binds its
+seed-matched Issue 014 ordinary profile. The ordinary profile SHA-256 values
+are `d7b8630bad1c1f43612494ab387c6c8b4ce49ad7d9c31f704f03f4b236ce892b`,
+`7efeafa768fe271cdd956aea6ebedab769f2069c6e1cae2b3ab46ecaefaa988a`,
+and `3ef3333eabfc956a86a664abada9d29016ea493fd0e756ff77edc8372227d9d7`.
+The contextual profiles therefore inherit the same base model, frozen SFT
+starting checkpoint, optimizer, sigmoid DPO loss, beta, sequence length,
+reference policy, and seed as the corresponding ordinary branch. Disabling
+`contextual_enabled` delegates to the ordinary builder and must reproduce its
+exact three records, canonical payloads, and semantic dataset SHA-256.
+
+Freeze the following immutable inputs:
+
+- Python source-tree SHA-256
+  `1d49e8584ffd54eb578056248ffff947b98e5a9579ee94aa42459eb6cc2a58c0`;
+- model configuration SHA-256
+  `260b61d5975da06f6bc261795331a448473fcd2954e943c60bf28e1c6e3e74ad`
+  for `google/gemma-4-12B-it` revision
+  `12ace6d648d72bd41519e140f1185f34d38c7e3d`;
+- frozen SFT checkpoint configuration SHA-256
+  `6c48dc81afaef03e88ceb8090e50ae94dc106464dab945fee2db85d52a6e16f9`
+  and adapter tree SHA-256
+  `ea84e6088566ef9d523520ac11f6565447a436710395d8b34a6ff958b69ab099`;
+- compiler configuration SHA-256
+  `011f569945eb236b05e95d911fc05051a74351af5707299be6a56e0cb745bc80`
+  and compiled-record SHA-256
+  `e6c39ca8ecd3f2a5d05c1ec046efe3bfb35c4350e935fc9ef461d51056951b79`;
+- reviewed native-evidence report SHA-256
+  `5ad5ccb35ee2f6ef59bf6b0b4802a35b13398ac1ba79a25eec79ebcf071b5d68`;
+- contextual semantic dataset SHA-256
+  `21eeae1f1bdad9616c3b328b10c8208527cbbbcf0f62ac4f54f8ff2556b92861`;
+- exact ordinary semantic dataset SHA-256
+  `9e6938a21596449ba782b81737797c0ca23333616ccf04c3b449c3be86e0cba5`;
+- provider-rendered framework dataset SHA-256
+  `6f9685957987da6369e34a3d485fa0ff00c1fd85f191bcb203d9603b16353b58`.
+
+The selected record IDs are:
+
+- `compiled-preference-43a3f8523d679864f165`;
+- `compiled-preference-abbf9d90efd13e0da268`;
+- `compiled-preference-bd391ac43c24feb07255`;
+- `compiled-preservation-5937c3ed009a45dbeae7`;
+- `compiled-preservation-7ed2dfdf58bbf64016aa`;
+- `compiled-preservation-e45b8f491b44f372ca63`;
+- `compiled-transfer-57b1ce9db56bc6aa8c7f`;
+- `compiled-transfer-702b61e46bdcde800523`;
+- `compiled-transfer-80706e99e1bd9d9b5c62`.
+
+Use objective `equal-record-contextual-preservation-dpo-v1`: every row has
+weight 1.0, and each of `applicable_correction`,
+`malicious_case_preservation`, and `non_applicable_preservation` contributes
+three rows. Applicable and malicious-preservation rows prefer the native
+accepted query. A non-applicable row instead prefers the native
+defective/original query and rejects importing the active correction. Native
+executions and hidden anomaly behavior validate this orientation outside the
+model-visible framework rows; neither hidden labels nor native result rows are
+training inputs.
+
+The exact pinned processor produced all nine expected framework rows. A
+processor-only audit found zero violations and no truncation: maximum prompt,
+prompt-plus-chosen, and prompt-plus-rejected lengths were 542, 770, and 770
+tokens under the frozen 2048-token limit.
+
+Authorize exactly one seed-14001, one-optimizer-step engineering smoke with
+run ID `issue-015-12b-contextual-dpo-smoke-seed-14001`, output root
+`experiments/outputs/training/contextual/seed-14001`, and resolved
+configuration SHA-256
+`9c08da23f16b8049c10b0a45cd39839cf4cf39866a86fdbf7de98249e26939c5`.
+Reuse D-031's provider-rendered no-thinking rows, disk-backed Arrow data,
+exact-storage fixed SFT reference, persisted and strictly reloaded reference
+log probabilities, and post-optimization reference hash check. Save only the
+train adapter. If this attempt fails, retain its immutable failure artifacts
+and do not change code, data, configuration, seed, memory policy, or optimizer
+for another attempt without a new decision.
+
+Only after a completed smoke, authorize one raw-first reload candidate with
+run ID `issue-015-12b-contextual-dpo-smoke-seed-14001-raw` from
+`compiled-preservation-5937c3ed009a45dbeae7`, the QD-02 non-applicable case
+`case-time-bin-near-twin-v1` with context SHA-256
+`f46c5716ea408e3b2ba02f31d923cc2bfe6f30b17e3b2d3fe856e57040273f55`.
+Use baseline generation-policy SHA-256
+`ba8af297d88cedf7ac89df07b837212ced7b04f1b69b01737f6b6b743f9f644e`
+and system-message SHA-256
+`40541311b2631f89a8dcefec67d52289579e2eb6195015f5c8965ce6656b1576`:
+one deterministic candidate, zero provider retries, zero syntax repairs, 768
+maximum output tokens, and no reranking. Store raw output before parsing. Do
+not execute the candidate in Kusto or score it against hidden labels in this
+engineering gate. A parse or static-validation failure remains the sole
+recorded result and does not authorize another candidate.
+
+**Rationale:** Balanced counterfactual triplets make feedback applicability
+and preservation explicit without inventing targets or adding a custom reward
+model. Exact ordinary reduction and a common SFT starting policy preserve the
+clean comparison. Freezing code, data, rendering, objective, attempt, and
+generation identities before model output prevents an engineering smoke from
+becoming output-conditioned tuning.
+
+**Alternatives considered:**
+
+- Initialize from the trained Issue 014 adapter — rejected because the two
+  preference methods must branch from the same frozen SFT checkpoint.
+- Apply native `accepted` over `defective` orientation to every row — rejected
+  because that would make the non-applicable near twins teach the wrong
+  behavior.
+- Add custom coefficients or oversampling — rejected because the train
+  counterfactual set is already balanced and a custom objective would add an
+  unnecessary confounder.
+- Run all three seeds now — rejected because the current task is a bounded
+  mechanics gate, not the preregistered full study.
+- Execute or score the reload candidate — rejected because behavior scoring
+  is outside this gate and must not become checkpoint selection evidence.
+
+**Consequences:** A completed run can establish only that the contextual path
+takes one finite optimizer step, keeps its fixed reference unchanged, saves a
+reversible adapter, and reloads through the common provider for one raw-first
+candidate. It cannot establish Correction Gain, Spillover Harm, preservation
+quality, comparative model quality, cross-scenario transfer, production
+readiness, or performance. Validation and final-test records remain excluded;
+final-test labels are unavailable to training and checkpoint selection.
+Generated adapters, Arrow caches, trainer state, reference values,
+diagnostics, and model outputs remain ignored and uncommitted.
+
+**Validation or revisit trigger:** Revisit if source, profile, data, rendering,
+reference, or checkpoint hashes differ; if pair counts or orientations change;
+if any completion truncates; if reference values do not round-trip; if the
+fixed reference changes; if the one-step smoke produces NaN or OOM; or if the
+adapter cannot reload. Preserve the failed evidence and record a new decision
+before any revised attempt.
+
+## D-034 — Freeze the completed Issue 015 contextual-preservation engineering gate
+
+**Status:** Accepted
+**Date:** 2026-07-18
+**Recorded at:** 2026-07-18T02:58:55Z
+
+**Context:** The sole D-033 attempt,
+`issue-015-12b-contextual-dpo-smoke-seed-14001`, completed the authorized one
+optimizer step and saved a local adapter. It used the exact D-028 frozen SFT
+checkpoint and all nine frozen train pairs: three applicable corrections,
+three feedback-free malicious-preservation transfers, and three
+non-applicable near-twin preservation pairs. No validation or final-test
+record was used, no hidden label or native result row was available to the
+model, and the run was marked as a mechanics smoke rather than a research
+result or performance benchmark.
+
+The immutable local success manifest is
+`experiments/outputs/training/contextual/seed-14001/issue-015-12b-contextual-dpo-smoke-seed-14001/manifest.json`.
+Its file SHA-256 is
+`4b6fc089364c060f27c23462a4091fc5eaf9ff17bf3f29a7dc7611aab43e63a2`,
+and its embedded semantic manifest SHA-256 is
+`ec91c140d496c93f7f2a0f7dd268546171ba10eca696b905b37a7d6650d27cfb`.
+It binds:
+
+- source-tree SHA-256
+  `1d49e8584ffd54eb578056248ffff947b98e5a9579ee94aa42459eb6cc2a58c0`;
+- seed-14001 profile SHA-256
+  `dc07d0a3fa8d2ef287d8d508cd170818849a8891beccbb4fcf0279be3cec4a70`;
+- one-step resolved configuration SHA-256
+  `9c08da23f16b8049c10b0a45cd39839cf4cf39866a86fdbf7de98249e26939c5`;
+- semantic contextual dataset SHA-256
+  `21eeae1f1bdad9616c3b328b10c8208527cbbbcf0f62ac4f54f8ff2556b92861`;
+- provider-rendered framework dataset SHA-256
+  `6f9685957987da6369e34a3d485fa0ff00c1fd85f191bcb203d9603b16353b58`;
+- frozen SFT adapter tree SHA-256
+  `ea84e6088566ef9d523520ac11f6565447a436710395d8b34a6ff958b69ab099`;
+- identical before/after fixed-reference tensor SHA-256
+  `9722a3bdba6af09451224da59b96421850fa54028ded25508a71d4456a5bbf9e`;
+- persisted and reloaded reference-log-probability artifact SHA-256
+  `fba9f5350114553587be5c91ea3eaa56200eabb5201e1a249391254c2b2b6240`;
+- passing truncation-audit SHA-256
+  `36d295276299c2cd8484a5cb0bcd525dc1e31ae1aef5326e4e0435cbd5051a61`;
+- engineering-diagnostics SHA-256
+  `e18d686e139e9f371f43eba993dd12e413fb8c94b0663744d0752f52695476e8`;
+- saved contextual adapter tree SHA-256
+  `d6b5fcb252cb48989cebde1c5274096888ef9ccd93e38913a10fadc4bfb77ca6`.
+
+All nine finite reference chosen/rejected log-probability records persisted
+in the selected-record order and survived strict reload. The fixed-reference
+tensor was byte-identical before and after optimization. The token audit
+found zero violation and no truncation; maximum prompt-plus-chosen and
+prompt-plus-rejected lengths were both 770 tokens under the frozen 2048-token
+limit. The run recorded one finite optimizer step. Measured peak allocated
+and reserved CUDA memory were 18,635,389,440 and 24,935,137,280 bytes. These
+are engineering resource diagnostics only; no execution timing is interpreted
+as a performance benchmark.
+
+After the completed smoke, the sole D-033-authorized raw-first reload
+candidate ran as
+`issue-015-12b-contextual-dpo-smoke-seed-14001-raw`. It used the frozen QD-02
+non-applicable preservation record
+`compiled-preservation-5937c3ed009a45dbeae7`, one deterministic candidate,
+zero provider retries, zero syntax repairs, and no native execution. The raw
+artifact was stored before parsing and has file SHA-256
+`442728e2db72d7b5a38542b72d5e1d7f1a7b239bd6c30e8ce29893b9a36cd571`;
+the raw response text has SHA-256
+`0d2f32673360a7c323e92ab7b802bf5cb0b0edceae0b7ac24120bafb5b46907b`.
+The strict verification record has SHA-256
+`2177e01b8c1598a292120ad26c57b5218d55e71dffeb13429e8b717e209d7a7e`
+and disposition `static_valid_not_executed`, with no parse or static-validation
+error. It records pair type `non_applicable_preservation`, context role
+`non_applicable`, orientation `defective_over_accepted`, and generated query
+SHA-256
+`9bb949f94567a620a69eeb8782e87707c1ac57a3eec2ab2074dae14beb73e7fa`.
+The candidate was not sent to Kusto and was not compared with hidden anomaly
+intervals, so this disposition proves reload and structured-generation
+mechanics only.
+
+**Decision:** Close Issue 015's contextual-preservation engineering gate and
+name the successful local artifact
+`gemma4-12b-contextual-preservation-dpo-engineering-smoke-v1`. Retain D-033's
+balanced pair policy, exact ordinary reduction, common D-028 starting
+checkpoint, source-tree binding, provider-rendered rows, exact fixed-reference
+storage, strict reference-value round-trip, and sole-candidate generation
+budget. Do not commit the generated adapter, model output, Arrow cache,
+trainer state, diagnostics, or reference values.
+
+**Rationale:** The completed attempt directly establishes the requested
+train-save-reload-generate mechanics for the contextual branch while retaining
+method comparability and explicit preservation supervision. Freezing the
+bounded result prevents extra candidates, output-conditioned tuning, or
+accidental use of validation/final-test behavior.
+
+**Alternatives considered:**
+
+- Run seed 14002 or 14003 now — rejected because D-033 authorized one
+  mechanics smoke; the complete three-seed study requires a separate frozen
+  experiment matrix.
+- Execute the reload candidate against Kusto — rejected because native
+  behavior scoring was outside this engineering gate and cannot become an
+  unplanned selection signal.
+- Interpret preference loss or the generated query as model improvement —
+  rejected because one optimizer step over nine one-family records has no
+  comparative behavioral evidence.
+- Commit the adapter and generated records — rejected because model artifacts
+  remain environment-bound, ignored, and reproducible from committed
+  configuration plus the separately documented frozen SFT checkpoint.
+
+**Consequences:** Issue 015 now provides three seed-configurable contextual
+profiles, a deterministic balanced dataset, fail-closed near-twin and split
+audits, a source-hashed training manifest, a saved reversible local adapter,
+and one successful common-provider reload. This does not complete a
+three-seed research experiment and does not establish Correction Gain,
+Spillover Harm, preservation quality, generalization, production readiness,
+or performance. Final-test records and labels remain unused.
+
+**Validation or revisit trigger:** Revisit if a clean local reproduction
+changes any source/profile/data/rendering/reference/adapter hash, selected
+pair orientation, strict reload disposition, or final-test exclusion. Any
+full contextual experiment or additional candidate requires a separate
+preregistered protocol and new immutable run IDs.
+
 ## ADR template
 
 ```markdown
