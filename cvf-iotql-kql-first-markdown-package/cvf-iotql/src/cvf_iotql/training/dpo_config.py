@@ -15,7 +15,7 @@ from cvf_iotql.compiler import CompiledRecordType, DatasetSplit
 from cvf_iotql.domain._validation import require_non_empty
 from cvf_iotql.models import Gemma4ModelConfig, load_gemma4_model_config
 from cvf_iotql.training.frozen import (
-    FrozenSFTCheckpoint,
+    FrozenSFTCheckpointRecord,
     load_frozen_sft_checkpoint,
 )
 
@@ -37,7 +37,7 @@ class DPOTrainingConfig:
     model_config_path: Path
     model: Gemma4ModelConfig
     frozen_sft_checkpoint_path: Path
-    frozen_sft_checkpoint: FrozenSFTCheckpoint
+    frozen_sft_checkpoint: FrozenSFTCheckpointRecord
     expected_frozen_sft_config_sha256: str
     expected_sft_adapter_sha256: str
     compiler_config_path: Path
@@ -347,7 +347,7 @@ def parse_dpo_training_config(
     data: bytes,
     *,
     model: Gemma4ModelConfig,
-    checkpoint: FrozenSFTCheckpoint,
+    checkpoint: FrozenSFTCheckpointRecord,
 ) -> DPOTrainingConfig:
     """Parse and hash one DPO profile against validated dependencies."""
     try:

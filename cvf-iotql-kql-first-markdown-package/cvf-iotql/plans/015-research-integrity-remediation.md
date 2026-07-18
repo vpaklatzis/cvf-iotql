@@ -378,7 +378,16 @@ actually run.
   15 targeted integrity tests, dependency consistency, deterministic artifact
   rematerialization, and deterministic prior-input audit reproduction before
   model contact.
-- [ ] Commit and run the new remediation smoke from a clean tree.
+- [x] 2026-07-18: Committed the isolated-input implementation at
+  `c10d43727f3c4e94be409acb5f810a7e30b6bacc` and completed the D-036
+  one-step corrected SFT bootstrap under its new run ID. Its manifest records a
+  clean tree and train-only custody; adapter SHA-256 is
+  `6f719a380e37078d8e89289cd0a7cb8e4650df59cbcafc8e1a170a0ccb810673`.
+- [x] 2026-07-18: Added the remediation-only frozen-upstream schema, bound the
+  measured SFT manifest/adapter, rendered and froze ordinary/contextual
+  framework hashes, and preregistered the one-step contextual run plus sole
+  candidate in D-037.
+- [ ] Commit and run the contextual remediation smoke from a clean tree.
 - [ ] Recompute historical hashes and complete validation/evidence reporting.
 
 ## Discoveries and surprises

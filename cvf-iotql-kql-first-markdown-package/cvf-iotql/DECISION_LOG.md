@@ -1800,6 +1800,101 @@ source, model revision, resolved configuration, input hashes, run ID, or step
 count differs; if the manifest does not attest a clean commit and Git tree; or
 if any validation/test/native-evidence path is opened.
 
+## D-037 — Adopt the corrected upstream and preregister contextual remediation
+
+**Status:** Accepted
+**Date:** 2026-07-18
+**Owners:** analyst-vpaklatzis-01, Codex
+
+**Context:** The D-036 bootstrap completed exactly one optimizer step under run
+ID `issue-015r-12b-operational-sft-smoke-seed-13001`. Its immutable manifest
+has semantic SHA-256
+`cf64ff8e37bdb1aeac5ef2ebc4a7d75ae1f4e4338eb886726fdf5bb3fa19b7bd`
+and file SHA-256
+`bfe1e3f480adb1eabb09b7af0a606baefd7b256fd6feeb33c6ee6a2415f7f42a`.
+It records source commit `c10d43727f3c4e94be409acb5f810a7e30b6bacc`, Git
+tree `c20f105d86ca1717c15fe9af8854fe4745ffeba1`, Python source-tree
+SHA-256
+`01ce516170e123e05d63b311d0350fa8e54e62c36ffd835adfc13806367b7e43`,
+and `git_dirty=false`. Its adapter tree SHA-256 is
+`6f719a380e37078d8e89289cd0a7cb8e4650df59cbcafc8e1a170a0ccb810673`.
+The manifest attests train-only custody, no validation or final-test artifact,
+and no runtime native-evidence load.
+
+**Decision:** Adopt
+`gemma4-12b-sft-operational-remediation-upstream-v1`, frozen by configuration
+SHA-256
+`ea2a11653d76555c51e0f8310aa9f143ea736c81d35a4388e61a79bea7d71cf8`,
+only as the common engineering upstream for this remediation chain. It has no
+behavioral gate, no native execution, no scientific-comparison eligibility,
+and no general warm-start eligibility.
+
+Authorize one contextual-preservation optimizer step at seed 14001 under new
+run ID `issue-015r-12b-contextual-dpo-smoke-seed-14001-v1`. Use contextual
+configuration SHA-256
+`18e1d4a29ab54f1f14a7e380cba4e6600180f79b7e70bd95f4f8f1032fbee2d9`,
+ordinary-reduction configuration SHA-256
+`3b620d299e4cd318249cd89d0fe86337850d56a4ac7ef7fd0758fe7d8df56f5d`,
+contextual dataset SHA-256
+`d0c34ca36f631b750d7f49167c49a078e05cdeb3cbbde26adcefceeb6b407462`,
+ordinary dataset SHA-256
+`ca6d37968901116b17a46d77056ccd0e66984642b0b887bdad41ed61c3bb793f`,
+and processor-rendered framework SHA-256
+`f659606a7831bc1f93505d3044e7f04ce7fd0c61ef7cae203e7b47f9255f0ffe`.
+The profile must bind Python source-tree SHA-256
+`158da47e2fe89fc7eb84c4c902886f9bbf8cefe83a60e3463b7ae4ca878297bb`;
+the launch manifest must record the clean commit, Git tree, and
+`git_dirty=false`. The nine framework rows must remain train-scoped: three
+applicable corrections, three malicious-preservation pairs, and three
+non-applicable preservation pairs. The ordinary profile is used to prove the
+exact disabled-contextual reduction and common optimizer/reference policy; no
+ordinary-DPO optimizer run is authorized or needed for this remediation smoke.
+
+After a completed save/reload, authorize one candidate under raw-output run ID
+`issue-015r-12b-contextual-dpo-smoke-seed-14001-v1-raw`. Retain D-023 exactly:
+one candidate, 768 maximum output tokens, zero provider retries, and zero
+syntax-repair attempts. Persist raw output before parsing or execution. If the
+candidate parses and passes static validation, execute that exact candidate
+once through native local Kusto using only synthetic train-scenario telemetry,
+an explicit causal analysis window, and the configured timeout. Record parse,
+static-validation, and normalized native-execution failures without retry or
+behavioral credit. Do not load validation/final-test model inputs, final-test
+native evidence, or hidden labels into training, generation, or prompts.
+
+**Rationale:** The measured corrected SFT adapter is the first eligible common
+upstream that does not inherit the audited evaluator wording. Freezing the
+rendered rows, source hash, step count, and sole-candidate budget before the
+contextual run prevents output-conditioned changes while keeping the smoke
+strictly mechanical.
+
+**Alternatives considered:**
+
+- Start from the historical Issue 014 or Issue 015 adapter — rejected because
+  both are historical-only and general warm-start ineligible under D-035.
+- Run an ordinary-DPO optimizer stage first — rejected because the contextual
+  and ordinary methods are alternatives sharing the same corrected SFT
+  upstream; the remediation acceptance criterion requires the contextual
+  mechanics, not another method run.
+- Generate several candidates to obtain executable KQL — rejected because it
+  would violate the frozen equal generation budget and introduce selection on
+  observed output.
+- Use validation or final-test telemetry for native execution — rejected
+  because this smoke is train-only and cannot become an unregistered selection
+  event.
+
+**Consequences:** A successful run can demonstrate corrected train isolation,
+contextual save/reload/generation mechanics, and one train-only native
+execution disposition. It cannot establish model improvement, correction gain,
+spillover harm, preservation quality, or comparative performance. Any parse or
+execution failure remains a visible unmet smoke criterion rather than a reason
+to change the candidate, prompt, expected output, or budget.
+
+**Validation or revisit trigger:** Stop if any bound hash, source identity,
+row count, pair type, optimizer step, run ID, or generation-budget value
+differs; if a historical adapter is loaded; if validation/test/evaluator data
+enters a framework or prompt; or if native execution is attempted with
+anything other than the immutable sole candidate and train-only synthetic data.
+
 ## ADR template
 
 ```markdown

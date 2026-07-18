@@ -16,6 +16,7 @@ from cvf_iotql.models import (
     MODEL_OUTPUT_CONFORMANCE_POLICY_ID,
 )
 from cvf_iotql.training.config import (
+    SFTTrainingConfig,
     load_sft_training_config,
     resolved_sft_run_sha256,
 )
@@ -176,7 +177,136 @@ class FrozenSFTCheckpoint:
             )
 
 
-_EXPECTED_KEYS = {
+@dataclass(frozen=True, slots=True)
+class RemediationSFTCheckpoint:
+    """Train-only engineering upstream without a behavioral-selection gate."""
+
+    schema_version: int
+    checkpoint_id: str
+    checkpoint_version: int
+    decision_id: str
+    purpose: str
+    artifact_classification: str
+    training_run_id: str
+    repository_commit: str
+    repository_tree: str
+    source_tree_sha256: str
+    model_id: str
+    model_revision: str
+    model_config_sha256: str
+    training_config_path: Path
+    training_config_sha256: str
+    resolved_training_config_sha256: str
+    training_seed: int
+    train_artifact_path: Path
+    train_artifact_sha256: str
+    source_records_sha256: str
+    training_dataset_sha256: str
+    operational_projection_id: str
+    operational_projection_records_sha256: str
+    evaluator_contract_id: str
+    evaluator_contract_records_sha256: str
+    training_manifest_path: Path
+    training_manifest_sha256: str
+    training_manifest_file_sha256: str
+    adapter_path: Path
+    adapter_sha256: str
+    completed_optimizer_steps: int
+    behavioral_gate_completed: bool
+    native_execution_completed: bool
+    smoke_only: bool
+    final_test_records_used: bool
+    hidden_labels_available_to_model: bool
+    research_result: bool
+    performance_benchmark: bool
+    scientific_comparison_eligible: bool
+    general_warm_start_eligible: bool
+    remediation_chain_warm_start_eligible: bool
+    config_sha256: str
+
+    def __post_init__(self) -> None:
+        if self.schema_version != 2 or self.checkpoint_version != 1:
+            raise ValueError("remediation checkpoint schema must be 2 version 1")
+        if self.checkpoint_id != "gemma4-12b-sft-operational-remediation-upstream-v1":
+            raise ValueError("unsupported remediation checkpoint identity")
+        if self.decision_id != "D-037":
+            raise ValueError("remediation checkpoint must be adopted by D-037")
+        if self.purpose != "issue-015r-engineering-upstream-only":
+            raise ValueError("remediation checkpoint purpose is unsupported")
+        if self.artifact_classification != "remediation_engineering_smoke":
+            raise ValueError("remediation checkpoint classification is unsupported")
+        if self.training_run_id != ("issue-015r-12b-operational-sft-smoke-seed-13001"):
+            raise ValueError("remediation checkpoint training run differs")
+        if (self.model_id, self.model_revision) != (
+            GEMMA4_12B_ID,
+            GEMMA4_12B_REVISION,
+        ):
+            raise ValueError("remediation checkpoint model differs from the pin")
+        for field_name in ("repository_commit", "repository_tree", "model_revision"):
+            _require_git_object_id(getattr(self, field_name), field_name=field_name)
+        for field_name in (
+            "source_tree_sha256",
+            "model_config_sha256",
+            "training_config_sha256",
+            "resolved_training_config_sha256",
+            "train_artifact_sha256",
+            "source_records_sha256",
+            "training_dataset_sha256",
+            "operational_projection_records_sha256",
+            "evaluator_contract_records_sha256",
+            "training_manifest_sha256",
+            "training_manifest_file_sha256",
+            "adapter_sha256",
+            "config_sha256",
+        ):
+            _require_digest(getattr(self, field_name), field_name=field_name)
+        for field_name in (
+            "operational_projection_id",
+            "evaluator_contract_id",
+        ):
+            if not getattr(self, field_name).strip():
+                raise ValueError(f"{field_name} must be non-empty")
+        for field_name in (
+            "training_config_path",
+            "train_artifact_path",
+            "training_manifest_path",
+            "adapter_path",
+        ):
+            _require_repository_relative(
+                getattr(self, field_name), field_name=field_name
+            )
+        for field_name in (
+            "training_manifest_path",
+            "adapter_path",
+        ):
+            _require_ignored_output_path(
+                getattr(self, field_name), field_name=field_name
+            )
+        if self.training_seed != 13001 or self.completed_optimizer_steps != 1:
+            raise ValueError("remediation checkpoint must retain the one-step seed")
+        if not self.smoke_only or not self.remediation_chain_warm_start_eligible:
+            raise ValueError("remediation checkpoint scope flags are incomplete")
+        if any(
+            (
+                self.behavioral_gate_completed,
+                self.native_execution_completed,
+                self.final_test_records_used,
+                self.hidden_labels_available_to_model,
+                self.research_result,
+                self.performance_benchmark,
+                self.scientific_comparison_eligible,
+                self.general_warm_start_eligible,
+            )
+        ):
+            raise ValueError(
+                "remediation checkpoint overstates evidence or eligibility"
+            )
+
+
+FrozenSFTCheckpointRecord = FrozenSFTCheckpoint | RemediationSFTCheckpoint
+
+
+_EXPECTED_KEYS_V1 = {
     "schema_version",
     "checkpoint_id",
     "checkpoint_version",
@@ -222,11 +352,54 @@ _EXPECTED_KEYS = {
     "research_result",
     "performance_benchmark",
 }
+_EXPECTED_KEYS_V2 = {
+    "schema_version",
+    "checkpoint_id",
+    "checkpoint_version",
+    "decision_id",
+    "purpose",
+    "artifact_classification",
+    "training_run_id",
+    "repository_commit",
+    "repository_tree",
+    "source_tree_sha256",
+    "model_id",
+    "model_revision",
+    "model_config_sha256",
+    "training_config_path",
+    "training_config_sha256",
+    "resolved_training_config_sha256",
+    "training_seed",
+    "train_artifact_path",
+    "train_artifact_sha256",
+    "source_records_sha256",
+    "training_dataset_sha256",
+    "operational_projection_id",
+    "operational_projection_records_sha256",
+    "evaluator_contract_id",
+    "evaluator_contract_records_sha256",
+    "training_manifest_path",
+    "training_manifest_sha256",
+    "training_manifest_file_sha256",
+    "adapter_path",
+    "adapter_sha256",
+    "completed_optimizer_steps",
+    "behavioral_gate_completed",
+    "native_execution_completed",
+    "smoke_only",
+    "final_test_records_used",
+    "hidden_labels_available_to_model",
+    "research_result",
+    "performance_benchmark",
+    "scientific_comparison_eligible",
+    "general_warm_start_eligible",
+    "remediation_chain_warm_start_eligible",
+}
 
 
 def load_frozen_sft_checkpoint(
     path: Path = DEFAULT_FROZEN_SFT_CHECKPOINT,
-) -> FrozenSFTCheckpoint:
+) -> FrozenSFTCheckpointRecord:
     """Load strict committed freeze metadata without requiring local artifacts."""
     try:
         data = path.read_bytes()
@@ -241,7 +414,7 @@ def load_frozen_sft_checkpoint(
     return parse_frozen_sft_checkpoint(data)
 
 
-def parse_frozen_sft_checkpoint(data: bytes) -> FrozenSFTCheckpoint:
+def parse_frozen_sft_checkpoint(data: bytes) -> FrozenSFTCheckpointRecord:
     """Parse and canonically hash strict frozen-checkpoint TOML."""
     try:
         decoded = tomllib.loads(data.decode("utf-8"))
@@ -250,11 +423,76 @@ def parse_frozen_sft_checkpoint(data: bytes) -> FrozenSFTCheckpoint:
             f"invalid frozen SFT checkpoint TOML: {error}"
         ) from error
     raw = _mapping(decoded, label="frozen checkpoint root")
-    _require_exact_keys(raw, _EXPECTED_KEYS, label="frozen checkpoint")
+    schema_version = _integer(raw, "schema_version")
+    expected_keys = _EXPECTED_KEYS_V1 if schema_version == 1 else _EXPECTED_KEYS_V2
+    if schema_version not in {1, 2}:
+        raise FrozenSFTCheckpointError("unsupported frozen checkpoint schema")
+    _require_exact_keys(raw, expected_keys, label="frozen checkpoint")
     config_sha256 = hashlib.sha256(_canonical_json_bytes(raw)).hexdigest()
     try:
+        if schema_version == 2:
+            return RemediationSFTCheckpoint(
+                schema_version=schema_version,
+                checkpoint_id=_text(raw, "checkpoint_id"),
+                checkpoint_version=_integer(raw, "checkpoint_version"),
+                decision_id=_text(raw, "decision_id"),
+                purpose=_text(raw, "purpose"),
+                artifact_classification=_text(raw, "artifact_classification"),
+                training_run_id=_text(raw, "training_run_id"),
+                repository_commit=_text(raw, "repository_commit"),
+                repository_tree=_text(raw, "repository_tree"),
+                source_tree_sha256=_text(raw, "source_tree_sha256"),
+                model_id=_text(raw, "model_id"),
+                model_revision=_text(raw, "model_revision"),
+                model_config_sha256=_text(raw, "model_config_sha256"),
+                training_config_path=Path(_text(raw, "training_config_path")),
+                training_config_sha256=_text(raw, "training_config_sha256"),
+                resolved_training_config_sha256=_text(
+                    raw, "resolved_training_config_sha256"
+                ),
+                training_seed=_integer(raw, "training_seed"),
+                train_artifact_path=Path(_text(raw, "train_artifact_path")),
+                train_artifact_sha256=_text(raw, "train_artifact_sha256"),
+                source_records_sha256=_text(raw, "source_records_sha256"),
+                training_dataset_sha256=_text(raw, "training_dataset_sha256"),
+                operational_projection_id=_text(raw, "operational_projection_id"),
+                operational_projection_records_sha256=_text(
+                    raw, "operational_projection_records_sha256"
+                ),
+                evaluator_contract_id=_text(raw, "evaluator_contract_id"),
+                evaluator_contract_records_sha256=_text(
+                    raw, "evaluator_contract_records_sha256"
+                ),
+                training_manifest_path=Path(_text(raw, "training_manifest_path")),
+                training_manifest_sha256=_text(raw, "training_manifest_sha256"),
+                training_manifest_file_sha256=_text(
+                    raw, "training_manifest_file_sha256"
+                ),
+                adapter_path=Path(_text(raw, "adapter_path")),
+                adapter_sha256=_text(raw, "adapter_sha256"),
+                completed_optimizer_steps=_integer(raw, "completed_optimizer_steps"),
+                behavioral_gate_completed=_boolean(raw, "behavioral_gate_completed"),
+                native_execution_completed=_boolean(raw, "native_execution_completed"),
+                smoke_only=_boolean(raw, "smoke_only"),
+                final_test_records_used=_boolean(raw, "final_test_records_used"),
+                hidden_labels_available_to_model=_boolean(
+                    raw, "hidden_labels_available_to_model"
+                ),
+                research_result=_boolean(raw, "research_result"),
+                performance_benchmark=_boolean(raw, "performance_benchmark"),
+                scientific_comparison_eligible=_boolean(
+                    raw, "scientific_comparison_eligible"
+                ),
+                general_warm_start_eligible=_boolean(
+                    raw, "general_warm_start_eligible"
+                ),
+                remediation_chain_warm_start_eligible=_boolean(
+                    raw, "remediation_chain_warm_start_eligible"
+                ),
+                config_sha256=config_sha256,
+            )
         return FrozenSFTCheckpoint(
-            schema_version=_integer(raw, "schema_version"),
+            schema_version=schema_version,
             checkpoint_id=_text(raw, "checkpoint_id"),
             checkpoint_version=_integer(raw, "checkpoint_version"),
             decision_id=_text(raw, "decision_id"),
@@ -311,13 +549,21 @@ def parse_frozen_sft_checkpoint(data: bytes) -> FrozenSFTCheckpoint:
 
 
 def validate_frozen_sft_checkpoint_artifacts(
-    checkpoint: FrozenSFTCheckpoint,
+    checkpoint: FrozenSFTCheckpointRecord,
 ) -> None:
     """Verify all ignored local artifacts without contacting a model or Kusto."""
     training = load_sft_training_config(checkpoint.training_config_path)
+    resolved_hash = resolved_sft_run_sha256(
+        training,
+        max_steps=(
+            checkpoint.completed_optimizer_steps
+            if isinstance(checkpoint, RemediationSFTCheckpoint)
+            else None
+        ),
+    )
     if (
         training.config_sha256,
-        resolved_sft_run_sha256(training),
+        resolved_hash,
         training.seed,
         training.expected_records_sha256,
         training.expected_training_dataset_sha256,
@@ -337,6 +583,10 @@ def validate_frozen_sft_checkpoint_artifacts(
         raise FrozenSFTCheckpointError(
             "committed training configuration differs from frozen checkpoint"
         )
+
+    if isinstance(checkpoint, RemediationSFTCheckpoint):
+        _validate_remediation_checkpoint_artifacts(checkpoint, training)
+        return
 
     resources = load_sft_gate_resources(checkpoint.gate_config_path)
     if resources.config.config_sha256 != checkpoint.gate_config_sha256:
@@ -472,6 +722,109 @@ def validate_frozen_sft_checkpoint_artifacts(
         "sha256": checkpoint.evaluation_sha256,
     }:
         raise FrozenSFTCheckpointError("gate evidence references differ")
+
+
+def _validate_remediation_checkpoint_artifacts(
+    checkpoint: RemediationSFTCheckpoint,
+    training: SFTTrainingConfig,
+) -> None:
+    """Validate train custody and measured adapter without inventing a gate."""
+    if (
+        training.train_artifact_path,
+        training.expected_train_artifact_sha256,
+        training.expected_operational_projection_id,
+        training.expected_operational_projection_records_sha256,
+        training.expected_evaluator_contract_id,
+        training.expected_evaluator_contract_records_sha256,
+    ) != (
+        checkpoint.train_artifact_path,
+        checkpoint.train_artifact_sha256,
+        checkpoint.operational_projection_id,
+        checkpoint.operational_projection_records_sha256,
+        checkpoint.evaluator_contract_id,
+        checkpoint.evaluator_contract_records_sha256,
+    ):
+        raise FrozenSFTCheckpointError(
+            "remediation training data custody differs from checkpoint"
+        )
+
+    manifest_bytes = _read_bound_bytes(
+        checkpoint.training_manifest_path,
+        checkpoint.training_manifest_file_sha256,
+        label="remediation training manifest",
+    )
+    if verify_manifest_bytes(manifest_bytes) != checkpoint.training_manifest_sha256:
+        raise FrozenSFTCheckpointError(
+            "remediation training manifest semantic hash differs"
+        )
+    manifest = _json_object(manifest_bytes, label="remediation training manifest")
+    _require_values(
+        manifest,
+        {
+            "schema_version": 2,
+            "artifact_kind": "sft_training",
+            "run_id": checkpoint.training_run_id,
+            "status": "completed",
+            "smoke_only": True,
+            "research_result": False,
+            "final_test_records_used": False,
+            "completed_optimizer_steps": checkpoint.completed_optimizer_steps,
+            "configured_max_steps": checkpoint.completed_optimizer_steps,
+            "training_config_sha256": checkpoint.resolved_training_config_sha256,
+            "training_dataset_sha256": checkpoint.training_dataset_sha256,
+            "source_records_sha256": checkpoint.source_records_sha256,
+            "training_seed": checkpoint.training_seed,
+            "model_config_sha256": checkpoint.model_config_sha256,
+            "adapter_path": checkpoint.adapter_path.as_posix(),
+            "adapter_sha256": checkpoint.adapter_sha256,
+        },
+        label="remediation training manifest",
+    )
+    repository = _mapping(manifest.get("repository"), label="manifest repository")
+    _require_values(
+        repository,
+        {
+            "git_commit": checkpoint.repository_commit,
+            "git_tree": checkpoint.repository_tree,
+            "source_tree_sha256": checkpoint.source_tree_sha256,
+            "git_dirty": False,
+        },
+        label="manifest repository",
+    )
+    model = _mapping(manifest.get("model"), label="manifest model")
+    if (model.get("model_id"), model.get("model_revision")) != (
+        checkpoint.model_id,
+        checkpoint.model_revision,
+    ):
+        raise FrozenSFTCheckpointError("remediation training manifest model differs")
+    custody = _mapping(manifest.get("data_custody"), label="manifest data custody")
+    _require_values(
+        custody,
+        {
+            "policy_id": "explicit-train-artifact-only-v1",
+            "train_artifact_path": checkpoint.train_artifact_path.as_posix(),
+            "train_artifact_sha256": checkpoint.train_artifact_sha256,
+            "train_records_sha256": checkpoint.source_records_sha256,
+            "operational_projection_id": checkpoint.operational_projection_id,
+            "operational_projection_records_sha256": (
+                checkpoint.operational_projection_records_sha256
+            ),
+            "evaluator_contract_id": checkpoint.evaluator_contract_id,
+            "evaluator_contract_records_sha256": (
+                checkpoint.evaluator_contract_records_sha256
+            ),
+            "validation_artifact_loaded": False,
+            "final_test_artifact_loaded": False,
+            "runtime_native_evidence_loaded": False,
+            "rag_corpus_split": "train",
+            "all_framework_records_train_scoped": True,
+        },
+        label="manifest data custody",
+    )
+    if hash_directory(checkpoint.adapter_path) != checkpoint.adapter_sha256:
+        raise FrozenSFTCheckpointError(
+            "remediation adapter tree differs from checkpoint"
+        )
 
 
 def _validate_passing_evaluation(

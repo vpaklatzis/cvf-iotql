@@ -20,6 +20,9 @@ CONFIGS = tuple(
     Path(f"configs/training/gemma4_12b_contextual_dpo_seed_{seed}.toml")
     for seed in (14001, 14002, 14003)
 )
+REMEDIATION_CONFIG = Path(
+    "configs/training/gemma4_12b_contextual_dpo_remediation_seed_14001.toml"
+)
 
 
 def test_committed_contextual_profiles_share_base_data_and_three_seeds() -> None:
@@ -112,3 +115,22 @@ def test_contextual_smoke_step_override_is_bounded_and_hash_bound() -> None:
             config,
             max_steps=config.max_steps + 1,
         )
+
+
+def test_remediated_contextual_profile_binds_current_code_and_train_rows() -> None:
+    config = load_contextual_dpo_training_config(REMEDIATION_CONFIG)
+
+    assert config.schema_version == 2
+    assert config.expected_code_sha256 == hash_python_source_tree()
+    assert config.expected_contextual_dataset_sha256 == (
+        "d0c34ca36f631b750d7f49167c49a078e05cdeb3cbbde26adcefceeb6b407462"
+    )
+    assert config.expected_framework_dataset_sha256 == (
+        "f659606a7831bc1f93505d3044e7f04ce7fd0c61ef7cae203e7b47f9255f0ffe"
+    )
+    assert config.expected_train_records_sha256 == (
+        "52aed6785b512e3b67033726e7b7d809d5d3abde97504506a08253e72cc6095f"
+    )
+    assert config.config_sha256 == (
+        "18e1d4a29ab54f1f14a7e380cba4e6600180f79b7e70bd95f4f8f1032fbee2d9"
+    )

@@ -12,6 +12,9 @@ RETRIEVAL_CONFIG ?= configs/baselines/rag-pilot.toml
 E4B_SFT_CONFIG ?= configs/training/gemma4_e4b_sft_smoke.toml
 GEMMA4_12B_SFT_CONFIG ?= configs/training/gemma4_12b_sft.toml
 REMEDIATION_SFT_CONFIG ?= configs/training/gemma4_12b_sft_remediation.toml
+REMEDIATION_FROZEN_SFT_CONFIG ?= configs/training/gemma4_12b_sft_remediation_frozen.toml
+REMEDIATION_DPO_CONFIG ?= configs/training/gemma4_12b_dpo_remediation_seed_14001.toml
+REMEDIATION_CONTEXTUAL_DPO_CONFIG ?= configs/training/gemma4_12b_contextual_dpo_remediation_seed_14001.toml
 SFT_GATE_CONFIG ?= configs/evaluation/gemma4_12b_sft_gate.toml
 FROZEN_SFT_CONFIG ?= configs/training/gemma4_12b_sft_frozen.toml
 DPO_CONFIG ?= configs/training/gemma4_12b_dpo_seed_14001.toml
@@ -28,6 +31,9 @@ GEMMA4_12B_PREFLIGHT_RUN_ID ?= issue-013-12b-preflight
 E4B_SFT_RUN_ID ?= issue-013-e4b-sft-smoke
 GEMMA4_12B_SFT_RUN_ID ?= issue-013-12b-sft-smoke
 REMEDIATION_SFT_RUN_ID ?= issue-015r-12b-operational-sft-smoke-seed-13001
+REMEDIATION_CONTEXTUAL_DPO_RUN_ID ?= issue-015r-12b-contextual-dpo-smoke-seed-14001-v1
+REMEDIATION_CONTEXTUAL_DPO_VERIFY_RUN_ID ?= issue-015r-12b-contextual-dpo-smoke-seed-14001-v1-raw
+REMEDIATION_CONTEXTUAL_DPO_ADAPTER ?=
 ADAPTER_VERIFY_RUN_ID ?= issue-013-adapter-verification
 ADAPTER_VERIFY_NATIVE_ARGS ?=
 GATE_RAW_OUTPUT ?=
@@ -41,7 +47,7 @@ CONTEXTUAL_DPO_ADAPTER ?=
 CONTEXTUAL_DPO_VERIFY_NATIVE_ARGS ?=
 
 .PHONY: format format-check lint typecheck test test-integration validate-data validate-feedback compile-feedback validate-baselines validate-sft-configs validate-dpo-configs validate-contextual-dpo-configs validate-sft-gate validate-frozen-sft generate-pilot kusto-health kusto-up kusto-down kusto-initialize smoke-kusto preflight-gemma4-e4b preflight-gemma4-12b smoke-sft-gemma4-e4b smoke-sft-gemma4-12b smoke-dpo-gemma4-12b smoke-contextual-dpo-gemma4-12b verify-gemma4-adapter verify-gemma4-12b-adapter verify-dpo-adapter verify-contextual-dpo-adapter verify-sft-gate
-.PHONY: materialize-issue-015-remediation audit-issue-015-remediation validate-remediation-sft smoke-remediation-sft
+.PHONY: materialize-issue-015-remediation audit-issue-015-remediation validate-remediation-sft validate-remediation-contextual smoke-remediation-sft smoke-remediation-contextual-dpo verify-remediation-contextual-dpo
 
 format:
 	$(PYTHON) -m ruff format src tests scripts
@@ -85,6 +91,11 @@ audit-issue-015-remediation:
 validate-remediation-sft:
 	$(PYTHON) -m cvf_iotql validate-sft-configs --config $(REMEDIATION_SFT_CONFIG)
 
+validate-remediation-contextual:
+	$(PYTHON) -m cvf_iotql validate-frozen-sft --config $(REMEDIATION_FROZEN_SFT_CONFIG)
+	$(PYTHON) -m cvf_iotql validate-dpo-configs --config $(REMEDIATION_DPO_CONFIG)
+	$(PYTHON) -m cvf_iotql validate-contextual-dpo-configs --config $(REMEDIATION_CONTEXTUAL_DPO_CONFIG)
+
 validate-dpo-configs:
 	$(PYTHON) -m cvf_iotql validate-dpo-configs --config $(DPO_CONFIG) --config $(DPO_CONFIG_SEED_14002) --config $(DPO_CONFIG_SEED_14003)
 
@@ -112,6 +123,9 @@ smoke-sft-gemma4-12b:
 smoke-remediation-sft:
 	$(PYTHON) -m cvf_iotql train sft --config $(REMEDIATION_SFT_CONFIG) --run-id $(REMEDIATION_SFT_RUN_ID) --max-steps $(SFT_MAX_STEPS)
 
+smoke-remediation-contextual-dpo:
+	$(PYTHON) -m cvf_iotql train contextual-dpo --config $(REMEDIATION_CONTEXTUAL_DPO_CONFIG) --run-id $(REMEDIATION_CONTEXTUAL_DPO_RUN_ID) --max-steps $(CONTEXTUAL_DPO_MAX_STEPS)
+
 smoke-dpo-gemma4-12b:
 	$(PYTHON) -m cvf_iotql train dpo --config $(DPO_CONFIG) --run-id $(DPO_RUN_ID) --max-steps $(DPO_MAX_STEPS)
 
@@ -133,6 +147,10 @@ verify-dpo-adapter:
 verify-contextual-dpo-adapter:
 	test -n "$(CONTEXTUAL_DPO_ADAPTER)" || { echo "CONTEXTUAL_DPO_ADAPTER=<local adapter path> is required" >&2; exit 2; }
 	$(PYTHON) -m cvf_iotql model verify-contextual-dpo-adapter --config $(CONTEXTUAL_DPO_CONFIG) --adapter $(CONTEXTUAL_DPO_ADAPTER) --run-id $(CONTEXTUAL_DPO_VERIFY_RUN_ID) $(CONTEXTUAL_DPO_VERIFY_NATIVE_ARGS)
+
+verify-remediation-contextual-dpo:
+	test -n "$(REMEDIATION_CONTEXTUAL_DPO_ADAPTER)" || { echo "REMEDIATION_CONTEXTUAL_DPO_ADAPTER=<local adapter path> is required" >&2; exit 2; }
+	$(PYTHON) -m cvf_iotql model verify-contextual-dpo-adapter --config $(REMEDIATION_CONTEXTUAL_DPO_CONFIG) --adapter $(REMEDIATION_CONTEXTUAL_DPO_ADAPTER) --run-id $(REMEDIATION_CONTEXTUAL_DPO_VERIFY_RUN_ID) $(CONTEXTUAL_DPO_VERIFY_NATIVE_ARGS)
 
 verify-sft-gate:
 	test -n "$(GATE_RAW_OUTPUT)" || { echo "GATE_RAW_OUTPUT=<raw output path> is required" >&2; exit 2; }

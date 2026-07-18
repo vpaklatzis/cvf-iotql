@@ -897,11 +897,12 @@ def _run_validate_frozen_sft(arguments: argparse.Namespace) -> int:
         print(f"Frozen SFT checkpoint validation failed: {error}", file=sys.stderr)
         return 1
     evidence = "not_required" if metadata_only else "verified"
+    gate_record_sha256 = getattr(checkpoint, "gate_record_sha256", "not_applicable")
     print(
         f"Frozen SFT checkpoint {checkpoint.checkpoint_id} valid: "
         f"config_sha256={checkpoint.config_sha256}, "
         f"adapter_sha256={checkpoint.adapter_sha256}, "
-        f"gate_record_sha256={checkpoint.gate_record_sha256}, "
+        f"gate_record_sha256={gate_record_sha256}, "
         f"local_evidence={evidence}, model_contacted=false, kusto_contacted=false, "
         "research_result=false"
     )

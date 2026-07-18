@@ -1,0 +1,34 @@
+schema_version = 2
+training_id = "gemma4-12b-contextual-preservation-remediation-seed-14001-v2"
+training_version = 2
+method = "contextual_preservation_dpo_qlora"
+ordinary_dpo_config_path = "configs/training/gemma4_12b_dpo_remediation_seed_14001.toml"
+expected_ordinary_dpo_config_sha256 = "3b620d299e4cd318249cd89d0fe86337850d56a4ac7ef7fd0758fe7d8df56f5d"
+train_artifact_path = "data/model_inputs/pilot-operational-v1/train/artifact.json"
+expected_train_artifact_sha256 = "cd65a26e24a2908f334cf06a891867bebdf76da49027bbb98d51f79d8974e30c"
+expected_train_records_sha256 = "52aed6785b512e3b67033726e7b7d809d5d3abde97504506a08253e72cc6095f"
+expected_operational_projection_id = "pilot-operational-feedback-v1"
+expected_operational_projection_records_sha256 = "d091d07febc775b554144a2df7d3c095912cde40d517a92fb5c30bc38089090c"
+expected_evaluator_contract_id = "pilot-feedback-evaluator-contract-v1"
+expected_evaluator_contract_records_sha256 = "3f0660734884065629fd89441958bd72264843180a3b34dc0af4fde84d77e2e6"
+contextual_enabled = true
+allow_ordinary_baseline_mode = true
+ordinary_baseline_mode_id = "isolated-operational-ordinary-dpo-v1"
+allowed_split = "train"
+included_record_types = ["preference", "transfer", "preservation"]
+pair_types = [
+    "applicable_correction",
+    "malicious_case_preservation",
+    "non_applicable_preservation",
+]
+objective_id = "equal-record-contextual-preservation-dpo-v1"
+pair_type_weights = [1.0, 1.0, 1.0]
+expected_record_count = 9
+expected_preference_count = 3
+expected_preservation_count = 3
+expected_transfer_count = 3
+expected_contextual_dataset_sha256 = "d0c34ca36f631b750d7f49167c49a078e05cdeb3cbbde26adcefceeb6b407462"
+expected_framework_dataset_sha256 = "f659606a7831bc1f93505d3044e7f04ce7fd0c61ef7cae203e7b47f9255f0ffe"
+expected_ordinary_dataset_sha256 = "ca6d37968901116b17a46d77056ccd0e66984642b0b887bdad41ed61c3bb793f"
+expected_code_sha256 = "158da47e2fe89fc7eb84c4c902886f9bbf8cefe83a60e3463b7ae4ca878297bb"
+output_root = "experiments/outputs/training/remediation/contextual/seed-14001"

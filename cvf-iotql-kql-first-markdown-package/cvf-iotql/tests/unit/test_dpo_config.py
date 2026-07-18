@@ -16,6 +16,7 @@ CONFIGS = tuple(
     Path(f"configs/training/gemma4_12b_dpo_seed_{seed}.toml")
     for seed in (14001, 14002, 14003)
 )
+REMEDIATION_CONFIG = Path("configs/training/gemma4_12b_dpo_remediation_seed_14001.toml")
 
 
 def test_committed_dpo_profiles_bind_one_dataset_and_three_seeds() -> None:
@@ -57,3 +58,24 @@ def test_dpo_smoke_step_override_is_bounded_and_hash_bound() -> None:
     )
     with pytest.raises(DPOConfigurationError, match="no larger than"):
         resolved_dpo_run_sha256(config, max_steps=config.max_steps + 1)
+
+
+def test_remediated_dpo_profile_binds_train_only_operational_upstream() -> None:
+    config = load_dpo_training_config(REMEDIATION_CONFIG)
+
+    assert config.schema_version == 2
+    assert config.train_artifact_path == Path(
+        "data/model_inputs/pilot-operational-v1/train/artifact.json"
+    )
+    assert config.expected_preference_dataset_sha256 == (
+        "ca6d37968901116b17a46d77056ccd0e66984642b0b887bdad41ed61c3bb793f"
+    )
+    assert config.expected_framework_dataset_sha256 == (
+        "b43d0c9c979bcff1e3c29d45982f1060873d45b389eee34dad884bc4c6d41b10"
+    )
+    assert config.frozen_sft_checkpoint.checkpoint_id == (
+        "gemma4-12b-sft-operational-remediation-upstream-v1"
+    )
+    assert config.config_sha256 == (
+        "3b620d299e4cd318249cd89d0fe86337850d56a4ac7ef7fd0758fe7d8df56f5d"
+    )
