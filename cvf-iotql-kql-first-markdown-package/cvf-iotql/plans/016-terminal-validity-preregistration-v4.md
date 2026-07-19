@@ -1,7 +1,7 @@
 # Issue 016 Terminal-Validity Selector and Preregistration v4
 
 **Issue or milestone:** 016 protocol successor / pre-experiment gate  
-**Status:** Active  
+**Status:** Engineering implementation complete; v4 human approval pending
 **Owner:** analyst-vpaklatzis-01 and Codex  
 **Created:** 2026-07-19  
 **Last updated:** 2026-07-19
@@ -270,9 +270,20 @@ final worktree. These are planned outcomes until commands are actually run.
   tests. Focused old/new selector tests passed (`21 passed`); successor unit
   and preflight tests passed (`15 passed`); all non-integration tests passed
   (`510 passed`); the new native fixture test passed (`1 passed`).
-- [ ] Add and run the actual Gemma/Kusto preflight.
-- [ ] Generate and validate preregistration v4.
-- [ ] Synchronize decisions/docs and leave a clean committed worktree.
+- [x] 2026-07-19: Ran the actual base-Gemma/Kusto preflight from clean commit
+  `06be01996db3eb369fd7832b4b8ac14a232666b1`. Four raw responses were
+  recorded and reloaded before parsing/execution; all four parsed and executed
+  the same query hash. Candidate 1 was selected without behavioral scoring.
+- [x] 2026-07-19: Generated and deterministically validated candidate v4, its
+  complete 71-change semantic diff, and an unfilled review request. The
+  validator opened no protected artifact and left science unauthorized.
+- [x] 2026-07-19: Synchronized D-044, the backlog, and protocol/engineering
+  documentation. Repository-wide formatting, linting, and typing passed; all
+  non-integration tests passed (`520 passed`), focused provider/selector/v4
+  checks passed (`26 passed`), and the complete Kusto suite passed (`8
+  passed`). Both v3 and v4 deterministic build/validation commands passed with
+  no protected artifact opens. The successor artifacts and documentation were
+  committed, and the final worktree audit was clean.
 
 ## Discoveries and surprises
 
@@ -301,6 +312,37 @@ final worktree. These are planned outcomes until commands are actually run.
 
 ## Outcomes and retrospective
 
-Pending implementation and actual validation. Preregistration v4 human
-approval and the later two-person final-test ceremony will remain separate
-gates even if every engineering check succeeds.
+The terminal-valid selector now treats executable KQL and well-formed
+abstention as equally valid response forms. All-failure runs produce no
+operational candidate/query while preserving complete diagnostics. The actual
+preflight attestation file/payload hashes are
+`8f1f9861844351866e6da3db0a93e7a76148a9722a97371853cdf1bedd7b7e03` /
+`4a015171425666e4ff57d1502e011949c2feecac2014ea3df9f8a94d4021059e`.
+
+Candidate v4 file/payload hashes are
+`992894e88b699f7fb5e6bdcd32bb25e7e5969e572c64355a885f8149632ab035` /
+`38ae90ea5ca8c13327429f7be97560b6bcf6f5a6b1556672d58eac573fe0cbde`.
+The complete diff file/payload hashes are
+`99f3a45feb3f479624477da56caf06558d68535dd194a1b8fdb523a47a4a0be6` /
+`2f6a5b9654c043e53697d786b9e03426995176d2e452f7f733120002542f3e7c`;
+the review-request file/payload hashes are
+`0258c0ccaf6e0c8e4476e5a439439c797640d9df0231994c82917dfeec0e32d6` /
+`589bcff3e8ec3d75bd365e0bdfa6a0eac26729a728f529bf68762ac890d47b48`.
+
+The preflight is engineering-only and does not establish behavioral
+correctness or research performance. Preregistration v4 human approval and the
+later two-person final-test ceremony remain separate gates.
+
+Actual validation commands completed in this work unit:
+
+- `make PYTHON=.venv/bin/python format-check` — passed, 231 files formatted;
+- `make PYTHON=.venv/bin/python lint` — passed;
+- `make PYTHON=.venv/bin/python typecheck` — passed, 211 source files;
+- `.venv/bin/pytest -q -m 'not integration'` — `520 passed`;
+- focused provider/selector/v4 tests — `26 passed`;
+- `ACCEPT_KUSTO_EULA=Y make PYTHON=.venv/bin/python test-integration` —
+  `8 passed`;
+- v4 build/check and validator — passed with file/payload SHA-256 values above
+  and no protected opens;
+- historical v3 build/check and validator — passed with unchanged hashes and
+  no protected opens.

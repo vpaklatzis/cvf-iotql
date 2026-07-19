@@ -1,0 +1,46 @@
+{
+  "append_policy": {
+    "approval_must_be_a_new_detached_versioned_record": true,
+    "automation_must_not_fill_human_fields": true,
+    "final_test_access_not_authorized_by_preregistration_approval": true,
+    "protocol_candidate_must_not_be_modified": true,
+    "scientific_training_blocked_until_acceptance": true
+  },
+  "preflight_attestation": {
+    "file_sha256": "8f1f9861844351866e6da3db0a93e7a76148a9722a97371853cdf1bedd7b7e03",
+    "path": "experiments/attestations/issue-016-terminal-gemma-preflight-v1.json",
+    "payload_sha256": "4a015171425666e4ff57d1502e011949c2feecac2014ea3df9f8a94d4021059e"
+  },
+  "request_payload_sha256": "589bcff3e8ec3d75bd365e0bdfa6a0eac26729a728f529bf68762ac890d47b48",
+  "requested_attestations": {
+    "abstention_neutral_selection_approved": null,
+    "actual_gemma_stack_and_preflight_custody_approved": null,
+    "all_failed_run_level_abstention_approved": null,
+    "behavior_aware_selector_prohibitions_approved": null,
+    "common_inference_policy_and_no_reranking_causal_claim_approved": null,
+    "decision": null,
+    "generation_budget_metrics_splits_and_final_test_procedure_approved": null,
+    "label_blind_selector_custody_approved": null,
+    "post_hoc_sensitivity_policy_approved": null,
+    "query_complexity_scope_approved": null,
+    "reviewed_at_utc": null,
+    "reviewer_id": null,
+    "reviewer_role": null,
+    "terminal_validity_definitions_approved": null
+  },
+  "review_request_id": "pilot-scientific-protocol-candidate-v4-review-request",
+  "review_request_version": 1,
+  "reviewed_artifact": {
+    "file_sha256": "992894e88b699f7fb5e6bdcd32bb25e7e5969e572c64355a885f8149632ab035",
+    "path": "experiments/preregistration/pilot-scientific-protocol-candidate-v4.json",
+    "payload_sha256": "38ae90ea5ca8c13327429f7be97560b6bcf6f5a6b1556672d58eac573fe0cbde",
+    "protocol_id": "cvf-iotql-pilot-scientific-protocol-candidate-v4",
+    "protocol_version": 4
+  },
+  "schema_version": 1,
+  "semantic_diff": {
+    "file_sha256": "99f3a45feb3f479624477da56caf06558d68535dd194a1b8fdb523a47a4a0be6",
+    "path": "experiments/preregistration/pilot-scientific-protocol-candidate-v3-to-v4-diff.json"
+  },
+  "status": "pending_human_review"
+}

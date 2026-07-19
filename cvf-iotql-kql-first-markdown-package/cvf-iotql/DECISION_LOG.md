@@ -2346,6 +2346,120 @@ the exact v3 preregistration.
 ranking order, timeout, label access, method budget, split custody, or the v3
 preregistration bytes change.
 
+## D-044 — Adopt terminal-valid abstention neutrality and preregistration v4
+
+**Status:** Accepted for engineering; scientific protocol approval pending
+**Date:** 2026-07-19
+**Owners:** analyst-vpaklatzis-01, Codex
+
+**Context:** D-043 completed the Issue 016 engineering mechanics, but its v1
+ranking makes query availability and non-abstention positive before the
+simplicity tie-break. That structurally disadvantages a well-formed abstention,
+despite the approved catalog containing a QD-07 abstention episode. D-043 also
+retains the highest-ranked diagnostic candidate as selected when every
+candidate fails. Preregistration v3 is therefore preserved but not approved.
+
+**Decision:** Add version-2 terminal semantics without modifying v1 or any v3
+artifact. A candidate is terminal-valid when it is either:
+
+- a strict schema-valid non-abstention with a present query, successful static
+  KQL validation, and successful native execution; or
+- a strict schema-valid abstention with a non-empty reason and no query.
+
+Both forms set `terminal_valid=true`. Non-abstention is not universally
+rewarded. A mixed terminal-valid query/abstention set resolves by candidate
+number ascending. Query complexity is used only when every terminal-valid
+candidate is a query. If no candidate is terminal-valid, record
+`abstain_no_terminal_valid_candidate`, null selected-candidate/query fields,
+and `behavioral_credit_eligible=false`, while preserving all failed candidates
+in deterministic diagnostic order.
+
+The primary policy is `terminal-valid-label-blind-v2`. Its selector cannot
+receive hidden labels, expected intervals, native result rows, accepted
+canonical queries, evaluator tolerances, correction/spillover scores, or test
+evidence. The separate behavior-aware policy remains train/validation
+development tooling and is ineligible for scientific checkpoint selection,
+early stopping, hyperparameter selection, and final-test candidate selection
+unless a later preregistration explicitly changes that rule.
+
+The immutable configuration file/semantic SHA-256 pairs are:
+
+- generation:
+  `ca084b415ba9b542d4b31a48956cb5e70ba847b37a7467c3a8d33c20b4a3b798` /
+  `f180a4f0f0ce0faa93d443757242e734906a5cbf059482d946ca2f445d6a19f9`;
+- terminal-valid label-blind selection:
+  `c358942803899ef14afe4931ba4a46bf164927458a3126b710ff95877a3db496` /
+  `7ea25937e503fa7ae77b84a95d1554742202f43574799322acc63fc106ab6dbe`;
+- terminal-valid behavior-aware development selection:
+  `cf27a323e2449b3b1fd3b873642eed82bc5a8b5adbf99ee943e692b078954078` /
+  `9c89e9ae4bf3d8f63a2edb033cf0e58d69ae01154f91500c9849fa10928b92ab`.
+
+Run one actual engineering-only preflight from clean commit
+`06be01996db3eb369fd7832b4b8ac14a232666b1` and tree
+`762fc5355f97891b434201952317defae622818c` using the exact base
+`google/gemma-4-12B-it` model/tokenizer revision
+`12ace6d648d72bd41519e140f1185f34d38c7e3d`, official chat-template hash
+`ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4`,
+thinking disabled, and frozen seeds/budget. Use only the approved first
+feedback-conditioned train prompt and a query-visible rate-family-only Kusto
+fixture. Do not load validation, final-test, or hidden-label artifacts and do
+not compute behavioral credit.
+
+The preflight completed. All four candidates parsed, passed static validation,
+and executed once; all four emitted query SHA-256
+`4fda180522944e1a2a05ae5f27eebf721de6f5c0a30d82056d358aa1d9ac52e4`.
+The neutral query-only order selected candidate 1. This observed output is
+engineering mechanics evidence, not behavioral correctness or research
+performance. The detached preflight attestation has file/payload SHA-256
+`8f1f9861844351866e6da3db0a93e7a76148a9722a97371853cdf1bedd7b7e03` /
+`4a015171425666e4ff57d1502e011949c2feecac2014ea3df9f8a94d4021059e`.
+
+Publish preregistration candidate v4 with file/payload SHA-256
+`992894e88b699f7fb5e6bdcd32bb25e7e5969e572c64355a885f8149632ab035` /
+`38ae90ea5ca8c13327429f7be97560b6bcf6f5a6b1556672d58eac573fe0cbde`.
+The complete v3-to-v4 semantic diff has file/payload SHA-256
+`99f3a45feb3f479624477da56caf06558d68535dd194a1b8fdb523a47a4a0be6` /
+`2f6a5b9654c043e53697d786b9e03426995176d2e452f7f733120002542f3e7c`.
+The unfilled review request has file/payload SHA-256
+`0258c0ccaf6e0c8e4476e5a439439c797640d9df0231994c82917dfeec0e32d6` /
+`589bcff3e8ec3d75bd365e0bdfa6a0eac26729a728f529bf68762ac890d47b48`.
+
+Best-of-four label-blind selection is a common inference policy applied to
+every model method. The pilot makes no causal claim about reranking itself.
+Candidate 1, first terminal-valid, and selected label-blind references may be
+reported post hoc from the same generated set without changing the primary
+result.
+
+**Rationale:** Terminal validity captures two safe operational endpoints
+without turning response form into an implicit target. A run-level abstention
+prevents failed KQL from being exposed as selected while preserving complete
+diagnostics. The actual train-only preflight tests the pinned provider/native
+stack without inspecting protected behavior or claiming performance.
+
+**Alternatives considered:**
+
+- Always prefer an executable query — rejected because it structurally
+  penalizes the approved abstention behavior.
+- Compare query complexity against abstention — rejected because abstention has
+  no meaningful KQL complexity.
+- Select the least-bad invalid candidate when all fail — rejected because it
+  exposes invalid KQL as an operational output.
+- Use behavior-aware development scores for checkpoint or final-test selection
+  — rejected because that changes label custody and the scientific method.
+
+**Consequences:** V3 and D-043 remain immutable historical engineering
+evidence. V4 is the sole current preregistration review candidate but remains
+`scientific_run_authorized=false`. No scientific adapter was trained, no
+validation selection occurred, and the final test remains unopened. Human
+approval must bind the exact v4 file and payload hashes; a later independent
+two-person ceremony is still required before first final-test access.
+
+**Validation or revisit trigger:** Revisit if terminal-validity definitions,
+candidate count/seeds, retry/repair/token budget, response-form tie-breaking,
+complexity scope, selector custody, behavior-aware prohibitions, model/provider
+stack, common-inference interpretation, sensitivity policy, or final-test
+opening procedure changes.
+
 ## ADR template
 
 ```markdown

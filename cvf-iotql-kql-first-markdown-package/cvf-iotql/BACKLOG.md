@@ -589,8 +589,41 @@ executable query. This is mechanics evidence, not a performance result.
 Preregistration candidate v3 now freezes the four-candidate budget and selector
 with `scientific_run_authorized=false`; its exact SHA-256 is
 `cf43d4083b99717414c5b61bca0f7c76e17b5c406941aa42c126c54fa6ef009c`.
-Scientific training remains blocked until a detached human approval records
-that exact candidate.
+It remains byte-identical and unapproved, but D-044 supersedes it for future
+protocol approval because v3 structurally preferred non-abstention and exposed
+a diagnostic candidate as selected when all four candidates failed.
+
+The successor implementation in
+`plans/016-terminal-validity-preregistration-v4.md` treats both a successfully
+executed query and a well-formed structured abstention as terminal-valid.
+Mixed terminal-valid response forms resolve neutrally by candidate number;
+query complexity is compared only when every terminal-valid candidate is a
+query. If no candidate is terminal-valid, the run disposition is
+`abstain_no_terminal_valid_candidate`, all selected-candidate/query fields are
+null, behavioral-credit eligibility is false, and every failure remains in a
+deterministic diagnostic order. The behavior-aware selector remains
+development-only and cannot perform scientific checkpoint selection, early
+stopping, hyperparameter selection, or final-test selection.
+
+An actual engineering-only Gemma 4 12B preflight ran from clean commit
+`06be01996db3eb369fd7832b4b8ac14a232666b1` using the approved first
+feedback-conditioned train prompt, seeds 16001–16004, the frozen `4/0/0/768`
+budget, and a query-visible rate-family-only Kusto fixture. All four responses
+parsed and executed; they produced the same query hash, so candidate 1 was the
+deterministic label-blind selection. No behavioral oracle, validation artifact,
+final-test artifact, or hidden-label artifact was used. This is mechanics
+evidence, not a research result.
+
+Preregistration candidate v4 has file SHA-256
+`992894e88b699f7fb5e6bdcd32bb25e7e5969e572c64355a885f8149632ab035`
+and payload SHA-256
+`38ae90ea5ca8c13327429f7be97560b6bcf6f5a6b1556672d58eac573fe0cbde`.
+It freezes terminal validity, abstention-neutral selection, all-failed
+run-level abstention, behavior-aware prohibitions, the actual Gemma stack,
+common-inference-policy interpretation, same-set sensitivity reporting, and
+the two-person final-test ceremony. Scientific training remains blocked until
+a detached human approval records both exact v4 hashes; that approval will not
+itself open the final test.
 
 ### 017 — KQL core study
 

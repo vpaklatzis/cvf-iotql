@@ -1,0 +1,723 @@
+{
+  "change_count": 71,
+  "changes": [
+    {
+      "after": [
+        "Human approval of the exact terminal-valid preregistration candidate v4 file and payload SHA-256 values has not been recorded."
+      ],
+      "before": [
+        "Human approval of the exact post-Issue-016 preregistration candidate SHA-256 has not been recorded."
+      ],
+      "change": "modified",
+      "path": "$.authorization_blockers"
+    },
+    {
+      "after": "cf27a323e2449b3b1fd3b873642eed82bc5a8b5adbf99ee943e692b078954078",
+      "before": "be906c6266409957604a3544db572bea3eacbe7d0b32df5f540b14001d28b5fa",
+      "change": "modified",
+      "path": "$.candidate_selection.behavior_aware_development.config_file_sha256"
+    },
+    {
+      "after": "configs/evaluation/candidate-reranking-terminal-valid-behavior-development-v2.toml",
+      "before": "configs/evaluation/candidate-reranking-behavior-aware-v1.toml",
+      "change": "modified",
+      "path": "$.candidate_selection.behavior_aware_development.config_path"
+    },
+    {
+      "after": "9c89e9ae4bf3d8f63a2edb033cf0e58d69ae01154f91500c9849fa10928b92ab",
+      "before": "183bdb9601bc5f0e2eb3a33d70afeb321aeb8327c83855c155777afd549b7259",
+      "change": "modified",
+      "path": "$.candidate_selection.behavior_aware_development.config_semantic_sha256"
+    },
+    {
+      "after": false,
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.candidate_selection.behavior_aware_development.early_stopping_eligible"
+    },
+    {
+      "after": false,
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.candidate_selection.behavior_aware_development.final_test_candidate_selection_eligible"
+    },
+    {
+      "after": true,
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.candidate_selection.behavior_aware_development.future_use_requires_new_preregistration"
+    },
+    {
+      "after": false,
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.candidate_selection.behavior_aware_development.hyperparameter_selection_eligible"
+    },
+    {
+      "after": "terminal-valid-behavior-development-v2",
+      "before": "validity-behavior-simplicity-development-v1",
+      "change": "modified",
+      "path": "$.candidate_selection.behavior_aware_development.policy_id"
+    },
+    {
+      "after": 2,
+      "before": 1,
+      "change": "modified",
+      "path": "$.candidate_selection.behavior_aware_development.policy_version"
+    },
+    {
+      "after": [
+        "behavior_score",
+        "negative_pipe_operator_count",
+        "negative_non_empty_line_count",
+        "negative_character_count",
+        "negative_candidate_number"
+      ],
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.candidate_selection.behavior_aware_development.query_only_selection_order"
+    },
+    {
+      "after": false,
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.candidate_selection.behavior_aware_development.scientific_checkpoint_selection_eligible"
+    },
+    {
+      "after": {
+        "state": "absent"
+      },
+      "before": [
+        "parse_success",
+        "output_schema_success",
+        "safe_disposition",
+        "static_valid",
+        "execution_success",
+        "query_available",
+        "behavior_score",
+        "negative_pipe_operator_count",
+        "negative_non_empty_line_count",
+        "negative_character_count",
+        "negative_candidate_number"
+      ],
+      "change": "removed",
+      "path": "$.candidate_selection.behavior_aware_development.selection_order"
+    },
+    {
+      "after": {
+        "state": "absent"
+      },
+      "before": true,
+      "change": "removed",
+      "path": "$.candidate_selection.execution.execute_every_parsed_non_abstaining_candidate"
+    },
+    {
+      "after": true,
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.candidate_selection.execution.execute_every_parsed_non_abstaining_candidate_once"
+    },
+    {
+      "after": {
+        "causal_claim_about_reranking_effect": false,
+        "common_inference_policy_across_all_model_methods": true,
+        "primary_result_changed_by_sensitivity_analysis": false,
+        "same_generated_candidate_set_for_primary_and_sensitivity": true
+      },
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.candidate_selection.policy_interpretation"
+    },
+    {
+      "after": {
+        "additional_generation_allowed": false,
+        "changes_primary_preregistered_result": false,
+        "reported_separately": true,
+        "same_generated_candidate_set": true,
+        "strategies": [
+          "candidate_1",
+          "first_terminal_valid_candidate",
+          "selected_label_blind_candidate"
+        ]
+      },
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.candidate_selection.post_hoc_sensitivity"
+    },
+    {
+      "after": true,
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.candidate_selection.primary.all_failed_candidates_retained_diagnostically"
+    },
+    {
+      "after": false,
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.candidate_selection.primary.all_failure_behavioral_credit_eligible"
+    },
+    {
+      "after": "abstain_no_terminal_valid_candidate",
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.candidate_selection.primary.all_failure_disposition"
+    },
+    {
+      "after": null,
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.candidate_selection.primary.all_failure_selected_candidate_id"
+    },
+    {
+      "after": null,
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.candidate_selection.primary.all_failure_selected_query"
+    },
+    {
+      "after": "c358942803899ef14afe4931ba4a46bf164927458a3126b710ff95877a3db496",
+      "before": "944871a746c6b90985f5d168959be5f88242e62334f24767b69615fc41551f95",
+      "change": "modified",
+      "path": "$.candidate_selection.primary.config_file_sha256"
+    },
+    {
+      "after": "configs/evaluation/candidate-reranking-terminal-valid-label-blind-v2.toml",
+      "before": "configs/evaluation/candidate-reranking-label-blind-v1.toml",
+      "change": "modified",
+      "path": "$.candidate_selection.primary.config_path"
+    },
+    {
+      "after": "7ea25937e503fa7ae77b84a95d1554742202f43574799322acc63fc106ab6dbe",
+      "before": "2b05c7dd0ab839f53c3d6962b87d427adc0892e2a3831867128a13fdba20e8b6",
+      "change": "modified",
+      "path": "$.candidate_selection.primary.config_semantic_sha256"
+    },
+    {
+      "after": "candidate_number_ascending",
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.candidate_selection.primary.mixed_terminal_kind_tie_breaker"
+    },
+    {
+      "after": "terminal-valid-label-blind-v2",
+      "before": "validity-first-label-blind-v1",
+      "change": "modified",
+      "path": "$.candidate_selection.primary.policy_id"
+    },
+    {
+      "after": 2,
+      "before": 1,
+      "change": "modified",
+      "path": "$.candidate_selection.primary.policy_version"
+    },
+    {
+      "after": "terminal_valid_queries_only_when_no_valid_abstention",
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.candidate_selection.primary.query_complexity_scope"
+    },
+    {
+      "after": [
+        "negative_pipe_operator_count",
+        "negative_non_empty_line_count",
+        "negative_character_count",
+        "negative_candidate_number"
+      ],
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.candidate_selection.primary.query_only_selection_order"
+    },
+    {
+      "after": {
+        "state": "absent"
+      },
+      "before": [
+        "parse_success",
+        "output_schema_success",
+        "safe_disposition",
+        "static_valid",
+        "execution_success",
+        "query_available",
+        "negative_pipe_operator_count",
+        "negative_non_empty_line_count",
+        "negative_character_count",
+        "negative_candidate_number"
+      ],
+      "change": "removed",
+      "path": "$.candidate_selection.primary.selection_order"
+    },
+    {
+      "after": {
+        "accepted_canonical_queries": false,
+        "correction_or_spillover_scores": false,
+        "evaluator_only_tolerances": false,
+        "expected_intervals": false,
+        "hidden_labels": false,
+        "native_result_rows": false,
+        "test_evidence": false
+      },
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.candidate_selection.primary.selector_inputs"
+    },
+    {
+      "after": {
+        "executable_query": {
+          "abstain": false,
+          "native_execution_success": true,
+          "output_schema_success": true,
+          "query_present": true,
+          "static_kql_validation_success": true,
+          "structured_parse_success": true,
+          "terminal_valid": true
+        },
+        "non_abstention_universally_rewarded": false,
+        "policy_id": "query-or-structured-abstention-terminal-valid-v1",
+        "query_complexity_compares_query_against_abstention": false,
+        "structured_abstention": {
+          "abstain": true,
+          "abstain_reason_non_empty": true,
+          "output_schema_success": true,
+          "query_present": false,
+          "structured_parse_success": true,
+          "terminal_valid": true
+        }
+      },
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.candidate_selection.terminal_validity"
+    },
+    {
+      "after": true,
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.engineering_train_preflight_output_inspected"
+    },
+    {
+      "after": false,
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.final_test_opening_procedure.behavior_aware_selector_allowed"
+    },
+    {
+      "after": 4,
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.final_test_opening_procedure.final_test_candidate_count"
+    },
+    {
+      "after": [
+        16001,
+        16002,
+        16003,
+        16004
+      ],
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.final_test_opening_procedure.final_test_candidate_seeds"
+    },
+    {
+      "after": 768,
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.final_test_opening_procedure.final_test_max_output_tokens_per_candidate"
+    },
+    {
+      "after": 0,
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.final_test_opening_procedure.final_test_provider_retry_count"
+    },
+    {
+      "after": 0,
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.final_test_opening_procedure.final_test_syntax_repair_attempts"
+    },
+    {
+      "after": [
+        "append a signed first-open record with UTC timestamp and both reviewer identities",
+        "mount the final-test artifact read-only into an evaluation-only process",
+        "keep training, retrieval indexing, repair, behavior-aware reranking, checkpoint selection, early stopping, and hyperparameter selection disabled",
+        "generate four candidates for every frozen method with seeds 16001 through 16004, zero retries, zero repairs, and 768 output tokens per candidate",
+        "execute each parsed non-abstaining candidate once and apply only terminal-valid-label-blind-v2",
+        "if every candidate fails, record abstain_no_terminal_valid_candidate with no selected candidate or query",
+        "record candidate 1, first terminal-valid, and selected-label-blind sensitivity references from the same candidate set",
+        "record invalid, parse-failed, and execution-failed outputs with zero behavioral credit",
+        "publish all primary and secondary metrics without replacing them with a composite"
+      ],
+      "before": [
+        "append a signed first-open record with UTC timestamp and both reviewer identities",
+        "mount the final-test artifact read-only into an evaluation-only process",
+        "keep training, retrieval indexing, repair, behavior-aware reranking, and checkpoint selection disabled; use only the frozen label-blind selector",
+        "execute every frozen method under the same generation and native-execution budget",
+        "record invalid, parse-failed, and execution-failed outputs with zero behavioral credit",
+        "publish all primary and secondary metrics without replacing them with a composite"
+      ],
+      "change": "modified",
+      "path": "$.final_test_opening_procedure.opening_steps"
+    },
+    {
+      "after": [
+        "record detached human approval of this exact v4 file and payload SHA-256",
+        "complete all method and seed training from clean committed sources",
+        "freeze validation-selected checkpoint hashes before opening final test",
+        "verify the v4-bound model, tokenizer, data, code, configuration, and adapter hashes",
+        "record raw model output for every method before any final-test execution",
+        "verify the attested final-test hash without opening its rows"
+      ],
+      "before": [
+        "complete all method and seed training from clean committed sources",
+        "freeze validation-selected checkpoint hashes before opening final test",
+        "record raw model output for every method before any final-test execution",
+        "verify train, validation, and attested final-test hashes without changing expected outputs",
+        "validate the detached Issue 015 projection and prompt approvals",
+        "record human approval of this exact post-Issue-016 protocol version and SHA-256"
+      ],
+      "change": "modified",
+      "path": "$.final_test_opening_procedure.preconditions"
+    },
+    {
+      "after": "terminal-valid-label-blind-v2",
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.final_test_opening_procedure.primary_selector"
+    },
+    {
+      "after": "ca084b415ba9b542d4b31a48956cb5e70ba847b37a7467c3a8d33c20b4a3b798",
+      "before": "62bf28a23d85120995374f40c39279211f7d91274ada6d828e37da5ff4e18bf7",
+      "change": "modified",
+      "path": "$.generation.config_file_sha256"
+    },
+    {
+      "after": "configs/baselines/pilot-rerank-v2.toml",
+      "before": "configs/baselines/pilot-rerank-v1.toml",
+      "change": "modified",
+      "path": "$.generation.config_path"
+    },
+    {
+      "after": "f180a4f0f0ce0faa93d443757242e734906a5cbf059482d946ca2f445d6a19f9",
+      "before": "aa2bb694056ec933274f7e929a74efa9050f0cd6e04e4d3e9940228676d68665",
+      "change": "modified",
+      "path": "$.generation.config_semantic_sha256"
+    },
+    {
+      "after": "pilot-terminal-valid-rerank-generation-v2",
+      "before": "pilot-candidate-rerank-generation-v1",
+      "change": "modified",
+      "path": "$.generation.policy_id"
+    },
+    {
+      "after": 2,
+      "before": 1,
+      "change": "modified",
+      "path": "$.generation.policy_version"
+    },
+    {
+      "after": [
+        "terminal_valid",
+        "response_form_neutrality",
+        "query_complexity_within_query_only_terminal_set",
+        "candidate_number_ascending"
+      ],
+      "before": [
+        "parse_success",
+        "output_schema_success",
+        "safe_disposition",
+        "static_valid",
+        "execution_success",
+        "query_available",
+        "negative_pipe_operator_count",
+        "negative_non_empty_line_count",
+        "negative_character_count",
+        "negative_candidate_number"
+      ],
+      "change": "modified",
+      "path": "$.generation.selection_order"
+    },
+    {
+      "after": "terminal-valid-label-blind-v2",
+      "before": "validity-first-label-blind-v1",
+      "change": "modified",
+      "path": "$.generation.selection_policy_id"
+    },
+    {
+      "after": 2,
+      "before": 1,
+      "change": "modified",
+      "path": "$.issue_016_engineering_gate.candidate_selection_record_schema_version"
+    },
+    {
+      "after": true,
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.issue_016_engineering_gate.engineering_provider_preflight_performed"
+    },
+    {
+      "after": {
+        "approved": false,
+        "preserved_byte_identical": true,
+        "protocol_file_sha256": "cf43d4083b99717414c5b61bca0f7c76e17b5c406941aa42c126c54fa6ef009c",
+        "review_request_file_sha256": "d05ca62272a68ec7b34cc9e45c5058cc8aa5f69ec60bcbf5f429404016100840",
+        "semantic_diff_file_sha256": "db724229d50ce067230c6a8c8533e3168c990c967e39f216ec9feced135624a5",
+        "superseded_for_future_approval": true
+      },
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.issue_016_engineering_gate.historical_v3"
+    },
+    {
+      "after": {
+        "behavioral_outcome_evaluated": false,
+        "custody_file_sha256": "37528b279ae554c9e4a348fb1cbd929e8d9a36b3456d2c825031fff4f49e07fc",
+        "file_sha256": "8f1f9861844351866e6da3db0a93e7a76148a9722a97371853cdf1bedd7b7e03",
+        "observed_run_disposition": "selected_terminal_valid_candidate",
+        "observed_selected_candidate_id": "candidate-1",
+        "path": "experiments/attestations/issue-016-terminal-gemma-preflight-v1.json",
+        "payload_sha256": "4a015171425666e4ff57d1502e011949c2feecac2014ea3df9f8a94d4021059e",
+        "raw_first_verified": true,
+        "run_id": "issue-016-v4-gemma-terminal-preflight-v1",
+        "run_manifest_file_sha256": "e17606a7eca18eb111757751992913a053f2e79dd57f72f4d8199f0576e3348a",
+        "selection_recomputed_identically": true,
+        "source_commit": "06be01996db3eb369fd7832b4b8ac14a232666b1",
+        "terminal_selection_file_sha256": "3e317ca2235b93c192bb080f5dbbfcb89b8fb812a596c309ad579ce27452f795"
+      },
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.issue_016_engineering_gate.preflight_attestation"
+    },
+    {
+      "after": "1568595d81b3881031a574f3868fcd52ad80389440b27919206b6bb3ad813ba2",
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.issue_016_engineering_gate.source_file_sha256.scripts/run_issue_016_terminal_gemma_preflight.py"
+    },
+    {
+      "after": {
+        "state": "absent"
+      },
+      "before": "02dbd2e85e83b2d99673e33c504f500e9307625c910f910f6f957433a364b437",
+      "change": "removed",
+      "path": "$.issue_016_engineering_gate.source_file_sha256.src/cvf_iotql/baselines/config.py"
+    },
+    {
+      "after": {
+        "state": "absent"
+      },
+      "before": "691e569cabaa08cf7d5a9aff5ee8ad7087c7a4ab5cf1f73401638f01c1987c79",
+      "change": "removed",
+      "path": "$.issue_016_engineering_gate.source_file_sha256.src/cvf_iotql/baselines/reranking.py"
+    },
+    {
+      "after": {
+        "state": "absent"
+      },
+      "before": "c5433abce58649359ff53d16c109f835769af342a080aaecfb3e95f16adee49f",
+      "change": "removed",
+      "path": "$.issue_016_engineering_gate.source_file_sha256.src/cvf_iotql/baselines/runner.py"
+    },
+    {
+      "after": "9fbbf6cdf02b343ebaf181230a8f6c04c4683c8c92b86f144e777207100b0622",
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.issue_016_engineering_gate.source_file_sha256.src/cvf_iotql/baselines/terminal_reranking.py"
+    },
+    {
+      "after": "97c594f4c65cf0e1ee0616f653931114f39653b0aa6c7f8595215ad1c58166a8",
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.issue_016_engineering_gate.source_file_sha256.src/cvf_iotql/models/gemma4.py"
+    },
+    {
+      "after": "7c8f042b2ffb53550c93bb6468b8674408e47b7c201c46942868bcc0942e1770",
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.issue_016_engineering_gate.source_file_sha256.src/cvf_iotql/models/parsing.py"
+    },
+    {
+      "after": "f7a5e8519484f4aaae7af9bdd7cc8ac6f46f3b1a1f8ef1ee11c7e9319515a1cd",
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.issue_016_engineering_gate.source_file_sha256.src/cvf_iotql/training/issue016_preflight.py"
+    },
+    {
+      "after": {
+        "state": "absent"
+      },
+      "before": "6dae429dcacdfb3186bd8d48f90969b1ba2123c4a0f677e517c783eb4e47c60b",
+      "change": "removed",
+      "path": "$.issue_016_engineering_gate.source_file_sha256.src/cvf_iotql/training/preregistration.py"
+    },
+    {
+      "after": "33e66a976ea244fa6bd7a6d06bd819c9eef0eda6fd2e2c7322ee1310e7256cf6",
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.issue_016_engineering_gate.source_file_sha256.src/cvf_iotql/training/preregistration_v4.py"
+    },
+    {
+      "after": false,
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.issue_016_engineering_gate.validation_selection_performed"
+    },
+    {
+      "after": {
+        "chat_template_sha256": "ae53464bf3be25802b3a5b37def7fd89667067d7577049b3b2d74c4d8de4c6d4",
+        "framework_sha256": "93f60d3a8774aa9bf212b8c6d91bd1ea9c95e373eda9c0843434557dac1a116d",
+        "model_binding_sha256": "0fdd17e6fc293cd55d1234a135e7bd24d0153f9286e41d128273b49052f4cda3",
+        "model_id": "google/gemma-4-12B-it",
+        "model_revision": "12ace6d648d72bd41519e140f1185f34d38c7e3d",
+        "provider_id": "local-gemma4-transformers",
+        "quantization_sha256": "153a041865abb0dad290bf804acbdcfdd9956c265ab65ae8e24beacb120b2796",
+        "thinking_enabled": false,
+        "tokenizer_binding_sha256": "dbbf4267a8436045b54269636d75f221756cc832fd84b2dbc83d03b0d9abb87c",
+        "tokenizer_id": "google/gemma-4-12B-it",
+        "tokenizer_revision": "12ace6d648d72bd41519e140f1185f34d38c7e3d"
+      },
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.model.actual_preflight_stack"
+    },
+    {
+      "after": {
+        "best_of_four_label_blind_selection_is_common_inference_policy": true,
+        "candidate_sensitivity_is_post_hoc_reporting_only": true,
+        "causal_effect_of_reranking_is_primary_or_secondary_claim": false,
+        "engineering_preflight_behavioral_correctness_required": false,
+        "engineering_preflight_is_research_result": false
+      },
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.protocol_claim_scope"
+    },
+    {
+      "after": "cvf-iotql-pilot-scientific-protocol-candidate-v4",
+      "before": "cvf-iotql-pilot-scientific-protocol-candidate-v3",
+      "change": "modified",
+      "path": "$.protocol_id"
+    },
+    {
+      "after": "38ae90ea5ca8c13327429f7be97560b6bcf6f5a6b1556672d58eac573fe0cbde",
+      "before": "b5032e17d5aebd0ebaed3dea4a36706f13021a3156a5b09b9a9de4cd1cd2cd30",
+      "change": "modified",
+      "path": "$.protocol_payload_sha256"
+    },
+    {
+      "after": 4,
+      "before": 3,
+      "change": "modified",
+      "path": "$.protocol_version"
+    },
+    {
+      "after": 4,
+      "before": 3,
+      "change": "modified",
+      "path": "$.schema_version"
+    }
+  ],
+  "diff_id": "pilot-scientific-protocol-v3-to-v4-complete-semantic-diff",
+  "diff_payload_sha256": "2f6a5b9654c043e53697d786b9e03426995176d2e452f7f733120002542f3e7c",
+  "final_test_artifacts_opened": [],
+  "schema_version": 1,
+  "scientific_run_authorized": false,
+  "scientific_training_performed": false,
+  "source": {
+    "file_sha256": "cf43d4083b99717414c5b61bca0f7c76e17b5c406941aa42c126c54fa6ef009c",
+    "path": "experiments/preregistration/pilot-scientific-protocol-candidate-v3.json",
+    "protocol_version": 3
+  },
+  "successor": {
+    "file_sha256": "992894e88b699f7fb5e6bdcd32bb25e7e5969e572c64355a885f8149632ab035",
+    "path": "experiments/preregistration/pilot-scientific-protocol-candidate-v4.json",
+    "payload_sha256": "38ae90ea5ca8c13327429f7be97560b6bcf6f5a6b1556672d58eac573fe0cbde",
+    "protocol_version": 4
+  },
+  "unchanged_contracts": [
+    "approved operational projection and prompt-rendering approvals",
+    "frozen grouped split membership and train/validation/test hashes",
+    "base model and tokenizer revisions",
+    "training seeds and adapter configurations",
+    "primary and secondary evaluation metrics",
+    "invalid-query zero-credit policy",
+    "validation checkpoint-selection rule and early stopping",
+    "two-person final-test opening requirement"
+  ]
+}

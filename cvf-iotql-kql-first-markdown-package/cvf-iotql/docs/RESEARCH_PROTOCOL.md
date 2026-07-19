@@ -328,7 +328,7 @@ A validity-first selector may use:
 
 Never use final test labels to select among candidates.
 
-### Frozen Issue 016 candidate-selection amendment
+### Historical Issue 016 candidate-selection amendment
 
 D-043 preserves the historical one-candidate controls and freezes a separate
 post-Issue-016 protocol candidate with four generation seeds (`16001` through
@@ -346,6 +346,44 @@ only from train or validation and is forbidden on test. Native timing is not a
 ranking feature or performance benchmark. Invalid or non-executable selected
 queries still receive zero behavioral credit under the Issue 008 evaluator.
 
+Candidate v3 preserves this D-043 design as historical engineering evidence.
+It is not approved for scientific launch because query availability and
+non-abstention were structurally positive and an all-failed run still exposed a
+diagnostic candidate as selected.
+
+### Terminal-valid Issue 016 protocol successor
+
+D-044 freezes `terminal-valid-label-blind-v2` with the same four candidates,
+seeds, sampling, timeout, retry, repair, and output-token budgets. A candidate
+is terminal-valid in exactly either of these forms:
+
+1. Structured parse and output schema succeed, `abstain=false`, a query is
+   present, static KQL validation succeeds, and native execution succeeds.
+2. Structured parse and output schema succeed, `abstain=true`, the abstention
+   reason is non-empty, and no query is present.
+
+Non-abstention is not a universal rank benefit. Query complexity never compares
+a query against an abstention. A mixed terminal-valid set resolves by candidate
+number ascending; complexity applies only to a query-only terminal-valid set.
+If no terminal-valid candidate exists, the run records
+`abstain_no_terminal_valid_candidate`, no selected candidate or query, and no
+behavioral-credit eligibility while retaining every failed candidate in a
+diagnostic order.
+
+The primary selector remains label-blind. It cannot receive hidden labels,
+expected intervals, native rows, accepted canonical queries, evaluator
+tolerances, correction/spillover scores, or test evidence. The behavior-aware
+selector remains train/validation development tooling and is forbidden for
+scientific checkpoint selection, early stopping, hyperparameter selection, and
+final-test candidate selection unless a later preregistration changes that
+rule.
+
+Best-of-four label-blind selection is a common inference policy applied equally
+to every model method. The core pilot makes no causal claim about reranking.
+Post-hoc sensitivity may report candidate 1, first terminal-valid candidate,
+and selected label-blind candidate from the same generated set; it cannot alter
+the primary result.
+
 ### Frozen Issue 011 pilot generation policy
 
 Before any model output or final-test inspection, D-023 freezes
@@ -361,8 +399,8 @@ model or final-test results were inspected.
 
 This historical policy remains the exact Issue 011/012 engineering control;
 it is not modified in place by D-043. Any post-Issue-016 scientific comparison
-uses the separately reviewed four-candidate policy only after preregistration
-candidate v3 receives detached human approval.
+uses the separately reviewed terminal-valid four-candidate policy only after
+preregistration candidate v4 receives detached human approval.
 
 ### Issue 015 research-integrity amendment
 
@@ -435,10 +473,13 @@ The machine-readable preregistration candidate freezes the common revisions,
 split attestations, seeds, method configurations, `4/0/0/768` generation
 budget, exact label-blind selection order, metrics, validation-only checkpoint
 selection policy, disabled early stopping, invalid-query policy, and two-person
-final-test opening procedure. Candidate v3 SHA-256
-`cf43d4083b99717414c5b61bca0f7c76e17b5c406941aa42c126c54fa6ef009c`
-remains unauthorized until a versioned human decision approves that exact
-artifact. Final-test opening additionally requires completed scientific runs,
+final-test opening procedure. Candidate v3 remains immutable historical
+evidence. Candidate v4 file SHA-256
+`992894e88b699f7fb5e6bdcd32bb25e7e5969e572c64355a885f8149632ab035`
+and payload SHA-256
+`38ae90ea5ca8c13327429f7be97560b6bcf6f5a6b1556672d58eac573fe0cbde`
+remain unauthorized until a versioned human decision approves those exact
+values. Final-test opening additionally requires completed scientific runs,
 frozen checkpoint hashes, and the separate two-person first-open ceremony.
 
 ## 15. Preregistration checklist

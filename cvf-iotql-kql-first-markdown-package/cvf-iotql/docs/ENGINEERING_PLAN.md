@@ -464,20 +464,31 @@ uses explicit UTC half-open analysis bounds, forwards the fixed timeout,
 normalizes backend errors, and does not expose result rows to inference.
 
 Issue 016 composes that raw-first runner with a detached selection layer rather
-than changing provider or native-execution semantics. The new generation
-policy fixes four candidates, and the label-blind policy emits one complete
-feature row per candidate, a total order, and a selected-candidate summary
-bound to the canonical source-run SHA-256. The immutable local recorder refuses
-changed rewrites. Parse, validation, execution, abstention, provider, and
-all-candidate-failure outcomes remain machine-readable.
+than changing provider or native-execution semantics. D-043 and candidate v3
+are preserved as historical engineering artifacts. D-044 adds a version-2
+terminal-valid selector: executable queries and well-formed abstentions are
+both terminal-valid, response form is neutral, and mixed valid sets resolve by
+candidate number. Query complexity is considered only in query-only valid
+sets. If all candidates fail, the operational selection and query are null,
+behavioral credit is ineligible, and every candidate remains available in a
+separate deterministic diagnostic order.
 
-The primary selector never receives behavior evidence or native rows. A
-distinct development-only policy accepts complete query-hash-bound scores from
-train or validation; its schema rejects test evidence, final-test runs,
-hidden-label model visibility, incomplete candidate coverage, duplicates, and
-stale query hashes. Native Kusto integration uses only the committed synthetic
-smoke fixture and records correctness outcomes, not execution timings or
-performance comparisons.
+The primary selector never receives behavior evidence, native rows, accepted
+queries, evaluator tolerances, correction/spillover scores, hidden labels, or
+test evidence. A distinct development-only policy accepts complete
+query-hash-bound scores from train or validation; it is explicitly ineligible
+for scientific checkpoint selection, early stopping, hyperparameter selection,
+and final-test candidate selection. Native Kusto integration records
+correctness outcomes, not execution timings or performance comparisons.
+
+The D-044 provider preflight uses the exact approved first feedback-conditioned
+train prompt and base `google/gemma-4-12B-it` revision
+`12ace6d648d72bd41519e140f1185f34d38c7e3d`. It records every raw response
+before parsing, executes parsed queries once over a rate-family-only visible
+fixture, reloads every artifact, and recomputes selection. The detached
+attestation records model/tokenizer, chat-template, quantization, framework,
+prompt, source, native-fixture, run, raw-output, and selection hashes. It is
+engineering-only and supplies no behavioral claim.
 
 The local `validate-baselines` command verifies both policy hashes, seven cases,
 and the three-document train index without contacting a model. Unit tests use
@@ -660,9 +671,10 @@ the canonical query-fixture catalog and frozen compiler split config, proving
 QD-01/QD-02/QD-10 remain in train, QD-07/QD-09 in validation, and QD-05 in test.
 The separate projection review and prompt-rendering review are approved through
 the detached D-042 sidecars, closing 015H without changing either reviewed
-candidate. Issue 016 then regenerates preregistration candidate v3 with the
-four-candidate generation and label-blind reranking policy. Candidate v3
-remains a blocked review artifact; no new adapter, scientific model output,
+candidate. Issue 016 first produced historical candidate v3, then D-044
+corrected its abstention and all-failure semantics in candidate v4. Candidate
+v4 freezes the common four-candidate label-blind inference policy and remains
+blocked on exact human approval; no new adapter, scientific training,
 validation selection, or final-test access is authorized.
 
 ## 16. SPL replication architecture

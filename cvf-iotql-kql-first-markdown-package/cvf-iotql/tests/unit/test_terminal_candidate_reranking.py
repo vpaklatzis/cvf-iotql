@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 
@@ -15,6 +15,7 @@ from cvf_iotql.baselines import (
     BaselineManifestReference,
     BaselineMethod,
     BaselineRunRecord,
+    CandidateBehaviorEvidence,
     CandidateExecutionResult,
     LocalRawOutputRecorder,
     NativeEvaluationContext,
@@ -386,3 +387,78 @@ def test_label_blind_terminal_selector_rejects_behavior_evidence(
             behavior_evidence=(object(),),  # type: ignore[arg-type]
             created_at=FIXED_NOW,
         )
+
+
+def test_behavior_aware_policy_is_query_only_and_development_ineligible(
+    tmp_path: Path,
+) -> None:
+    run, _, _ = _run_and_select(
+        tmp_path,
+        [_query_output(VALID_QUERY)] * 4,
+    )
+    manifest = _manifest_for(run)
+    evidence = tuple(
+        CandidateBehaviorEvidence(
+            candidate_number=number,
+            query_sha256=hashlib.sha256(VALID_QUERY.encode()).hexdigest(),
+            source_split=DatasetSplit.VALIDATION,
+            evaluation_record_id=f"validation-terminal-{number}",
+            evaluation_record_sha256=hashlib.sha256(
+                f"validation-terminal-{number}".encode()
+            ).hexdigest(),
+            metric_policy_id="issue-008-interval-outcome-v1",
+            behavior_score=0.9 if number == 2 else 0.1,
+            final_test_labels_used=False,
+            hidden_labels_available_to_model=False,
+        )
+        for number in range(4)
+    )
+    selection = rerank_terminal_baseline_run(
+        run,
+        source_run_manifest=manifest,
+        policy=load_terminal_reranking_policy(
+            Path(
+                "configs/evaluation/"
+                "candidate-reranking-terminal-valid-behavior-development-v2.toml"
+            )
+        ),
+        behavior_evidence=evidence,
+        created_at=FIXED_NOW,
+    )
+
+    assert selection.selected_candidate_number == 2
+    assert selection.behavior_evidence_used is True
+    assert selection.behavior_aware_checkpoint_selection_eligible is False
+    assert selection.behavior_aware_early_stopping_eligible is False
+    assert selection.behavior_aware_hyperparameter_selection_eligible is False
+    assert selection.behavior_aware_final_test_selection_eligible is False
+
+
+def test_behavior_aware_policy_rejects_final_test_run(tmp_path: Path) -> None:
+    run, _, _ = _run_and_select(
+        tmp_path,
+        [_query_output(VALID_QUERY)] * 4,
+    )
+    test_run = replace(run, split=DatasetSplit.TEST)
+
+    with pytest.raises(TerminalRerankingError, match="forbidden on test"):
+        rerank_terminal_baseline_run(
+            test_run,
+            source_run_manifest=_manifest_for(test_run),
+            policy=load_terminal_reranking_policy(
+                Path(
+                    "configs/evaluation/"
+                    "candidate-reranking-terminal-valid-behavior-development-v2.toml"
+                )
+            ),
+            created_at=FIXED_NOW,
+        )
+
+
+def _manifest_for(run: BaselineRunRecord) -> BaselineManifestReference:
+    data = baseline_run_json_bytes(run)
+    return BaselineManifestReference(
+        manifest_id=f"manifest-{run.run_id}-{run.method.value}-{run.case_id}",
+        relative_path=PurePosixPath("manifest.json"),
+        manifest_sha256=hashlib.sha256(data).hexdigest(),
+    )
