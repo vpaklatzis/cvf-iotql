@@ -650,8 +650,16 @@ preserved raw/run/selection artifacts. It confirms four distinct raw hashes and
 one unique parsed-query hash without rerunning Gemma. V5 requires byte-exact
 stored-artifact reload and exact selection recomputation, but does not claim
 byte-identical GPU/model regeneration. Original outputs remain immutable and
-are the only outputs eligible for later scientific evaluation. Candidate v5
-remains unapproved; no scientific training or final-test access is authorized.
+are the only outputs eligible for later scientific evaluation.
+
+D-046 records the detached human approval of the exact v5 candidate, complete
+semantic diff, review request, and successor attestation without editing any of
+them. The sidecar binds reviewer `analyst-vpaklatzis-01`, UTC timestamp, and
+clean reviewed source commit/tree. Its validator opens the scientific-training
+gate only when the exact sidecar is committed and the worktree is clean. This
+closes Issue 016's protocol-review gate. Final-test access and performance
+claims remain unauthorized; QD-05 stays unopened until the separate
+two-person ceremony.
 
 ### 017 — KQL core study
 

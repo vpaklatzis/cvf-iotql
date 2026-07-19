@@ -675,8 +675,8 @@ candidate. Issue 016 first produced historical candidate v3, then D-044
 corrected its abstention and all-failure semantics in candidate v4. Candidate
 v4 freezes the common four-candidate label-blind inference policy and remains
 an immutable unapproved source candidate. It is superseded for future review
-by candidate v5; no new adapter, scientific training, validation selection, or
-final-test access is authorized.
+by candidate v5; generating that candidate authorized no new adapter,
+scientific training, validation selection, or final-test access.
 
 Candidate v5 is the narrow protocol-completeness successor. It does not alter
 the selector, generation budget, model stack, grouped split, training methods,
@@ -688,6 +688,18 @@ seed selection or suppression, and final-test repair/replacement/substitution.
 The v2 preflight-statistics attestation is rematerialized from preserved
 artifacts; no Gemma replay, training, validation selection, or protected split
 read occurs.
+
+D-046 subsequently approves the exact candidate v5 through a detached sidecar
+without changing any reviewed artifact. The additive approval validator binds
+the v5 candidate, v4-to-v5 diff, review request, successor statistics, reviewer
+identity and timestamp, plus the clean source commit/tree containing those
+files. Content validation alone leaves training unauthorized; the scientific
+training gate opens only when the sidecar is committed unchanged at `HEAD` and
+the worktree is clean. The validator reads no protected split. Final-test
+access and performance claims remain false and the separate two-person opening
+ceremony is unchanged. The validator is invoked directly as
+`python scripts/validate_issue_016_preregistration_approval.py`; the v5-bound
+`Makefile` remains byte-identical.
 
 ## 16. SPL replication architecture
 

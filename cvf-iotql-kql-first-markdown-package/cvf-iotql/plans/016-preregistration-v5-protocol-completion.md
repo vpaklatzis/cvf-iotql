@@ -1,7 +1,7 @@
 # Issue 016 Preregistration Candidate v5 Protocol Completion
 
 **Issue or milestone:** 016 — Candidate execution and reranking protocol successor
-**Status:** Implementation complete; detached v5 human approval pending
+**Status:** Completed
 **Owner:** analyst-vpaklatzis-01 and Codex
 **Created:** 2026-07-19
 **Last updated:** 2026-07-19
@@ -127,6 +127,10 @@ continue to verify seed forwarding.
 - [x] Generate and validate v5, semantic diff, and review request.
 - [x] Synchronize documentation.
 - [x] Run all relevant validation and commit the completed successor.
+- [x] Record the exact human approval in a detached v1 sidecar without editing
+  any reviewed artifact.
+- [x] Add fail-closed content and Git-custody validation plus negative tests.
+- [x] Commit the detached approval and rerun the validator in committed mode.
 
 ## Decisions
 
@@ -139,6 +143,12 @@ continue to verify seed forwarding.
   invoke Gemma to populate or confirm statistics.
 - Preserve the v4 final-test opening procedure exactly because v5 is limited to
   run-schema and protocol-completeness changes.
+- Validate the approval through an additive script rather than changing the
+  v5-bound `Makefile`; changing that file would invalidate the reviewed v5
+  source-hash contract.
+- Treat content-only validation as non-authorizing. Scientific training becomes
+  authorized only after the exact sidecar is committed at `HEAD`, descends from
+  the reviewed source commit, and the worktree is clean.
 
 ## Validation evidence
 
@@ -187,10 +197,33 @@ No Kusto command, model-provider command, real-model replay, model training,
 validation selection, or final-test evaluation was run for this protocol-only
 successor.
 
+Detached-approval work on 2026-07-19 additionally ran:
+
+- `.venv/bin/python scripts/validate_issue_016_preregistration_approval.py
+  --allow-uncommitted` — passed content and source-commit custody validation;
+  reported `approval_record_committed=false`,
+  `scientific_training_authorized=false`, final-test access false, and no
+  protected opens.
+- `.venv/bin/python -m pytest -q
+  tests/unit/test_issue_016_preregistration_approval.py` — passed; six tests.
+- focused Ruff lint and format checks over the approval module, CLI, and tests
+  — passed after formatting.
+- `make PYTHON=.venv/bin/python format-check`, `lint`, `typecheck`, and `test`
+  — passed; format covered 246 files, mypy covered 221 source files, and pytest
+  collected 561 unit tests.
+- `make PYTHON=.venv/bin/python check-issue-016-preregistration`,
+  `validate-issue-016-preregistration`,
+  `check-issue-016-preflight-statistics`, and
+  `validate-issue-016-preflight-statistics` — passed with the reviewed v5,
+  diff, request, and successor-attestation hashes unchanged and no protected
+  opens.
+- `.venv/bin/python scripts/validate_issue_016_preregistration_approval.py`
+  after committing the sidecar — passed; reported
+  `approval_record_committed=true`, `scientific_training_authorized=true`,
+  `final_test_access_authorized=false`, and `protected_artifact_opens=[]`.
+
 ## Remaining risks
 
-- V5 remains a candidate until a detached human approval binds its exact file
-  and payload hashes.
 - The engineering preflight used one train-family prompt and produced four
   distinct raw hashes but one unique parsed query hash. This is custody
   evidence, not a quality or diversity result.
@@ -205,6 +238,7 @@ Candidate v5, its complete 20-change semantic diff, unfilled review request,
 selector-use policy, typed candidate diagnostics, and successor preflight
 statistics are deterministic and committed. The original preflight records
 four distinct raw responses and one unique parsed query. This is engineering
-custody evidence only. Scientific training remains blocked solely on detached
-approval of the exact v5 file and payload hashes; final-test access remains a
-later independent two-person ceremony.
+custody evidence only. The exact human approval is now represented by a
+detached sidecar that is committed and validated against the reviewed source
+commit/tree. The scientific-training gate is open under the exact v5 protocol.
+Final-test access remains a later independent two-person ceremony.

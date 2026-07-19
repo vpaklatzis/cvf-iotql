@@ -425,6 +425,23 @@ outputs cannot replace the original immutable outputs used for scientific
 evaluation. Deterministic provider-double tests still prove seed forwarding.
 No real-model replay was performed for v5.
 
+### Detached approval of Issue 016 preregistration v5
+
+D-046 approves the exact v5 file/payload SHA-256
+`353e3d0bb501e2cad696e06f13bef03b12ea5136738e76e63202f54e2ba7d1c5` /
+`5353aeb07be4ab11dbad064fcc1b49933dda773a5a78d344fd90241b980f7973`
+through a separate immutable human-review record. The candidate, semantic
+diff, review request, successor statistics, v4, and historical preflight
+artifacts remain unchanged. The approval binds clean reviewed source commit
+`64393dc5b2b15f7e9e93aa013b76aaaebce0cd93` and tree
+`d86a3f2713bff6bc11620d4890ead8d648a9b509`.
+
+Scientific training is authorized only after the exact detached record is
+committed and its validator passes against a clean worktree. This approval does
+not open the final test or authorize a performance claim. QD-05 remains the
+sole unopened final-test principle and still requires the preregistered
+two-person first-open ceremony. V4 remains preserved and unapproved.
+
 ### Frozen Issue 011 pilot generation policy
 
 Before any model output or final-test inspection, D-023 freezes

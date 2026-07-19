@@ -2560,6 +2560,82 @@ warm-start-ineligible.
 candidate diagnostics field, all-failed null, selector prohibited use,
 artifact-replay requirement, or final-test ceremony changes.
 
+## D-046 — Approve preregistration v5 through a detached human record
+
+**Status:** Accepted
+**Date:** 2026-07-19
+**Human reviewer:** `analyst-vpaklatzis-01` (SOC Analyst)
+**Approval timestamp:** `2026-07-19T02:18:20Z`
+
+**Context:** D-045 published an immutable protocol-complete candidate and left
+scientific training blocked on exact human approval. The reviewer inspected
+candidate v5, its complete 20-change semantic diff, its unfilled review
+request, and the successor preflight-statistics attestation. The reviewed
+files reside in clean source commit
+`64393dc5b2b15f7e9e93aa013b76aaaebce0cd93`, Git tree
+`d86a3f2713bff6bc11620d4890ead8d648a9b509`.
+
+**Decision:** Approve candidate v5 as the frozen scientific protocol for the
+small held-out cross-principle KQL pilot. Record the decision in detached
+sidecar
+`experiments/preregistration/pilot-scientific-protocol-candidate-v5-approval-v1.json`,
+file/payload SHA-256
+`03ac9323e31b6285a229718863bc3e92c3e2385af338a35a6795327d338febe0` /
+`b2ccbe882283b1b965214820fb9bebdd714e4093e03c5760132eb592826bf5da`.
+Do not edit the candidate, diff, review request, successor attestation, v4, or
+historical preflight artifacts.
+
+The detached record binds:
+
+- candidate v5 file/payload SHA-256
+  `353e3d0bb501e2cad696e06f13bef03b12ea5136738e76e63202f54e2ba7d1c5` /
+  `5353aeb07be4ab11dbad064fcc1b49933dda773a5a78d344fd90241b980f7973`;
+- v4-to-v5 diff file/payload SHA-256
+  `498a116ae8bf141865ba274c52e8a32f60e0434653125c9545a8f409ff644e9b` /
+  `457f408c7c26c3b8ea58aa1f5ce3a49ff8084974e34758bd108a95710e9f78ac`;
+- successor statistics file/payload SHA-256
+  `3b45979d5b02dbdfa541e67c62c6184ddf43f0cddc2fd9d1a068fbe58d7a3b24` /
+  `23896013389989bae7e80738ea3d3c04383a6c5673c8701c3134ac2b568160f9`;
+- v5 review-request file/payload SHA-256
+  `a50d4f22a84a21435d28a6e386c21c1a827a030bc6b78cc42ded4b9679b8bad1` /
+  `42eba023faa8f5afa12e821e5c4e48c17c8b2d08fe7a4868e717d514f767e6c6`;
+- the reviewer identity, timestamp, reviewed source commit, and Git tree.
+
+The approval becomes effective only when the exact sidecar is committed and
+the fail-closed validator confirms both its custody bindings and a clean
+worktree. At that point scientific training under v5 is authorized. Final-test
+access and performance claims remain unauthorized. First final-test access
+still requires the separately preregistered two-person opening ceremony.
+
+**Rationale:** A detached decision preserves the exact reviewed candidate and
+keeps human approval distinct from automation. Binding the source commit and
+Git tree proves which artifact bytes were reviewed. Requiring the approval
+record itself at `HEAD` prevents an uncommitted local file from opening the
+scientific-training gate.
+
+**Alternatives considered:**
+
+- Set `scientific_run_authorized=true` inside candidate v5 — rejected because
+  it would alter the signed artifact.
+- Fill the review request in place — rejected because the request is an
+  immutable reviewed input.
+- Treat approval as final-test authorization — rejected because final-test
+  opening has a separate two-person custody procedure.
+- Record reviewer confidence — rejected because the approval supplied no
+  confidence value.
+
+**Consequences:** Issue 016's preregistration-review gate closes when the
+detached record is committed and validates. Scientific training may then begin
+under the exact v5 settings, while all preregistered seeds, descriptive
+candidate custody, and prohibited selector uses remain mandatory. The pilot
+still trains on QD-01/QD-02/QD-10, validates on QD-07/QD-09, and reserves
+QD-05 as its sole unopened final-test principle. V4 remains unapproved.
+
+**Validation or revisit trigger:** Revoke the gate and require a successor
+approval if any bound file or payload hash, reviewed commit/tree, reviewer
+identity, frozen setting, split, selector rule, generation budget, or
+final-test ceremony changes.
+
 ## ADR template
 
 ```markdown

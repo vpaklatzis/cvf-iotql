@@ -1,0 +1,147 @@
+{
+  "approval_payload_sha256": "b2ccbe882283b1b965214820fb9bebdd714e4093e03c5760132eb592826bf5da",
+  "approval_record_id": "pilot-scientific-protocol-candidate-v5-approval-v1",
+  "approval_record_version": 1,
+  "attestations": {
+    "all_failed_diagnostics_preserved": true,
+    "all_failed_terminal_contract": {
+      "behavioral_credit_eligible": false,
+      "run_disposition": "abstain_no_terminal_valid_candidate",
+      "selected_candidate_id": null,
+      "selected_candidate_number": null,
+      "selected_query": null,
+      "selected_query_sha256": null,
+      "selected_raw_response_sha256": null,
+      "selected_terminal_kind": null
+    },
+    "all_preregistered_seeds_must_be_reported": true,
+    "behavior_aware_selector_prohibited_uses": [
+      "scientific_checkpoint_selection",
+      "early_stopping",
+      "hyperparameter_selection",
+      "final_test_candidate_selection",
+      "reported_seed_selection",
+      "preregistered_seed_suppression",
+      "final_test_response_repair",
+      "final_test_response_replacement",
+      "post_hoc_final_test_candidate_substitution"
+    ],
+    "byte_identical_model_regeneration_required": false,
+    "candidate_diagnostics_are_descriptive_custody_only": true,
+    "candidate_diagnostics_excluded_from_model_and_primary_selector": true,
+    "common_best_of_four_is_not_a_causal_reranking_treatment": true,
+    "equal_generation_budget": {
+      "candidate_count": 4,
+      "candidate_seeds": [
+        16001,
+        16002,
+        16003,
+        16004
+      ],
+      "max_output_tokens": 768,
+      "repairs": 0,
+      "retries": 0,
+      "temperature": 0.2,
+      "top_p": 0.95
+    },
+    "final_test_opened_during_v5_preparation": false,
+    "frozen_scientific_settings_unchanged_from_v4": true,
+    "no_hidden_label_scoring_during_v5_preparation": true,
+    "no_scientific_training_during_v5_preparation": true,
+    "no_validation_selection_during_v5_preparation": true,
+    "original_provider_outputs_are_immutable": true,
+    "stored_artifacts_reload_and_selection_recompute_exactly": true,
+    "v4_and_historical_preflight_artifacts_preserved_unapproved": true,
+    "valid_abstention_has_selected_candidate_without_selected_query": true,
+    "valid_abstention_is_terminal_valid": true,
+    "valid_executable_query_is_terminal_valid": true
+  },
+  "authorization": {
+    "approval_effective_only_when_record_is_committed_and_validated": true,
+    "final_test_access_authorized": false,
+    "final_test_opening_ceremony_required": true,
+    "performance_claim_authorized": false,
+    "protocol_status": "approved_frozen_scientific_protocol",
+    "required_final_test_approver_count": 2,
+    "scientific_training_authorized": true
+  },
+  "decision": "approve",
+  "historical_protocol_custody": {
+    "preregistration_v4": {
+      "approved": false,
+      "file_sha256": "992894e88b699f7fb5e6bdcd32bb25e7e5969e572c64355a885f8149632ab035",
+      "path": "experiments/preregistration/pilot-scientific-protocol-candidate-v4.json",
+      "payload_sha256": "38ae90ea5ca8c13327429f7be97560b6bcf6f5a6b1556672d58eac573fe0cbde",
+      "preserved_unchanged": true
+    }
+  },
+  "pilot_scope": {
+    "final_test_principles": [
+      "QD-05"
+    ],
+    "held_out_cross_principle_pilot": true,
+    "held_out_within_principle_transfer": false,
+    "scope_limitations": [
+      "small_pilot",
+      "does_not_establish_broad_cross_principle_generalization"
+    ],
+    "train_principles": [
+      "QD-01",
+      "QD-02",
+      "QD-10"
+    ],
+    "validation_principles": [
+      "QD-07",
+      "QD-09"
+    ]
+  },
+  "review_source": {
+    "captured_at_utc": "2026-07-19T02:18:20Z",
+    "kind": "explicit_user_instruction"
+  },
+  "reviewed_artifacts": {
+    "preregistration_v5": {
+      "file_sha256": "353e3d0bb501e2cad696e06f13bef03b12ea5136738e76e63202f54e2ba7d1c5",
+      "path": "experiments/preregistration/pilot-scientific-protocol-candidate-v5.json",
+      "payload_sha256": "5353aeb07be4ab11dbad064fcc1b49933dda773a5a78d344fd90241b980f7973",
+      "preserved_unchanged": true
+    },
+    "semantic_diff_v4_to_v5": {
+      "file_sha256": "498a116ae8bf141865ba274c52e8a32f60e0434653125c9545a8f409ff644e9b",
+      "path": "experiments/preregistration/pilot-scientific-protocol-candidate-v4-to-v5-diff.json",
+      "payload_sha256": "457f408c7c26c3b8ea58aa1f5ce3a49ff8084974e34758bd108a95710e9f78ac",
+      "preserved_unchanged": true
+    },
+    "successor_preflight_statistics_attestation": {
+      "file_sha256": "3b45979d5b02dbdfa541e67c62c6184ddf43f0cddc2fd9d1a068fbe58d7a3b24",
+      "path": "experiments/attestations/issue-016-terminal-gemma-preflight-statistics-v2.json",
+      "payload_sha256": "23896013389989bae7e80738ea3d3c04383a6c5673c8701c3134ac2b568160f9",
+      "preserved_unchanged": true
+    },
+    "v5_review_request": {
+      "file_sha256": "a50d4f22a84a21435d28a6e386c21c1a827a030bc6b78cc42ded4b9679b8bad1",
+      "path": "experiments/preregistration/pilot-scientific-protocol-candidate-v5-review-request.json",
+      "payload_sha256": "42eba023faa8f5afa12e821e5c4e48c17c8b2d08fe7a4868e717d514f767e6c6",
+      "preserved_unchanged": true
+    }
+  },
+  "reviewed_at_utc": "2026-07-19T02:18:20Z",
+  "reviewed_repository": {
+    "reviewed_artifact_paths": [
+      "experiments/preregistration/pilot-scientific-protocol-candidate-v5.json",
+      "experiments/preregistration/pilot-scientific-protocol-candidate-v4-to-v5-diff.json",
+      "experiments/preregistration/pilot-scientific-protocol-candidate-v5-review-request.json",
+      "experiments/attestations/issue-016-terminal-gemma-preflight-statistics-v2.json"
+    ],
+    "reviewed_artifacts_commit": "64393dc5b2b15f7e9e93aa013b76aaaebce0cd93",
+    "reviewed_artifacts_git_tree": "d86a3f2713bff6bc11620d4890ead8d648a9b509",
+    "worktree_clean_at_review": true
+  },
+  "reviewer": {
+    "reviewer_id": "analyst-vpaklatzis-01",
+    "reviewer_role": "SOC Analyst"
+  },
+  "reviewer_confidence": null,
+  "reviewer_confidence_status": "not_stated_in_approval",
+  "schema_version": 1
+}
