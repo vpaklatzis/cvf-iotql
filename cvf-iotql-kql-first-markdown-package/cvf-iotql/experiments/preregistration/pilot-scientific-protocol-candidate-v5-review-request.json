@@ -1,0 +1,54 @@
+{
+  "append_policy": {
+    "approval_must_be_a_new_detached_versioned_record": true,
+    "automation_must_not_fill_human_fields": true,
+    "final_test_access_not_authorized_by_preregistration_approval": true,
+    "protocol_candidate_must_not_be_modified": true,
+    "scientific_training_blocked_until_acceptance": true
+  },
+  "request_payload_sha256": "42eba023faa8f5afa12e821e5c4e48c17c8b2d08fe7a4868e717d514f767e6c6",
+  "requested_attestations": {
+    "all_failed_diagnostic_preservation_approved": null,
+    "all_preregistered_seeds_reporting_requirement_approved": null,
+    "behavior_aware_selector_prohibited_uses_approved": null,
+    "complete_all_failed_null_contract_approved": null,
+    "decision": null,
+    "first_class_candidate_diagnostics_approved": null,
+    "model_regeneration_nondeterminism_scope_approved": null,
+    "reviewed_at_utc": null,
+    "reviewer_id": null,
+    "reviewer_role": null,
+    "stored_artifact_reproducibility_scope_approved": null,
+    "successor_preflight_statistics_custody_approved": null,
+    "unchanged_scientific_protocol_contracts_approved": null,
+    "valid_abstention_distinction_approved": null
+  },
+  "review_request_id": "pilot-scientific-protocol-candidate-v5-review-request",
+  "review_request_version": 1,
+  "reviewed_artifact": {
+    "file_sha256": "353e3d0bb501e2cad696e06f13bef03b12ea5136738e76e63202f54e2ba7d1c5",
+    "path": "experiments/preregistration/pilot-scientific-protocol-candidate-v5.json",
+    "payload_sha256": "5353aeb07be4ab11dbad064fcc1b49933dda773a5a78d344fd90241b980f7973",
+    "protocol_id": "cvf-iotql-pilot-scientific-protocol-candidate-v5",
+    "protocol_version": 5
+  },
+  "schema_version": 1,
+  "semantic_diff": {
+    "file_sha256": "498a116ae8bf141865ba274c52e8a32f60e0434653125c9545a8f409ff644e9b",
+    "path": "experiments/preregistration/pilot-scientific-protocol-candidate-v4-to-v5-diff.json"
+  },
+  "source_protocol": {
+    "approved": false,
+    "file_sha256": "992894e88b699f7fb5e6bdcd32bb25e7e5969e572c64355a885f8149632ab035",
+    "path": "experiments/preregistration/pilot-scientific-protocol-candidate-v4.json",
+    "preserved_byte_identical": true,
+    "superseded_for_future_review": true
+  },
+  "status": "pending_human_review",
+  "successor_preflight_statistics_attestation": {
+    "file_sha256": "3b45979d5b02dbdfa541e67c62c6184ddf43f0cddc2fd9d1a068fbe58d7a3b24",
+    "path": "experiments/attestations/issue-016-terminal-gemma-preflight-statistics-v2.json",
+    "payload_sha256": "23896013389989bae7e80738ea3d3c04383a6c5673c8701c3134ac2b568160f9",
+    "real_model_replay_performed": false
+  }
+}

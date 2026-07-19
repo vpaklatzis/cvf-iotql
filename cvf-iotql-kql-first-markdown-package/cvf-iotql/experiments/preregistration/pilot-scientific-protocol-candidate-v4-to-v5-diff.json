@@ -1,0 +1,342 @@
+{
+  "change_count": 20,
+  "changes": [
+    {
+      "after": [
+        "Human approval of the exact protocol-complete preregistration candidate v5 file and payload SHA-256 values has not been recorded."
+      ],
+      "before": [
+        "Human approval of the exact terminal-valid preregistration candidate v4 file and payload SHA-256 values has not been recorded."
+      ],
+      "change": "modified",
+      "path": "$.authorization_blockers"
+    },
+    {
+      "after": true,
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.candidate_selection.behavior_aware_development.all_preregistered_seeds_must_be_reported"
+    },
+    {
+      "after": false,
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.candidate_selection.behavior_aware_development.final_test_response_repair_eligible"
+    },
+    {
+      "after": false,
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.candidate_selection.behavior_aware_development.final_test_response_replacement_eligible"
+    },
+    {
+      "after": false,
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.candidate_selection.behavior_aware_development.post_hoc_final_test_candidate_substitution_eligible"
+    },
+    {
+      "after": false,
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.candidate_selection.behavior_aware_development.preregistered_seed_suppression_eligible"
+    },
+    {
+      "after": [
+        "final_test_candidate_selection",
+        "scientific_checkpoint_selection",
+        "early_stopping",
+        "hyperparameter_selection",
+        "reported_seed_selection",
+        "preregistered_seed_suppression",
+        "final_test_response_repair",
+        "final_test_response_replacement",
+        "post_hoc_final_test_candidate_substitution"
+      ],
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.candidate_selection.behavior_aware_development.prohibited_uses"
+    },
+    {
+      "after": false,
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.candidate_selection.behavior_aware_development.reported_seed_selection_eligible"
+    },
+    {
+      "after": {
+        "file_sha256": "79b8738567fb1f16bca1dd0b198980d3af5047fd67175fc3e1f39c91f5cc348a",
+        "path": "configs/evaluation/behavior-aware-selector-use-custody-v1.toml",
+        "policy_id": "behavior-aware-selector-use-custody-v1",
+        "policy_version": 1,
+        "semantic_sha256": "6c36435e34b43585a8b6b30c0b8e3a47bb07289ec1098d85e5bef1ac007b33d3"
+      },
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.candidate_selection.behavior_aware_development.use_custody_policy"
+    },
+    {
+      "after": {
+        "behavior_metric_input": false,
+        "candidate_1_means_candidate_number_zero": true,
+        "candidate_row_fields": [
+          "candidate_id",
+          "candidate_number",
+          "generation_seed",
+          "request_id",
+          "raw_response_sha256",
+          "query_sha256",
+          "parse_disposition",
+          "output_schema_disposition",
+          "static_validation_disposition",
+          "native_execution_disposition",
+          "terminal_kind",
+          "terminal_valid"
+        ],
+        "diagnostics_version": 1,
+        "duplicate_groups_are_descriptive_only": true,
+        "environment_identity_sha256_required": true,
+        "expected_interval_input": false,
+        "hidden_label_input": false,
+        "model_prompt_visible": false,
+        "modifies_primary_selector": false,
+        "native_result_row_input": false,
+        "required_first_class_fields": [
+          "configured_candidate_count",
+          "provider_response_count",
+          "raw_response_unique_count",
+          "parsed_candidate_count",
+          "parsed_query_count",
+          "parsed_query_unique_count",
+          "terminal_valid_candidate_count",
+          "terminal_valid_executable_query_count",
+          "terminal_valid_abstention_count",
+          "invalid_candidate_count",
+          "duplicate_raw_response_groups",
+          "duplicate_query_groups",
+          "candidate_1_identity",
+          "first_terminal_valid_identity",
+          "primary_selected_candidate_identity"
+        ],
+        "required_in_every_scientific_run_manifest": true,
+        "required_in_every_scientific_selection_manifest": true,
+        "schema_version": 1
+      },
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.candidate_selection.candidate_diagnostics"
+    },
+    {
+      "after": {
+        "all_available_raw_response_references": true,
+        "all_configured_candidate_feature_rows": true,
+        "deterministic_failed_candidate_diagnostic_order": true,
+        "highest_ranked_diagnostic_failure": true,
+        "invalid_kql_exposed_as_operational_selection": false,
+        "native_execution_dispositions": true,
+        "output_schema_dispositions": true,
+        "parse_dispositions": true,
+        "static_validation_dispositions": true,
+        "terminal_kinds": true
+      },
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.candidate_selection.primary.all_failed_preservation_contract"
+    },
+    {
+      "after": {
+        "behavioral_credit_eligible": false,
+        "run_disposition": "abstain_no_terminal_valid_candidate",
+        "selected_candidate_id": null,
+        "selected_candidate_number": null,
+        "selected_query": null,
+        "selected_query_sha256": null,
+        "selected_raw_response_sha256": null,
+        "selected_terminal_kind": null
+      },
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.candidate_selection.primary.all_failed_run_contract"
+    },
+    {
+      "after": {
+        "distinct_from_all_failed_run": true,
+        "selected_candidate_id_non_null": true,
+        "selected_candidate_number_non_null": true,
+        "selected_query": null,
+        "selected_query_sha256": null,
+        "selected_raw_response_sha256_non_null": true,
+        "selected_terminal_kind": "valid_abstention"
+      },
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.candidate_selection.primary.valid_abstention_selection_contract"
+    },
+    {
+      "after": {
+        "candidate_diagnostics_payload_sha256": "624ba4685e6ae48432d1448526edba921eafba26cabdbdc4c95e9418aa6bc55b",
+        "configured_candidate_count": 4,
+        "derived_from_preserved_artifacts": true,
+        "duplicate_query_groups": [
+          {
+            "candidate_numbers": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "count": 4,
+            "query_sha256": "4fda180522944e1a2a05ae5f27eebf721de6f5c0a30d82056d358aa1d9ac52e4"
+          }
+        ],
+        "duplicate_raw_response_groups": [],
+        "file_sha256": "3b45979d5b02dbdfa541e67c62c6184ddf43f0cddc2fd9d1a068fbe58d7a3b24",
+        "parsed_query_unique_count": 1,
+        "path": "experiments/attestations/issue-016-terminal-gemma-preflight-statistics-v2.json",
+        "payload_sha256": "23896013389989bae7e80738ea3d3c04383a6c5673c8701c3134ac2b568160f9",
+        "protected_artifact_opens": [],
+        "provider_response_count": 4,
+        "raw_response_unique_count": 4,
+        "real_model_replay_performed": false,
+        "terminal_valid_candidate_count": 4
+      },
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.issue_016_engineering_gate.successor_preflight_statistics_attestation"
+    },
+    {
+      "after": {
+        "Makefile": "9d1f9ae4c8641c59c2f94d6f395dc497cba003e77019d3de6e1959d5297ecfd4",
+        "scripts/build_issue_016_preflight_statistics.py": "53aec66c43f72ea3deebf6fd942aa8d2dd929fba9d3a12685fd119c371a5acc6",
+        "scripts/build_issue_016_preregistration_v5.py": "870fa4805a90539d1757bcb2e6b24105ecab25807ef786f942b8e57720c94548",
+        "scripts/validate_issue_016_preflight_statistics.py": "b291e9a36a5c75b1534a026d2c3c3d1baa55cec75193784a0e7e6024862f9912",
+        "scripts/validate_issue_016_preregistration_v5.py": "a590c6748b72a21b07f3731864dda9926a9def7aac11ff1898e9fbf9b5de8729",
+        "src/cvf_iotql/baselines/__init__.py": "6df29359aab65ffce29a7cbdecf80b65098a9b8203152bdd56388989c44ce349",
+        "src/cvf_iotql/baselines/candidate_diagnostics.py": "795b3375e6ad9eede938137df814e97c332bc7ae499201db3e9415ba065e16b5",
+        "src/cvf_iotql/baselines/selector_custody.py": "18770cfb2e21ff90093a13efb60c74ac45756a812c001341af486dd04c3c2376",
+        "src/cvf_iotql/training/issue016_preflight_statistics.py": "a12978337e3fa811c984743cac4c0e8cc8ed34175a84721cab14797d0ff77ab1",
+        "src/cvf_iotql/training/preregistration_v5.py": "cb87bc583cd2ec25f12a92faada3741600eb959eadbf104c003a6ebc614b67bc"
+      },
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.issue_016_engineering_gate.v5_successor_source_file_sha256"
+    },
+    {
+      "after": "cvf-iotql-pilot-scientific-protocol-candidate-v5",
+      "before": "cvf-iotql-pilot-scientific-protocol-candidate-v4",
+      "change": "modified",
+      "path": "$.protocol_id"
+    },
+    {
+      "after": "5353aeb07be4ab11dbad064fcc1b49933dda773a5a78d344fd90241b980f7973",
+      "before": "38ae90ea5ca8c13327429f7be97560b6bcf6f5a6b1556672d58eac573fe0cbde",
+      "change": "modified",
+      "path": "$.protocol_payload_sha256"
+    },
+    {
+      "after": 5,
+      "before": 4,
+      "change": "modified",
+      "path": "$.protocol_version"
+    },
+    {
+      "after": {
+        "deterministic_provider_double_seed_forwarding_tests_required": true,
+        "model_regeneration": {
+          "byte_identical_regeneration_required": false,
+          "gpu_or_model_regeneration_may_be_nondeterministic": true,
+          "optional_same_seed_real_model_diagnostic_allowed": true,
+          "raw_hash_equality_is_approval_criterion": false,
+          "regenerated_outputs_may_replace_original_outputs": false
+        },
+        "stored_artifact_replay": {
+          "byte_exact_raw_artifact_reload_required": true,
+          "byte_exact_run_manifest_reload_required": true,
+          "byte_exact_selection_reload_required": true,
+          "candidate_numbers_recorded": true,
+          "environment_identity_recorded": true,
+          "exact_selection_recomputation_from_stored_artifacts_required": true,
+          "original_provider_outputs_immutable": true,
+          "provider_seed_arguments_recorded": true,
+          "request_ids_recorded": true,
+          "scientific_evaluation_uses_original_immutable_outputs": true
+        }
+      },
+      "before": {
+        "state": "absent"
+      },
+      "change": "added",
+      "path": "$.reproducibility_scope"
+    },
+    {
+      "after": 5,
+      "before": 4,
+      "change": "modified",
+      "path": "$.schema_version"
+    }
+  ],
+  "diff_id": "pilot-scientific-protocol-v4-to-v5-complete-semantic-diff",
+  "diff_payload_sha256": "457f408c7c26c3b8ea58aa1f5ce3a49ff8084974e34758bd108a95710e9f78ac",
+  "final_test_artifacts_opened": [],
+  "real_model_replay_performed": false,
+  "schema_version": 1,
+  "scientific_run_authorized": false,
+  "scientific_training_performed": false,
+  "source": {
+    "file_sha256": "992894e88b699f7fb5e6bdcd32bb25e7e5969e572c64355a885f8149632ab035",
+    "path": "experiments/preregistration/pilot-scientific-protocol-candidate-v4.json",
+    "protocol_version": 4
+  },
+  "successor": {
+    "file_sha256": "353e3d0bb501e2cad696e06f13bef03b12ea5136738e76e63202f54e2ba7d1c5",
+    "path": "experiments/preregistration/pilot-scientific-protocol-candidate-v5.json",
+    "payload_sha256": "5353aeb07be4ab11dbad064fcc1b49933dda773a5a78d344fd90241b980f7973",
+    "protocol_version": 5
+  },
+  "unchanged_contracts": [
+    "model and tokenizer revisions",
+    "grouped train validation and test split membership",
+    "operational projection and prompt packet contents",
+    "train validation and test principles including held-out QD-05",
+    "training methods objectives and adapter configurations",
+    "primary and secondary metrics",
+    "training seeds",
+    "candidate seeds 16001 through 16004",
+    "candidate count four temperature 0.2 top_p 0.95 and sampling enabled",
+    "768-token ceiling zero retries and zero repairs",
+    "terminal-validity logic and label-blind selection order",
+    "validation checkpoint-selection procedure and early stopping",
+    "invalid-query zero-credit policy",
+    "two-person final-test opening procedure",
+    "common inference policy and no causal claim about reranking",
+    "cross-principle generalization interpretation"
+  ]
+}

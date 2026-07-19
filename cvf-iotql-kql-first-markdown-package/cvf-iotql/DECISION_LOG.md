@@ -2460,6 +2460,106 @@ complexity scope, selector custody, behavior-aware prohibitions, model/provider
 stack, common-inference interpretation, sensitivity policy, or final-test
 opening procedure changes.
 
+## D-045 — Complete Issue 016 run custody in preregistration v5
+
+**Status:** Accepted for engineering; scientific protocol approval pending
+**Date:** 2026-07-19
+**Owners:** analyst-vpaklatzis-01, Codex
+
+**Context:** D-044 corrected terminal validity and operational all-failure
+selection, but candidate v4 did not enumerate every null selected-output field,
+did not prohibit behavior-aware seed reporting or final-test
+repair/replacement/substitution, and did not require first-class effective
+candidate-count diagnostics. V4 and the completed Gemma preflight must remain
+immutable. A same-seed GPU/model replay is not a reliable byte-level
+reproducibility contract.
+
+**Decision:** Preserve v4, its v3-to-v4 diff and review request, and all
+preflight artifacts byte-for-byte. Add candidate v5 without changing the
+model/tokenizer, split, projection/prompts, methods/objectives, metrics,
+training or candidate seeds, generation budget, terminal validity, label-blind
+order, validation selection, final-test ceremony, or common-inference claim.
+
+When no candidate is terminal-valid, v5 requires
+`abstain_no_terminal_valid_candidate`; null candidate ID, candidate number,
+terminal kind, raw-response hash, query, and query hash; and no behavioral
+credit eligibility. Every feature/raw reference and parse/schema/static/native
+disposition remains available with terminal kinds, deterministic failed order,
+and the highest-ranked diagnostic failure. A valid abstention remains a
+selected candidate with no selected query.
+
+Every scientific run and selection manifest must record the configured,
+provider-response, raw-unique, parsed, query, query-unique, terminal-valid,
+executable-query, abstention, and invalid counts; duplicate raw/query groups;
+and candidate 1, first terminal-valid, and primary-selection identities. These
+records bind candidate number, forwarded seed, request ID, and environment
+identity but receive no hidden labels, expected intervals, native rows,
+accepted queries, evaluator tolerances, behavior metrics, or test evidence.
+They are neither prompt content nor selector input.
+
+Adopt `behavior-aware-selector-use-custody-v1`, file/semantic SHA-256
+`79b8738567fb1f16bca1dd0b198980d3af5047fd67175fc3e1f39c91f5cc348a` /
+`6c36435e34b43585a8b6b30c0b8e3a47bb07289ec1098d85e5bef1ac007b33d3`.
+It permits only train/validation engineering diagnostics and prohibits
+final-test selection, scientific checkpoint selection, early stopping,
+hyperparameter selection, reported-seed selection, preregistered-seed
+suppression, final-test repair, final-test replacement, and post-hoc
+final-test candidate substitution. All preregistered seeds must be reported.
+
+The successor preflight-statistics attestation has file/payload SHA-256
+`3b45979d5b02dbdfa541e67c62c6184ddf43f0cddc2fd9d1a068fbe58d7a3b24` /
+`23896013389989bae7e80738ea3d3c04383a6c5673c8701c3134ac2b568160f9`;
+its candidate-diagnostics payload SHA-256 is
+`624ba4685e6ae48432d1448526edba921eafba26cabdbdc4c95e9418aa6bc55b`.
+It was derived without invoking Gemma and records four provider responses,
+four unique raw hashes, four parsed queries, one unique query hash, and four
+terminal-valid executable queries. The identical KQL does not invalidate the
+preflight.
+
+Publish preregistration candidate v5 with file/payload SHA-256
+`353e3d0bb501e2cad696e06f13bef03b12ea5136738e76e63202f54e2ba7d1c5` /
+`5353aeb07be4ab11dbad064fcc1b49933dda773a5a78d344fd90241b980f7973`.
+The complete v4-to-v5 semantic diff has file/payload SHA-256
+`498a116ae8bf141865ba274c52e8a32f60e0434653125c9545a8f409ff644e9b` /
+`457f408c7c26c3b8ea58aa1f5ce3a49ff8084974e34758bd108a95710e9f78ac`.
+The unfilled review request has file/payload SHA-256
+`a50d4f22a84a21435d28a6e386c21c1a827a030bc6b78cc42ded4b9679b8bad1` /
+`42eba023faa8f5afa12e821e5c4e48c17c8b2d08fe7a4868e717d514f767e6c6`.
+
+Stored raw/run/selection artifacts must reload byte-exactly and selection must
+recompute exactly. Real GPU/model regeneration may be nondeterministic,
+byte-identical regeneration is not an approval criterion, and regenerated
+outputs cannot replace the original outputs used for scientific evaluation.
+No real-model replay was performed for v5.
+
+**Rationale:** Separating descriptive custody from selection exposes the
+effective semantic candidate count without feeding benchmark behavior into
+inference. Explicit run-level nulls prevent invalid KQL from escaping as an
+operational selection. Artifact replay is testable without making a false
+claim about GPU generation determinism.
+
+**Alternatives considered:**
+
+- Edit v4 or its preflight artifacts — rejected because it would break
+  historical custody.
+- Rerun Gemma solely to populate diagnostics — rejected because all required
+  statistics are derivable from immutable stored outputs.
+- Require same-seed raw hashes from a real-model replay — rejected because GPU
+  generation may be nondeterministic and originals must remain authoritative.
+- Use diagnostics as ranking features — rejected because they are descriptive
+  custody, not a new inference policy.
+
+**Consequences:** Issue 016 engineering and v5 artifact generation are
+complete, but scientific training remains unauthorized until a detached human
+approval binds the exact v5 file and payload hashes. That approval does not
+open the final test; the separate two-person first-open ceremony remains
+required. All existing preflight outputs remain engineering-only and
+warm-start-ineligible.
+
+**Validation or revisit trigger:** Revisit if any frozen scientific setting,
+candidate diagnostics field, all-failed null, selector prohibited use,
+artifact-replay requirement, or final-test ceremony changes.
+
 ## ADR template
 
 ```markdown

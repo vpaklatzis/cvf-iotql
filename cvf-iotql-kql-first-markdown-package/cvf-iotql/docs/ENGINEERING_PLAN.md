@@ -674,8 +674,20 @@ the detached D-042 sidecars, closing 015H without changing either reviewed
 candidate. Issue 016 first produced historical candidate v3, then D-044
 corrected its abstention and all-failure semantics in candidate v4. Candidate
 v4 freezes the common four-candidate label-blind inference policy and remains
-blocked on exact human approval; no new adapter, scientific training,
-validation selection, or final-test access is authorized.
+an immutable unapproved source candidate. It is superseded for future review
+by candidate v5; no new adapter, scientific training, validation selection, or
+final-test access is authorized.
+
+Candidate v5 is the narrow protocol-completeness successor. It does not alter
+the selector, generation budget, model stack, grouped split, training methods,
+metrics, checkpoint selection, or final-test ceremony. Additive typed modules
+derive candidate counts, duplicate groups, request identities, and complete
+all-failure null summaries from immutable run/selection/raw records. A separate
+selector-use policy rejects every behavior-aware scientific/final-test use,
+seed selection or suppression, and final-test repair/replacement/substitution.
+The v2 preflight-statistics attestation is rematerialized from preserved
+artifacts; no Gemma replay, training, validation selection, or protected split
+read occurs.
 
 ## 16. SPL replication architecture
 
@@ -705,6 +717,9 @@ validate-contextual-dpo-configs
 build-issue-016-preregistration
 check-issue-016-preregistration
 validate-issue-016-preregistration
+build-issue-016-preflight-statistics
+check-issue-016-preflight-statistics
+validate-issue-016-preflight-statistics
 preflight-gemma4-e4b
 preflight-gemma4-12b
 smoke-sft-gemma4-e4b

@@ -622,8 +622,36 @@ It freezes terminal validity, abstention-neutral selection, all-failed
 run-level abstention, behavior-aware prohibitions, the actual Gemma stack,
 common-inference-policy interpretation, same-set sensitivity reporting, and
 the two-person final-test ceremony. Scientific training remains blocked until
-a detached human approval records both exact v4 hashes; that approval will not
-itself open the final test.
+a detached human approval records the exact current-candidate hashes. No v4
+approval was recorded; v4 is now preserved as the immutable source for v5 and
+will not itself open the final test.
+
+The narrow protocol-completeness successor is recorded in
+`plans/016-preregistration-v5-protocol-completion.md`. Candidate v5 preserves
+v4 and the existing Gemma outputs byte-for-byte while making the complete
+all-failed null contract machine-readable, including null candidate number,
+terminal kind, raw-response hash, query text, and query hash. It requires all
+candidate feature/raw/disposition rows, deterministic failed-candidate order,
+and the highest-ranked diagnostic failure to remain available. A valid
+abstention remains distinct: it has a selected candidate and immutable raw
+response but no selected query.
+
+Every future scientific run and selection manifest must carry first-class
+candidate counts, duplicate raw/query groups, and candidate 1, first
+terminal-valid, and primary-selection identities. These are label-blind custody
+diagnostics only; they cannot enter prompts or ranking. The behavior-aware
+development selector is additionally prohibited from choosing or suppressing
+reported seeds, repairing/replacing a failed final-test response, or
+substituting another candidate after final-test behavior is known. Every
+preregistered seed must be reported.
+
+The successor preflight-statistics attestation is derived only from the
+preserved raw/run/selection artifacts. It confirms four distinct raw hashes and
+one unique parsed-query hash without rerunning Gemma. V5 requires byte-exact
+stored-artifact reload and exact selection recomputation, but does not claim
+byte-identical GPU/model regeneration. Original outputs remain immutable and
+are the only outputs eligible for later scientific evaluation. Candidate v5
+remains unapproved; no scientific training or final-test access is authorized.
 
 ### 017 — KQL core study
 

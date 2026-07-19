@@ -250,6 +250,14 @@ def test_preflight_records_raw_before_execution_and_recomputes_selection(
         16003,
         16004,
     ]
+    assert [request.seed for request in provider.requests] == [
+        16001,
+        16002,
+        16003,
+        16004,
+    ]
+    assert [request.candidate_number for request in provider.requests] == [0, 1, 2, 3]
+    assert len({request.request_id for request in provider.requests}) == 4
 
 
 def test_preflight_rejects_unapproved_rendering(tmp_path: Path) -> None:

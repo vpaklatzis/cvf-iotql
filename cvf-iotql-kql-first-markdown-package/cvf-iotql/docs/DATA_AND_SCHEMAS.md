@@ -384,6 +384,40 @@ the same source episode/split/protected groups to the complete fixed budget,
 provider descriptor, and contiguous candidate/retry attempts. They do not
 contain hidden labels, query result rows, or behavioral credit.
 
+### Scientific candidate diagnostics
+
+Candidate v5 adds schema-v1 descriptive custody diagnostics required in every
+future scientific run and selection manifest. The first-class counters are:
+
+- configured candidates and provider responses;
+- unique raw responses;
+- parsed candidates, parsed queries, and unique parsed queries;
+- terminal-valid candidates, executable queries, and abstentions;
+- invalid candidates;
+- duplicate raw-response and duplicate-query groups.
+
+The same block records candidate 1, first terminal-valid, and primary-selected
+identities. Each candidate row binds candidate number, forwarded generation
+seed, request ID, raw-response hash when available, query hash when available,
+parse and output-schema disposition, static-validation disposition,
+native-execution disposition, terminal kind, and terminal validity. One common
+environment SHA-256 binds the pinned model/tokenizer/framework/source identity.
+
+For an all-failed run, `selected_candidate_id`,
+`selected_candidate_number`, `selected_terminal_kind`,
+`selected_raw_response_sha256`, `selected_query`, and
+`selected_query_sha256` are null and `behavioral_credit_eligible=false`.
+Every candidate row and failure remains preserved, including deterministic
+failed-candidate order and its highest-ranked diagnostic failure. A valid
+abstention has a selected candidate and raw-response hash but no selected query
+or query hash.
+
+Diagnostics are downstream custody metadata. Their schema requires false
+flags for hidden-label, expected-interval, native-row, accepted-query,
+evaluator-tolerance, correction/spillover, precision/recall/false-alert, and
+test-behavior inputs. The block is not model-visible and is not an input to the
+primary selector.
+
 The frozen prompt omits `analyst_feedback`; the prompt-only condition includes
 the exact reviewed current-feedback object. All other case content and
 generation controls are shared. Chosen/rejected compiler targets, native

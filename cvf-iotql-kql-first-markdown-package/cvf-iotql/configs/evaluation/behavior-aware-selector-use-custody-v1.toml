@@ -1,0 +1,18 @@
+schema_version = 1
+policy_id = "behavior-aware-selector-use-custody-v1"
+policy_version = 1
+allowed_source_splits = ["train", "validation"]
+allowed_uses = ["engineering_train_validation_diagnostic"]
+prohibited_uses = [
+  "final_test_candidate_selection",
+  "scientific_checkpoint_selection",
+  "early_stopping",
+  "hyperparameter_selection",
+  "reported_seed_selection",
+  "preregistered_seed_suppression",
+  "final_test_response_repair",
+  "final_test_response_replacement",
+  "post_hoc_final_test_candidate_substitution",
+]
+all_preregistered_seeds_must_be_reported = true
+future_use_requires_new_preregistration = true

@@ -384,6 +384,47 @@ Post-hoc sensitivity may report candidate 1, first terminal-valid candidate,
 and selected label-blind candidate from the same generated set; it cannot alter
 the primary result.
 
+### Protocol-complete Issue 016 candidate v5
+
+D-045 preserves candidate v4 and all Gemma preflight artifacts, then adds only
+run-schema and protocol-custody requirements. If no candidate is
+terminal-valid, the run records
+`abstain_no_terminal_valid_candidate`; candidate ID, candidate number,
+terminal kind, selected raw-response hash, selected query, and selected query
+hash are all null; and behavioral-credit eligibility is false. The manifest
+still retains every configured feature row, every available raw reference,
+parse/schema/static/native dispositions, terminal kinds, deterministic failed
+order, and the highest-ranked diagnostic failure. A valid abstention instead
+retains a selected candidate and raw-response identity while its query and
+query hash remain null.
+
+Every scientific run and selection manifest records configured/provider/raw,
+parsed/query, terminal-valid, executable-query, abstention, and invalid counts;
+duplicate raw-response and query groups; and the identities of candidate 1,
+the first terminal-valid candidate, and the primary selected candidate.
+Candidate identities bind candidate number, forwarded seed, request ID, raw
+hash when available, query hash when available, terminal kind, and the common
+environment identity. These diagnostics consume no labels, expected
+intervals, native rows, accepted canonical queries, evaluator tolerances,
+behavior metrics, or test evidence. They are not model-visible and do not
+modify selection.
+
+The behavior-aware selector remains a train/validation engineering diagnostic.
+It cannot select a final-test candidate or scientific checkpoint, drive early
+stopping or hyperparameter selection, choose which seed is reported, suppress
+any preregistered seed, repair or replace a failed final-test response, or
+substitute a candidate after final-test behavior is known. Every
+preregistered seed is reported.
+
+Reproducibility has two distinct scopes. Stored raw/run/selection artifacts
+must reload byte-exactly and selection must recompute exactly from those
+artifacts. Every request records its provider seed argument, candidate number,
+request ID, and environment identity. Real GPU/model regeneration may be
+nondeterministic and is not required to reproduce the same bytes; regenerated
+outputs cannot replace the original immutable outputs used for scientific
+evaluation. Deterministic provider-double tests still prove seed forwarding.
+No real-model replay was performed for v5.
+
 ### Frozen Issue 011 pilot generation policy
 
 Before any model output or final-test inspection, D-023 freezes
@@ -400,7 +441,8 @@ model or final-test results were inspected.
 This historical policy remains the exact Issue 011/012 engineering control;
 it is not modified in place by D-043. Any post-Issue-016 scientific comparison
 uses the separately reviewed terminal-valid four-candidate policy only after
-preregistration candidate v4 receives detached human approval.
+preregistration candidate v5 receives detached human approval. Candidates v3
+and v4 remain immutable historical review candidates.
 
 ### Issue 015 research-integrity amendment
 
